@@ -5,18 +5,23 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"os/exec"
 	"os/signal"
 	"strings"
 	"syscall"
+	"text/tabwriter"
 	"time"
 
 	"github.com/alysnnix/vmx/internal/config"
+	"github.com/alysnnix/vmx/internal/daemon"
 	"github.com/alysnnix/vmx/internal/doctor"
 	"github.com/alysnnix/vmx/internal/image"
+	"github.com/alysnnix/vmx/internal/setup"
+	"github.com/alysnnix/vmx/internal/store"
 	"github.com/alysnnix/vmx/internal/vm"
 )
 
-const version = "0.1.0-dev"
+const version = "0.2.0-dev"
 
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
@@ -34,8 +39,16 @@ func main() {
 		os.Exit(cmdDoctor())
 	case "image":
 		os.Exit(cmdImage(ctx, os.Args[2:]))
+	case "setup":
+		os.Exit(cmdSetup(ctx, os.Args[2:]))
+	case "list", "ls":
+		os.Exit(cmdList())
+	case "rm", "delete":
+		os.Exit(cmdRM(os.Args[2:]))
 	case "run":
 		os.Exit(cmdRun(ctx, os.Args[2:]))
+	case "up":
+		os.Exit(cmdUp(ctx, os.Args[2:]))
 	case "help", "-h", "--help":
 		printUsage()
 	default:
@@ -49,11 +62,15 @@ func printUsage() {
 	fmt.Print(`vmx - ephemeral local GitHub Actions runners in isolated microVMs
 
 Usage:
-  vmx doctor                  Check /dev/kvm and required host binaries
-  vmx image pull [--force]    Download firmware and Ubuntu 24.04 base image
-  vmx image build [--force]   Build runner image (Docker + GitHub Actions Runner + actor hook)
-  vmx run [flags]             Boot a disposable isolated microVM and run a command or JIT job
-  vmx version                 Print vmx version
+  vmx doctor                   Check /dev/kvm and required host binaries
+  vmx image pull [--force]     Download firmware and Ubuntu 24.04 base image
+  vmx image build [--force]    Build runner image (Docker + Actions Runner + actor hook)
+  vmx setup <repo-url>         Inspect repo and bake a dedicated microVM image for its CI
+  vmx list                     List all local VM images (base, runner, and repo images)
+  vmx rm <name|--all>          Delete a local VM image by name or owner/repo
+  vmx run [flags]              Boot a single disposable microVM for a command or JIT job
+  vmx up [flags]               Start the local daemon connected to a vmx control plane
+  vmx version                  Print vmx version
 `)
 }
 
@@ -129,12 +146,131 @@ func cmdImage(ctx context.Context, args []string) int {
 	}
 }
 
+func cmdSetup(ctx context.Context, args []string) int {
+	fs := flag.NewFlagSet("setup", flag.ExitOnError)
+	force := fs.Bool("force", false, "rebuild repo image even if it already exists")
+	diskGB := fs.Int("disk", config.DefaultDiskGB, "repo image disk size in GiB")
+	token := fs.String("token", "", "GitHub token (defaults to GITHUB_TOKEN / gh auth token)")
+	_ = fs.Parse(args)
+
+	if fs.NArg() < 1 {
+		fmt.Fprintln(os.Stderr, "usage: vmx setup [--force] <https://github.com/owner/repo | owner/repo>")
+		return 2
+	}
+
+	_, tools, err := doctor.Run()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "vmx setup: host prerequisites missing (run 'vmx doctor'): %v\n", err)
+		return 1
+	}
+	paths, err := config.DefaultPaths()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "vmx setup: %v\n", err)
+		return 1
+	}
+
+	meta, err := setup.Run(ctx, paths, tools, fs.Arg(0), setup.Options{
+		Force:  *force,
+		DiskGB: *diskGB,
+		Token:  *token,
+	}, os.Stdout)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "vmx setup failed: %v\n", err)
+		return 1
+	}
+
+	fmt.Printf("\nReady for %s (stacks: %s)\n", meta.Repo, strings.Join(meta.Stacks, ", "))
+	fmt.Println("Add this to your workflow job:")
+	fmt.Println(`  runs-on: ${{ contains(fromJSON(vars.VMX_ONLINE || '[]'), github.actor) && format('vmx-{0}', github.actor) || 'ubuntu-latest' }}`)
+	return 0
+}
+
+func cmdList() int {
+	paths, err := config.DefaultPaths()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "vmx list: %v\n", err)
+		return 1
+	}
+	entries, err := store.List(paths)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "vmx list: %v\n", err)
+		return 1
+	}
+	if len(entries) == 0 {
+		fmt.Println("No local VM images found. Run 'vmx image build' or 'vmx setup <repo>'.")
+		return 0
+	}
+
+	tw := tabwriter.NewWriter(os.Stdout, 0, 4, 2, ' ', 0)
+	fmt.Fprintln(tw, "NAME\tKIND\tREPO\tSTACKS\tON DISK\tMODIFIED")
+	for _, e := range entries {
+		repo := e.Repo
+		if repo == "" {
+			repo = "-"
+		}
+		stacks := "-"
+		if len(e.Stacks) > 0 {
+			stacks = strings.Join(e.Stacks, ",")
+		}
+		fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%d MiB\t%s\n",
+			e.Name, e.Kind, repo, stacks, e.OnDiskMB, e.ModTime.Format("2006-01-02 15:04"))
+	}
+	_ = tw.Flush()
+	return 0
+}
+
+func cmdRM(args []string) int {
+	fs := flag.NewFlagSet("rm", flag.ExitOnError)
+	all := fs.Bool("all", false, "remove all local VM images")
+	_ = fs.Parse(args)
+
+	paths, err := config.DefaultPaths()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "vmx rm: %v\n", err)
+		return 1
+	}
+
+	if *all {
+		removed, err := store.RemoveAll(paths)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "vmx rm --all: %v\n", err)
+			return 1
+		}
+		if len(removed) == 0 {
+			fmt.Println("Nothing to remove.")
+			return 0
+		}
+		for _, name := range removed {
+			fmt.Printf("removed %s\n", name)
+		}
+		return 0
+	}
+
+	if fs.NArg() < 1 {
+		fmt.Fprintln(os.Stderr, "usage: vmx rm <name | owner/repo | --all>")
+		return 2
+	}
+
+	exitCode := 0
+	for _, target := range fs.Args() {
+		name, err := store.Remove(paths, target)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "vmx rm: %v\n", err)
+			exitCode = 1
+			continue
+		}
+		fmt.Printf("removed %s\n", name)
+	}
+	return exitCode
+}
+
 func cmdRun(ctx context.Context, args []string) int {
 	fs := flag.NewFlagSet("run", flag.ExitOnError)
 	vcpus := fs.Int("cpus", config.DefaultVCPUs, "number of vCPUs")
 	memMB := fs.Int("mem", config.DefaultMemMB, "memory in MiB")
 	diskGB := fs.Int("disk", config.DefaultDiskGB, "ephemeral disk size in GiB")
 	timeout := fs.Duration("timeout", config.DefaultTimeout, "hard timeout for microVM execution")
+	repo := fs.String("repo", "", "optional owner/repo to use its dedicated setup image")
 	cmdStr := fs.String("cmd", "", "shell command to execute inside the microVM")
 	jitCfg := fs.String("jit-config", "", "base64-encoded GitHub Actions JIT runner config")
 	actor := fs.String("expected-actor", "", "required GitHub login when running a JIT job")
@@ -162,6 +298,7 @@ func cmdRun(ctx context.Context, args []string) int {
 		MemMB:         *memMB,
 		DiskGB:        *diskGB,
 		Timeout:       *timeout,
+		Repo:          *repo,
 		Command:       *cmdStr,
 		JITConfig:     *jitCfg,
 		ExpectedActor: *actor,
@@ -184,6 +321,51 @@ func cmdRun(ctx context.Context, args []string) int {
 	fmt.Printf("[vmx] done exit=%d duration=%s\n", res.ExitCode, res.Duration.Round(time.Millisecond))
 	if res.ExitCode != 0 {
 		return res.ExitCode
+	}
+	return 0
+}
+
+func cmdUp(ctx context.Context, args []string) int {
+	fs := flag.NewFlagSet("up", flag.ExitOnError)
+	serverURL := fs.String("server", os.Getenv("VMX_SERVER_URL"), "control plane URL (e.g. http://localhost:8080)")
+	authToken := fs.String("token", os.Getenv("VMX_AUTH_TOKEN"), "control plane auth token")
+	login := fs.String("login", os.Getenv("VMX_LOGIN"), "your GitHub username (auto-detected via gh if omitted)")
+	maxJobs := fs.Int("max-jobs", 1, "maximum concurrent microVMs")
+	vcpus := fs.Int("cpus", config.DefaultVCPUs, "vCPUs per microVM")
+	memMB := fs.Int("mem", config.DefaultMemMB, "memory in MiB per microVM")
+	diskGB := fs.Int("disk", config.DefaultDiskGB, "ephemeral disk size in GiB")
+	_ = fs.Parse(args)
+
+	ghLogin := *login
+	if ghLogin == "" {
+		out, err := exec.CommandContext(ctx, "gh", "api", "user", "--jq", ".login").Output()
+		if err == nil {
+			ghLogin = strings.TrimSpace(string(out))
+		}
+	}
+
+	_, tools, err := doctor.Run()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "vmx up: host prerequisites missing (run 'vmx doctor'): %v\n", err)
+		return 1
+	}
+	paths, err := config.DefaultPaths()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "vmx up: %v\n", err)
+		return 1
+	}
+
+	if err := daemon.Run(ctx, paths, tools, daemon.Config{
+		ServerURL: *serverURL,
+		AuthToken: *authToken,
+		Login:     ghLogin,
+		MaxJobs:   *maxJobs,
+		VCPUs:     *vcpus,
+		MemMB:     *memMB,
+		DiskGB:    *diskGB,
+	}, os.Stdout); err != nil {
+		fmt.Fprintf(os.Stderr, "vmx up: %v\n", err)
+		return 1
 	}
 	return 0
 }

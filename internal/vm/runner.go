@@ -18,6 +18,7 @@ import (
 	"github.com/alysnnix/vmx/internal/doctor"
 	"github.com/alysnnix/vmx/internal/hooks"
 	"github.com/alysnnix/vmx/internal/netns"
+	"github.com/alysnnix/vmx/internal/store"
 )
 
 // Options configures a single disposable microVM execution.
@@ -26,6 +27,7 @@ type Options struct {
 	MemMB         int
 	DiskGB        int
 	Timeout       time.Duration
+	Repo          string
 	Command       string
 	JITConfig     string
 	ExpectedActor string
@@ -75,7 +77,13 @@ func Run(ctx context.Context, paths config.Paths, tools doctor.ToolPaths, opts O
 
 	diskPath := opts.DiskPathOverride
 	if diskPath == "" {
-		srcImage := paths.EffectiveImage()
+		srcImage := ""
+		if opts.Repo != "" {
+			srcImage = store.LookupRepoImage(paths, opts.Repo)
+		}
+		if srcImage == "" {
+			srcImage = paths.EffectiveImage()
+		}
 		if _, err := os.Stat(srcImage); err != nil {
 			return Result{}, fmt.Errorf("base image missing at %s (run 'vmx image pull' first)", srcImage)
 		}
