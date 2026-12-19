@@ -58,7 +58,7 @@ func RenderUserData(spec Spec) (string, error) {
 		enc := base64.StdEncoding.EncodeToString([]byte(spec.HookScript))
 		fmt.Fprintf(&b, "write_files:\n  - path: /opt/vmx/job-started.sh\n    permissions: '0755'\n    encoding: b64\n    content: %s\n", enc)
 	}
-	b.WriteString("runcmd:\n  - |\n    set -eu\n    trap 'poweroff -f' EXIT\n")
+	b.WriteString("runcmd:\n  - |\n    set -eu\n    export HOME=/root\n    trap 'poweroff -f' EXIT\n")
 	b.WriteString("    echo \"=== VMX_GUEST_READY uptime=$(cut -d' ' -f1 /proc/uptime)s ===\"\n")
 	if spec.Command != "" {
 		enc := base64.StdEncoding.EncodeToString([]byte(spec.Command))
