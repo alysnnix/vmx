@@ -1,0 +1,2273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#000000">
+  <title>Documentation - vmx</title>
+  <meta name="description" content="Complete documentation for vmx: installation on Linux and NixOS, getting started, CLI command reference, security and rootless network isolation, control plane mode, and llms.txt.">
+  <meta property="og:title" content="Documentation - vmx">
+  <meta property="og:description" content="Install vmx, bake per-repository microVM images, explore every CLI command, review the 3-layer security model, and run vmx-server for teams.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://vmx.aly.run/docs/">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23000000' stroke='%23313131' stroke-width='2'/%3E%3Cpath d='M7 11l4.5 10h2L18 11m3 10l4-5-4-5m4 5l4 5m-4-5l4-5' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #000000;
+      --bg-surface: #181818;
+      --bg-elevated: #1F1F1F;
+      --bg-hover: #272727;
+      --border-subtle: #272727;
+      --border-strong: #313131;
+
+      --text-primary: #FFFFFF;
+      --text-secondary: #A1A1AA;
+      --text-muted: #737373;
+      --accent: #38BDF8;
+      --accent-dim: rgba(56, 189, 248, 0.14);
+      --ok: #4ADE80;
+
+      --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --space-0: 0px;
+      --space-25: 2px;
+      --space-50: 4px;
+      --space-75: 8px;
+      --space-100: 12px;
+      --space-200: 16px;
+      --space-300: 24px;
+      --space-400: 32px;
+      --space-500: 40px;
+      --space-600: 48px;
+      --space-700: 64px;
+      --space-800: 80px;
+      --space-900: 96px;
+
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 8px;
+      --radius-xl: 12px;
+      --radius-2xl: 16px;
+      --radius-full: 9999px;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --max-w: 1040px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      color-scheme: dark;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-size: 16px;
+      line-height: 24px;
+    }
+
+    /* Named text styles (Tailwind scale steps) */
+    .heading-1 {
+      font-size: 48px;
+      line-height: 48px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      text-wrap: balance;
+    }
+
+    .heading-3 {
+      font-size: 36px;
+      line-height: 40px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      text-wrap: balance;
+    }
+
+    .heading-4 {
+      font-size: 30px;
+      line-height: 36px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+    }
+
+    .heading-5 {
+      font-size: 24px;
+      line-height: 32px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      text-wrap: balance;
+    }
+
+    .heading-6 {
+      font-size: 20px;
+      line-height: 28px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      text-wrap: balance;
+    }
+
+    .title-2 {
+      font-size: 18px;
+      line-height: 28px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+
+    .title-3 {
+      font-size: 16px;
+      line-height: 24px;
+      font-weight: 500;
+    }
+
+    .title-4 {
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 500;
+    }
+
+    .body-3 {
+      font-size: 16px;
+      line-height: 24px;
+      font-weight: 400;
+      text-wrap: pretty;
+    }
+
+    .body-5 {
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 500;
+    }
+
+    .body-6 {
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 400;
+      text-wrap: pretty;
+    }
+
+    .button-md {
+      font-size: 16px;
+      line-height: 24px;
+      font-weight: 600;
+    }
+
+    .button-sm {
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 600;
+    }
+
+    .caption-2 {
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 400;
+    }
+
+    .caption-4 {
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 500;
+    }
+
+    .caption-5 {
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 400;
+    }
+
+    /* Skip link */
+    .skip-link {
+      position: fixed;
+      top: var(--space-200);
+      left: var(--space-200);
+      z-index: 100;
+      padding: var(--space-75) var(--space-200);
+      background: var(--text-primary);
+      color: var(--bg-base);
+      border-radius: var(--radius-lg);
+      text-decoration: none;
+      transform: translateY(-200%);
+      transition: transform 200ms var(--ease-out);
+    }
+
+    .skip-link:focus-visible {
+      transform: translateY(0);
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Focus rings */
+    a:focus-visible,
+    button:focus-visible,
+    summary:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    a,
+    button,
+    summary {
+      touch-action: manipulation;
+    }
+
+    /* Floating compact navigation */
+    .nav-wrap {
+      position: fixed;
+      top: var(--space-200);
+      left: 0;
+      right: 0;
+      z-index: 50;
+      display: flex;
+      justify-content: center;
+      padding: 0 var(--space-200);
+      pointer-events: none;
+    }
+
+    .nav-bar {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: var(--space-300);
+      padding: var(--space-75) var(--space-100) var(--space-75) var(--space-200);
+      background: rgba(24, 24, 24, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      width: auto;
+      max-width: 100%;
+    }
+
+    .nav-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-75);
+      color: var(--text-primary);
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--radius-full);
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: var(--space-50);
+      list-style: none;
+    }
+
+    @media (min-width: 640px) {
+      .nav-links {
+        display: flex;
+      }
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-50);
+      padding: var(--space-50) var(--space-100);
+      color: var(--text-secondary);
+      text-decoration: none;
+      border-radius: var(--radius-lg);
+      transition: color 200ms var(--ease-out), background-color 200ms var(--ease-out);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .nav-link:hover {
+        color: var(--text-primary);
+        background: var(--bg-hover);
+      }
+    }
+
+    .nav-link[aria-current="page"] {
+      color: var(--text-primary);
+      background: var(--bg-elevated);
+    }
+
+    .nav-mono {
+      font-family: var(--font-mono);
+    }
+
+    .nav-github {
+      display: none;
+      align-items: center;
+      gap: var(--space-50);
+      padding: var(--space-75) var(--space-100);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      color: var(--text-primary);
+      text-decoration: none;
+      transition: background-color 200ms var(--ease-out), transform 160ms var(--ease-out);
+    }
+
+    @media (min-width: 640px) {
+      .nav-github {
+        display: inline-flex;
+      }
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .nav-github:hover {
+        background: var(--bg-hover);
+      }
+    }
+
+    .nav-github:active {
+      transform: scale(0.97);
+    }
+
+    /* Mobile menu button */
+    .menu-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: background-color 200ms var(--ease-out), transform 160ms var(--ease-out);
+    }
+
+    .menu-toggle:active {
+      transform: scale(0.97);
+    }
+
+    @media (min-width: 640px) {
+      .menu-toggle {
+        display: none;
+      }
+    }
+
+    .menu-lines {
+      position: relative;
+      width: 16px;
+      height: 12px;
+    }
+
+    .menu-line {
+      position: absolute;
+      left: 0;
+      width: 16px;
+      height: 1.5px;
+      background: var(--text-primary);
+      border-radius: 2px;
+      transition: transform 300ms var(--ease-out), opacity 200ms var(--ease-out);
+    }
+
+    .menu-line:nth-child(1) { top: 2px; }
+    .menu-line:nth-child(2) { top: 9px; }
+
+    .menu-toggle[aria-expanded="true"] .menu-line:nth-child(1) {
+      transform: translateY(3.5px) rotate(45deg);
+    }
+
+    .menu-toggle[aria-expanded="true"] .menu-line:nth-child(2) {
+      transform: translateY(-3.5px) rotate(-45deg);
+    }
+
+    /* Full height mobile menu panel */
+    .mobile-menu {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.94);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: var(--space-700) var(--space-300);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      overscroll-behavior: contain;
+      transition: opacity 300ms var(--ease-out), visibility 300ms var(--ease-out);
+    }
+
+    .mobile-menu.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .mobile-menu-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-200);
+    }
+
+    .mobile-menu-item {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 400ms var(--ease-out), transform 400ms var(--ease-out);
+    }
+
+    .mobile-menu.is-open .mobile-menu-item {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .mobile-menu.is-open .mobile-menu-item:nth-child(1) { transition-delay: 40ms; }
+    .mobile-menu.is-open .mobile-menu-item:nth-child(2) { transition-delay: 100ms; }
+    .mobile-menu.is-open .mobile-menu-item:nth-child(3) { transition-delay: 160ms; }
+    .mobile-menu.is-open .mobile-menu-item:nth-child(4) { transition-delay: 220ms; }
+
+    .mobile-menu-link {
+      display: inline-block;
+      color: var(--text-primary);
+      text-decoration: none;
+      padding: var(--space-75) 0;
+    }
+
+    .mobile-menu-link[aria-current="page"] {
+      color: var(--accent);
+    }
+
+    /* Main container */
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 var(--space-200);
+    }
+
+    @media (min-width: 768px) {
+      .container {
+        padding: 0 var(--space-400);
+      }
+    }
+
+    /* Docs layout shell */
+    .docs-shell {
+      padding-top: 112px;
+      padding-bottom: var(--space-800);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-400);
+      align-items: start;
+    }
+
+    @media (min-width: 960px) {
+      .docs-shell {
+        padding-top: 128px;
+        grid-template-columns: 224px minmax(0, 720px);
+        gap: var(--space-600);
+      }
+    }
+
+    /* Sticky desktop sidebar TOC */
+    .docs-sidebar {
+      display: none;
+    }
+
+    @media (min-width: 960px) {
+      .docs-sidebar {
+        display: block;
+        position: sticky;
+        top: 96px;
+        max-height: calc(100vh - 120px);
+        overflow-y: auto;
+        padding-right: var(--space-100);
+      }
+    }
+
+    .toc-heading {
+      color: var(--text-muted);
+      margin-bottom: var(--space-100);
+      padding-left: var(--space-100);
+    }
+
+    .toc-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-25);
+    }
+
+    .toc-sublist {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-25);
+      margin-top: var(--space-25);
+      margin-bottom: var(--space-75);
+      padding-left: var(--space-200);
+    }
+
+    .toc-link {
+      display: flex;
+      align-items: center;
+      gap: var(--space-75);
+      padding: var(--space-50) var(--space-100);
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: color 200ms var(--ease-out), background-color 200ms var(--ease-out);
+    }
+
+    .toc-sublink {
+      display: block;
+      padding: var(--space-50) var(--space-100);
+      border-radius: var(--radius-md);
+      color: var(--text-muted);
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 16px;
+      transition: color 200ms var(--ease-out), background-color 200ms var(--ease-out);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .toc-link:hover,
+      .toc-sublink:hover {
+        color: var(--text-primary);
+        background: var(--bg-surface);
+      }
+    }
+
+    .toc-link[aria-current="location"] {
+      color: var(--text-primary);
+      background: var(--bg-surface);
+    }
+
+    .toc-link[aria-current="location"]::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: var(--radius-full);
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .toc-sublink[aria-current="location"] {
+      color: var(--accent);
+      background: var(--bg-surface);
+    }
+
+    .toc-divider {
+      height: 1px;
+      background: var(--border-subtle);
+      margin: var(--space-200) var(--space-100);
+    }
+
+    /* Mobile collapsible TOC */
+    .mobile-toc {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      margin-bottom: var(--space-400);
+    }
+
+    @media (min-width: 960px) {
+      .mobile-toc {
+        display: none;
+      }
+    }
+
+    .mobile-toc-summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-100) var(--space-200);
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .mobile-toc-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .mobile-toc-chevron {
+      width: 16px;
+      height: 16px;
+      color: var(--text-secondary);
+      transition: transform 200ms var(--ease-out);
+    }
+
+    .mobile-toc[open] .mobile-toc-chevron {
+      transform: rotate(180deg);
+    }
+
+    .mobile-toc-body {
+      padding: 0 var(--space-100) var(--space-100);
+      border-top: 1px solid var(--border-subtle);
+      padding-top: var(--space-100);
+    }
+
+    /* Main docs column */
+    .docs-main {
+      min-width: 0;
+      max-width: 720px;
+      width: 100%;
+    }
+
+    .docs-header {
+      padding-bottom: var(--space-400);
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: var(--space-500);
+    }
+
+    .docs-title {
+      background: linear-gradient(90deg, #FFFFFF 0%, #9B9B9B 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: var(--space-200);
+    }
+
+    .docs-lead {
+      color: var(--text-secondary);
+      margin-bottom: var(--space-300);
+    }
+
+    .docs-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-100);
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-50);
+      padding: var(--space-50) var(--space-100);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 16px;
+      text-decoration: none;
+      transition: color 200ms var(--ease-out), border-color 200ms var(--ease-out);
+    }
+
+    a.meta-pill {
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      a.meta-pill:hover {
+        background: var(--accent-dim);
+        border-color: var(--accent);
+      }
+    }
+
+    /* Documentation sections */
+    .doc-section {
+      padding-bottom: var(--space-600);
+      margin-bottom: var(--space-600);
+      border-bottom: 1px solid var(--border-subtle);
+      scroll-margin-top: 96px;
+    }
+
+    .doc-section:last-of-type {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .doc-section-title {
+      color: var(--text-primary);
+      margin-bottom: var(--space-100);
+    }
+
+    .doc-section-lead {
+      color: var(--text-secondary);
+      margin-bottom: var(--space-300);
+    }
+
+    .doc-h3 {
+      color: var(--text-primary);
+      margin-top: var(--space-400);
+      margin-bottom: var(--space-100);
+      scroll-margin-top: 96px;
+    }
+
+    .doc-p {
+      color: var(--text-secondary);
+      margin-bottom: var(--space-200);
+    }
+
+    .doc-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-100);
+      margin-bottom: var(--space-300);
+    }
+
+    .doc-list li {
+      position: relative;
+      padding-left: var(--space-200);
+      color: var(--text-secondary);
+    }
+
+    .doc-list li::before {
+      content: "";
+      position: absolute;
+      left: 2px;
+      top: 9px;
+      width: 5px;
+      height: 5px;
+      border-radius: var(--radius-full);
+      background: var(--accent);
+    }
+
+    .doc-list strong {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .doc-ol {
+      list-style: none;
+      counter-reset: doc-step;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-200);
+      margin-bottom: var(--space-300);
+    }
+
+    .doc-ol li {
+      counter-increment: doc-step;
+      display: flex;
+      gap: var(--space-100);
+      color: var(--text-secondary);
+    }
+
+    .doc-ol li::before {
+      content: "0" counter(doc-step);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 20px;
+      font-weight: 500;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+      padding-top: 1px;
+    }
+
+    .doc-ol strong {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    /* Inline code and links */
+    .inline-code {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 20px;
+      padding: 2px 6px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .doc-link {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      transition: opacity 200ms var(--ease-out);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .doc-link:hover {
+        opacity: 0.85;
+      }
+    }
+
+    /* Code blocks */
+    .code-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      margin-bottom: var(--space-300);
+    }
+
+    .surface-card .code-box {
+      background: var(--bg-base);
+      border-radius: var(--radius-lg);
+      margin-bottom: 0;
+    }
+
+    .code-box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-100);
+      padding: var(--space-75) var(--space-75) var(--space-75) var(--space-200);
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .code-filename {
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .code-pre {
+      padding: var(--space-200);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--text-primary);
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .cmd-prompt {
+      color: var(--accent);
+      user-select: none;
+    }
+
+    .code-muted {
+      color: var(--text-muted);
+    }
+
+    .code-key {
+      color: var(--accent);
+    }
+
+    .code-ok {
+      color: var(--ok);
+    }
+
+    /* Copy button */
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-50);
+      padding: var(--space-50) var(--space-100);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      font-family: var(--font-sans);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: color 200ms var(--ease-out), background-color 200ms var(--ease-out), border-color 200ms var(--ease-out), transform 160ms var(--ease-out);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .copy-btn:hover {
+        color: var(--text-primary);
+        background: var(--bg-hover);
+        border-color: var(--border-strong);
+      }
+    }
+
+    .copy-btn:active {
+      transform: scale(0.97);
+    }
+
+    .copy-btn.is-copied {
+      color: var(--ok);
+      border-color: rgba(74, 222, 128, 0.35);
+    }
+
+    .copy-btn svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-75);
+      padding: var(--space-75) var(--space-100);
+      background: var(--text-primary);
+      color: var(--bg-base);
+      border: 1px solid var(--text-primary);
+      border-radius: var(--radius-lg);
+      text-decoration: none;
+      cursor: pointer;
+      transition: opacity 200ms var(--ease-out), transform 160ms var(--ease-out);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-primary:hover {
+        opacity: 0.9;
+      }
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    /* Surface cards & tabs */
+    .surface-card {
+      padding: var(--space-300);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-2xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-200);
+      margin-bottom: var(--space-300);
+    }
+
+    .tabs-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-200);
+    }
+
+    .tablist {
+      display: inline-flex;
+      padding: var(--space-50);
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      gap: var(--space-50);
+    }
+
+    .tab-btn {
+      padding: var(--space-75) var(--space-100);
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      cursor: pointer;
+      transition: color 200ms var(--ease-out), background-color 200ms var(--ease-out), transform 160ms var(--ease-out);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .tab-btn:hover {
+        color: var(--text-primary);
+      }
+    }
+
+    .tab-btn:active {
+      transform: scale(0.97);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .tab-panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-200);
+    }
+
+    .tab-panel[hidden] {
+      display: none;
+    }
+
+    /* Command cards */
+    .cmd-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-200);
+    }
+
+    .cmd-card {
+      padding: var(--space-300);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-100);
+      scroll-margin-top: 96px;
+    }
+
+    .cmd-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-100);
+    }
+
+    .cmd-sig {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      line-height: 24px;
+      font-weight: 600;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .cmd-arg {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .cmd-alias {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--text-muted);
+      padding: 2px 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+    }
+
+    .flag-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-75);
+      margin-top: var(--space-50);
+      padding-top: var(--space-100);
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .flag-list li {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-25);
+      color: var(--text-secondary);
+    }
+
+    @media (min-width: 640px) {
+      .flag-list li {
+        flex-direction: row;
+        gap: var(--space-200);
+      }
+    }
+
+    .flag-name {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 20px;
+      color: var(--text-primary);
+      flex-shrink: 0;
+      min-width: 196px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      margin-bottom: var(--space-300);
+    }
+
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      min-width: 480px;
+    }
+
+    .doc-table th,
+    .doc-table td {
+      padding: var(--space-100) var(--space-200);
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: top;
+    }
+
+    .doc-table thead th {
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+    }
+
+    .doc-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .table-mono {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 20px;
+      color: var(--text-primary);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .table-method {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .table-desc {
+      color: var(--text-secondary);
+    }
+
+    /* Security layer cards */
+    .layers-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-200);
+      margin-bottom: var(--space-300);
+    }
+
+    .layer-card {
+      padding: var(--space-200) var(--space-300);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-75);
+    }
+
+    .layer-head {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-100);
+    }
+
+    .layer-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 600;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    /* Callout box (AI agents / notes) */
+    .callout-box {
+      padding: var(--space-300);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-2xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-200);
+    }
+
+    .callout-agent {
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+
+    .callout-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-100);
+    }
+
+    .callout-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-50);
+      padding: var(--space-50) var(--space-100);
+      background: var(--accent-dim);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: var(--radius-md);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 500;
+    }
+
+    .callout-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-100);
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: var(--space-500) 0 var(--space-600);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-300);
+    }
+
+    @media (min-width: 768px) {
+      .footer-inner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .footer-brand {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-50);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-300);
+      list-style: none;
+    }
+
+    .footer-link {
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: color 200ms var(--ease-out);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .footer-link:hover {
+        color: var(--text-primary);
+      }
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .mobile-menu-item {
+        transform: none;
+        transition: opacity 200ms ease;
+      }
+
+      .btn-primary:active,
+      .copy-btn:active,
+      .tab-btn:active,
+      .nav-github:active,
+      .menu-toggle:active {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link button-sm" href="#main">Skip to content</a>
+
+  <div class="nav-wrap">
+    <nav class="nav-bar" aria-label="Primary">
+      <a class="nav-brand" href="/">
+        <span class="nav-dot" aria-hidden="true"></span>
+        <span>vmx</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a class="nav-link title-4" href="/">Home</a></li>
+        <li><a class="nav-link title-4" href="/docs/" aria-current="page">Docs</a></li>
+        <li><a class="nav-link title-4 nav-mono" href="/llms.txt">llms.txt</a></li>
+      </ul>
+
+      <a class="nav-github button-sm" href="https://github.com/alysnnix/vmx" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+          <path d="M12 2C6.48 2 2 6.59 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.3 9.3 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.27 10.27 0 0 0 22 12.25C22 6.59 17.52 2 12 2Z"/>
+        </svg>
+        <span>GitHub</span>
+      </a>
+
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Toggle navigation menu">
+        <span class="menu-lines" aria-hidden="true">
+          <span class="menu-line"></span>
+          <span class="menu-line"></span>
+        </span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="mobile-menu" class="mobile-menu" aria-hidden="true">
+    <ul class="mobile-menu-list">
+      <li class="mobile-menu-item"><a class="mobile-menu-link heading-3" href="/">Home</a></li>
+      <li class="mobile-menu-item"><a class="mobile-menu-link heading-3" href="/docs/" aria-current="page">Docs</a></li>
+      <li class="mobile-menu-item"><a class="mobile-menu-link heading-3 nav-mono" href="/llms.txt">llms.txt</a></li>
+      <li class="mobile-menu-item"><a class="mobile-menu-link heading-3" href="https://github.com/alysnnix/vmx" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+    </ul>
+  </div>
+
+  <div class="container">
+    <div class="docs-shell">
+      <aside class="docs-sidebar" aria-label="Documentation table of contents">
+        <p class="toc-heading caption-4">On this page</p>
+        <ul class="toc-list">
+          <li><a class="toc-link title-4" href="#install">Install</a></li>
+          <li><a class="toc-link title-4" href="#getting-started">Getting Started</a></li>
+          <li>
+            <a class="toc-link title-4" href="#commands">CLI Reference</a>
+            <ul class="toc-sublist">
+              <li><a class="toc-sublink" href="#cmd-doctor">vmx doctor</a></li>
+              <li><a class="toc-sublink" href="#cmd-image-pull">vmx image pull</a></li>
+              <li><a class="toc-sublink" href="#cmd-image-build">vmx image build</a></li>
+              <li><a class="toc-sublink" href="#cmd-setup">vmx setup</a></li>
+              <li><a class="toc-sublink" href="#cmd-watch">vmx watch</a></li>
+              <li><a class="toc-sublink" href="#cmd-list">vmx list</a></li>
+              <li><a class="toc-sublink" href="#cmd-rm">vmx rm</a></li>
+              <li><a class="toc-sublink" href="#cmd-run">vmx run</a></li>
+              <li><a class="toc-sublink" href="#cmd-up">vmx up</a></li>
+              <li><a class="toc-sublink" href="#cmd-version">vmx version</a></li>
+            </ul>
+          </li>
+          <li><a class="toc-link title-4" href="#security">Security &amp; Isolation</a></li>
+          <li><a class="toc-link title-4" href="#control-plane">Control Plane &amp; Team Mode</a></li>
+          <li><a class="toc-link title-4" href="#ai-agents">For AI Agents (llms.txt)</a></li>
+        </ul>
+        <div class="toc-divider" aria-hidden="true"></div>
+        <ul class="toc-list">
+          <li><a class="toc-link caption-2" href="/llms.txt">Raw llms.txt</a></li>
+          <li><a class="toc-link caption-2" href="https://github.com/alysnnix/vmx/releases/latest" target="_blank" rel="noopener noreferrer">Latest Release</a></li>
+        </ul>
+      </aside>
+
+      <main id="main" class="docs-main">
+        <header class="docs-header">
+          <h1 class="heading-1 docs-title">Documentation</h1>
+          <p class="body-3 docs-lead">
+            Run GitHub Actions workflows on your own Linux <code class="inline-code" translate="no">x86_64</code> machine inside disposable Cloud Hypervisor microVMs with ~2s cold boot, 100% rootless networking, Docker Engine preinstalled, and 3-layer actor enforcement.
+          </p>
+          <div class="docs-meta">
+            <span class="meta-pill">Linux x86_64 + KVM</span>
+            <span class="meta-pill">0 sudo at runtime</span>
+            <a class="meta-pill" href="/llms.txt">llms.txt for AI agents</a>
+          </div>
+        </header>
+
+        <details class="mobile-toc">
+          <summary class="mobile-toc-summary title-4">
+            <span>On this page</span>
+            <svg class="mobile-toc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </summary>
+          <div class="mobile-toc-body">
+            <ul class="toc-list">
+              <li><a class="toc-link title-4" href="#install">Install</a></li>
+              <li><a class="toc-link title-4" href="#getting-started">Getting Started</a></li>
+              <li><a class="toc-link title-4" href="#commands">CLI Reference</a></li>
+              <li><a class="toc-link title-4" href="#security">Security &amp; Isolation</a></li>
+              <li><a class="toc-link title-4" href="#control-plane">Control Plane &amp; Team Mode</a></li>
+              <li><a class="toc-link title-4" href="#ai-agents">For AI Agents (llms.txt)</a></li>
+            </ul>
+          </div>
+        </details>
+
+        <!-- 1. INSTALL -->
+        <section id="install" class="doc-section">
+          <h2 class="heading-4 doc-section-title">Install</h2>
+          <p class="body-3 doc-section-lead">
+            Install prebuilt binaries on any Linux <code class="inline-code" translate="no">x86_64</code> distribution, or use Nix to bundle every runtime dependency automatically.
+          </p>
+
+          <div class="surface-card">
+            <div class="tabs-header">
+              <h3 class="title-3">Choose installation method</h3>
+              <div class="tablist" role="tablist" aria-label="Installation method">
+                <button
+                  id="tab-linux"
+                  class="tab-btn button-sm"
+                  type="button"
+                  role="tab"
+                  aria-selected="true"
+                  aria-controls="panel-linux"
+                  tabindex="0"
+                >Linux / Ubuntu</button>
+                <button
+                  id="tab-nix"
+                  class="tab-btn button-sm"
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  aria-controls="panel-nix"
+                  tabindex="-1"
+                >Nix / NixOS</button>
+              </div>
+            </div>
+
+            <div id="panel-linux" class="tab-panel" role="tabpanel" aria-labelledby="tab-linux">
+              <p class="body-6" style="color: var(--text-secondary);">
+                Downloads prebuilt <code class="inline-code" translate="no">vmx</code>, <code class="inline-code" translate="no">vmx-server</code>, and static <code class="inline-code" translate="no">cloud-hypervisor</code> into <code class="inline-code" translate="no">~/.local/bin</code> and checks host dependencies (<code class="inline-code" translate="no">passt</code>, <code class="inline-code" translate="no">nftables</code>, <code class="inline-code" translate="no">xorriso</code>, <code class="inline-code" translate="no">qemu-utils</code>).
+              </p>
+              <div class="code-box">
+                <div class="code-box-head">
+                  <span class="code-filename caption-4">shell (Ubuntu, Debian, Fedora, Arch)</span>
+                  <button class="copy-btn caption-4" type="button" data-copy="curl -fsSL https://vmx.aly.run/install.sh | bash" aria-label="Copy Linux install command">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="9" width="13" height="13" rx="2"/>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                    </svg>
+                    <span class="copy-label">Copy</span>
+                  </button>
+                </div>
+                <pre class="code-pre" translate="no"><span class="cmd-prompt">$ </span>curl -fsSL https://vmx.aly.run/install.sh | bash</pre>
+              </div>
+
+              <p class="body-6" style="color: var(--text-secondary);">
+                On Ubuntu or Debian, install any missing host tools reported by <code class="inline-code" translate="no">vmx doctor</code>:
+              </p>
+              <div class="code-box">
+                <div class="code-box-head">
+                  <span class="code-filename caption-4">apt-get (Ubuntu / Debian)</span>
+                  <button class="copy-btn caption-4" type="button" data-copy="sudo apt-get update && sudo apt-get install -y passt nftables xorriso qemu-utils" aria-label="Copy apt-get command">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="9" width="13" height="13" rx="2"/>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                    </svg>
+                    <span class="copy-label">Copy</span>
+                  </button>
+                </div>
+                <pre class="code-pre" translate="no"><span class="cmd-prompt">$ </span>sudo apt-get update &amp;&amp; sudo apt-get install -y passt nftables xorriso qemu-utils</pre>
+              </div>
+            </div>
+
+            <div id="panel-nix" class="tab-panel" role="tabpanel" aria-labelledby="tab-nix" hidden>
+              <p class="body-6" style="color: var(--text-secondary);">
+                Recommended on Nix and NixOS. Wraps <code class="inline-code" translate="no">vmx</code> with all runtime dependencies (<code class="inline-code" translate="no">cloud-hypervisor</code>, <code class="inline-code" translate="no">pasta</code>, <code class="inline-code" translate="no">nft</code>, <code class="inline-code" translate="no">xorriso</code>, <code class="inline-code" translate="no">qemu-img</code>) prebundled.
+              </p>
+              <div class="code-box">
+                <div class="code-box-head">
+                  <span class="code-filename caption-4">shell (Nix installer script)</span>
+                  <button class="copy-btn caption-4" type="button" data-copy="curl -fsSL https://vmx.aly.run/install-nix.sh | bash" aria-label="Copy Nix installer script command">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="9" width="13" height="13" rx="2"/>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                    </svg>
+                    <span class="copy-label">Copy</span>
+                  </button>
+                </div>
+                <pre class="code-pre" translate="no"><span class="cmd-prompt">$ </span>curl -fsSL https://vmx.aly.run/install-nix.sh | bash</pre>
+              </div>
+
+              <p class="body-6" style="color: var(--text-secondary);">
+                Or install directly into your Nix profile, or run without installing:
+              </p>
+              <div class="code-box">
+                <div class="code-box-head">
+                  <span class="code-filename caption-4">nix profile</span>
+                  <button class="copy-btn caption-4" type="button" data-copy="nix profile add github:alysnnix/vmx" aria-label="Copy nix profile add command">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="9" width="13" height="13" rx="2"/>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                    </svg>
+                    <span class="copy-label">Copy</span>
+                  </button>
+                </div>
+                <pre class="code-pre" translate="no"><span class="code-muted"># Install into your profile</span>
+<span class="cmd-prompt">$ </span>nix profile add github:alysnnix/vmx
+
+<span class="code-muted"># Or run without installing</span>
+<span class="cmd-prompt">$ </span>nix run github:alysnnix/vmx -- doctor</pre>
+              </div>
+            </div>
+          </div>
+
+          <h3 id="prerequisites" class="heading-6 doc-h3">Prerequisites &amp; KVM verification</h3>
+          <ul class="doc-list body-6">
+            <li><strong>Host OS:</strong> Linux <code class="inline-code" translate="no">x86_64</code> with KVM enabled (<code class="inline-code" translate="no">/dev/kvm</code> readable and writable by your user; zero <code class="inline-code" translate="no">sudo</code> required at runtime).</li>
+            <li><strong>GitHub CLI (<code class="inline-code" translate="no">gh</code>):</strong> authenticated with <code class="inline-code" translate="no">gh auth login</code> (scopes: <code class="inline-code" translate="no">repo</code>, <code class="inline-code" translate="no">workflow</code>), or <code class="inline-code" translate="no">GITHUB_TOKEN</code> / <code class="inline-code" translate="no">GH_TOKEN</code> exported in your environment.</li>
+          </ul>
+
+          <p class="body-6 doc-p">
+            Check <code class="inline-code" translate="no">/dev/kvm</code> permissions. If your user cannot read and write it, add yourself to the <code class="inline-code" translate="no">kvm</code> group and start a new login session.
+          </p>
+
+          <div class="code-box">
+            <div class="code-box-head">
+              <span class="code-filename caption-4">verify KVM &amp; runtime binaries</span>
+              <button class="copy-btn caption-4" type="button" data-copy="ls -la /dev/kvm && vmx doctor" aria-label="Copy KVM and doctor verification command">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <span class="copy-label">Copy</span>
+              </button>
+            </div>
+            <pre class="code-pre" translate="no"><span class="cmd-prompt">$ </span>ls -la /dev/kvm
+<span class="cmd-prompt">$ </span>vmx doctor</pre>
+          </div>
+
+          <div class="code-box">
+            <div class="code-box-head">
+              <span class="code-filename caption-4">expected vmx doctor output</span>
+              <button class="copy-btn caption-4" type="button" data-copy="[OK     ] /dev/kvm           accessible read-write
+[OK     ] cloud-hypervisor   /nix/store/.../bin/cloud-hypervisor
+[OK     ] pasta              /nix/store/.../bin/pasta
+[OK     ] nft                /nix/store/.../bin/nft
+[OK     ] xorriso            /nix/store/.../bin/xorriso
+[OK     ] qemu-img           /nix/store/.../bin/qemu-img" aria-label="Copy expected vmx doctor output">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <span class="copy-label">Copy</span>
+              </button>
+            </div>
+            <pre class="code-pre" translate="no"><span class="code-ok">[OK     ]</span> /dev/kvm           accessible read-write
+<span class="code-ok">[OK     ]</span> cloud-hypervisor   /nix/store/.../bin/cloud-hypervisor
+<span class="code-ok">[OK     ]</span> pasta              /nix/store/.../bin/pasta
+<span class="code-ok">[OK     ]</span> nft                /nix/store/.../bin/nft
+<span class="code-ok">[OK     ]</span> xorriso            /nix/store/.../bin/xorriso
+<span class="code-ok">[OK     ]</span> qemu-img           /nix/store/.../bin/qemu-img</pre>
+          </div>
+        </section>
+
+        <!-- 2. GETTING STARTED -->
+        <section id="getting-started" class="doc-section">
+          <h2 class="heading-4 doc-section-title">Getting Started</h2>
+          <p class="body-3 doc-section-lead">
+            Go from a fresh install to running live GitHub Actions jobs locally in three steps, with no server required.
+          </p>
+
+          <h3 class="heading-6 doc-h3">1. Bake a dedicated repository image</h3>
+          <p class="body-6 doc-p">
+            Run <code class="inline-code" translate="no">vmx setup</code> against your repository URL or <code class="inline-code" translate="no">owner/repo</code> slug:
+          </p>
+          <div class="code-box">
+            <div class="code-box-head">
+              <span class="code-filename caption-4">shell</span>
+              <button class="copy-btn caption-4" type="button" data-copy="vmx setup https://github.com/owner/repo" aria-label="Copy vmx setup command">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <span class="copy-label">Copy</span>
+              </button>
+            </div>
+            <pre class="code-pre" translate="no"><span class="cmd-prompt">$ </span>vmx setup https://github.com/owner/repo</pre>
+          </div>
+
+          <ol class="doc-ol body-6">
+            <li><span>Downloads <code class="inline-code" translate="no">hypervisor-fw</code> and the Ubuntu 24.04 minimal cloud image (cached in <code class="inline-code" translate="no">~/.local/share/vmx/images/</code>).</span></li>
+            <li><span>Builds the base runner image (<code class="inline-code" translate="no">vmx-runner-ubuntu-24.04.raw</code>) containing Docker Engine, <code class="inline-code" translate="no">docker-buildx</code>, GitHub Actions Runner, and the <code class="inline-code" translate="no">job-started.sh</code> actor hook.</span></li>
+            <li><span>Inspects <code class="inline-code" translate="no">owner/repo</code> root files and <code class="inline-code" translate="no">.github/workflows/*.yml</code>, detects toolchains (Go, Node, pnpm, Bun, Yarn, Rust, Python, Docker), and bakes <code class="inline-code" translate="no">repo-owner-repo.raw</code>.</span></li>
+          </ol>
+
+          <p class="body-6 doc-p">
+            Inspect all local images and their actual sparse disk usage at any time with <code class="inline-code" translate="no">vmx list</code>:
+          </p>
+          <div class="code-box">
+            <div class="code-box-head">
+              <span class="code-filename caption-4">shell</span>
+              <button class="copy-btn caption-4" type="button" data-copy="vmx list" aria-label="Copy vmx list command">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <span class="copy-label">Copy</span>
+              </button>
+            </div>
+            <pre class="code-pre" translate="no"><span class="cmd-prompt">$ </span>vmx list</pre>
+          </div>
+
+          <h3 class="heading-6 doc-h3">2. Update runs-on in your workflow</h3>
+          <p class="body-6 doc-p">
+            Replace <code class="inline-code" translate="no">runs-on: ubuntu-latest</code> in <code class="inline-code" translate="no">.github/workflows/*.yml</code> with this single line. While your machine is online, jobs route to <code class="inline-code" translate="no">vmx-&lt;your-login&gt;</code>. When you stop <code class="inline-code" translate="no">vmx</code>, jobs automatically fall back to <code class="inline-code" translate="no">ubuntu-latest</code>.
+          </p>
+          <div class="code-box">
+            <div class="code-box-head">
+              <span class="code-filename caption-4">.github/workflows/ci.yml</span>
+              <button
+                class="copy-btn caption-4"
+                type="button"
+                data-copy="jobs:
+  ci:
+    runs-on: ${{ contains(fromJSON(vars.VMX_ONLINE || '[]'), github.actor) && format('vmx-{0}', github.actor) || 'ubuntu-latest' }}"
+                aria-label="Copy workflow runs-on snippet"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <span class="copy-label">Copy</span>
+              </button>
+            </div>
+            <pre class="code-pre" translate="no"><span class="code-key">jobs:</span>
+  <span class="code-key">ci:</span>
+    <span class="code-key">runs-on:</span> ${{ contains(fromJSON(vars.VMX_ONLINE || '[]'), github.actor) &amp;&amp; format('vmx-{0}', github.actor) || 'ubuntu-latest' }}</pre>
+          </div>
+
+          <h3 class="heading-6 doc-h3">3. Watch your repository</h3>
+          <p class="body-6 doc-p">
+            Start watching locally. <code class="inline-code" translate="no">vmx watch</code> adds your GitHub login to <code class="inline-code" translate="no">vars.VMX_ONLINE</code>, polls for queued jobs triggered by your account, generates ephemeral JIT runner tokens, executes each job in a fresh microVM (~2s cold boot, actor verified via <code class="inline-code" translate="no">ACTIONS_RUNNER_HOOK_JOB_STARTED</code>, disk deleted on exit), and removes your login cleanly on <code class="inline-code" translate="no">Ctrl+C</code>.
+          </p>
+          <div class="code-box">
+            <div class="code-box-head">
+              <span class="code-filename caption-4">shell</span>
+              <button class="copy-btn caption-4" type="button" data-copy="vmx watch owner/repo" aria-label="Copy vmx watch command">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <span class="copy-label">Copy</span>
+              </button>
+            </div>
+            <pre class="code-pre" translate="no"><span class="cmd-prompt">$ </span>vmx watch owner/repo</pre>
+          </div>
+
+          <h3 class="heading-6 doc-h3">Cleaning up disk space</h3>
+          <p class="body-6 doc-p">
+            Every repository image is self-contained. If you do not need to bake new repository images right away, delete the base and runner images to reclaim ~2.3 GiB, or delete specific repo images with <code class="inline-code" translate="no">vmx rm</code>.
+          </p>
+          <div class="code-box">
+            <div class="code-box-head">
+              <span class="code-filename caption-4">shell</span>
+              <button class="copy-btn caption-4" type="button" data-copy="vmx rm ubuntu-24.04-base vmx-runner-ubuntu-24.04" aria-label="Copy base image cleanup command">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <span class="copy-label">Copy</span>
+              </button>
+            </div>
+            <pre class="code-pre" translate="no"><span class="code-muted"># Reclaim ~2.3 GiB while keeping baked repo images</span>
+<span class="cmd-prompt">$ </span>vmx rm ubuntu-24.04-base vmx-runner-ubuntu-24.04
+
+<span class="code-muted"># Remove one repository image or clear all images</span>
+<span class="cmd-prompt">$ </span>vmx rm owner/repo
+<span class="cmd-prompt">$ </span>vmx rm --all</pre>
+          </div>
+        </section>
+
+        <!-- 3. CLI COMMAND REFERENCE -->
+        <section id="commands" class="doc-section">
+          <h2 class="heading-4 doc-section-title">CLI Command Reference</h2>
+          <p class="body-3 doc-section-lead">
+            Every <code class="inline-code" translate="no">vmx</code> subcommand, flag, default value, alias, and environment variable override.
+          </p>
+
+          <div class="cmd-list">
+            <article id="cmd-doctor" class="cmd-card">
+              <div class="cmd-card-head">
+                <h3 class="cmd-sig" translate="no">vmx doctor</h3>
+              </div>
+              <p class="body-6" style="color: var(--text-secondary);">
+                Checks <code class="inline-code" translate="no">/dev/kvm</code> read/write access and verifies that <code class="inline-code" translate="no">cloud-hypervisor</code>, <code class="inline-code" translate="no">pasta</code>, <code class="inline-code" translate="no">nft</code>, <code class="inline-code" translate="no">xorriso</code>, and <code class="inline-code" translate="no">qemu-img</code> are available.
+              </p>
+              <ul class="flag-list body-6">
+                <li><code class="flag-name" translate="no">VMX_CH_BIN</code><span>Override path to the <code class="inline-code" translate="no">cloud-hypervisor</code> binary.</span></li>
+                <li><code class="flag-name" translate="no">VMX_PASTA_BIN</code><span>Override path to the <code class="inline-code" translate="no">pasta</code> binary.</span></li>
+                <li><code class="flag-name" translate="no">VMX_NFT_BIN</code><span>Override path to the <code class="inline-code" translate="no">nft</code> binary.</span></li>
+                <li><code class="flag-name" translate="no">VMX_XORRISO_BIN</code><span>Override path to the <code class="inline-code" translate="no">xorriso</code> binary.</span></li>
+                <li><code class="flag-name" translate="no">VMX_QEMU_IMG_BIN</code><span>Override path to the <code class="inline-code" translate="no">qemu-img</code> binary.</span></li>
+              </ul>
+            </article>
+
+            <article id="cmd-image-pull" class="cmd-card">
+              <div class="cmd-card-head">
+                <h3 class="cmd-sig" translate="no">vmx image pull <span class="cmd-arg">[--force]</span></h3>
+              </div>
+              <p class="body-6" style="color: var(--text-secondary);">
+                Downloads <code class="inline-code" translate="no">hypervisor-fw</code> and the stock Ubuntu 24.04 minimal cloud image into <code class="inline-code" translate="no">~/.local/share/vmx/images/</code>.
+              </p>
+              <ul class="flag-list body-6">
+                <li><code class="flag-name" translate="no">--force</code><span>Re-download firmware and base image even if already cached.</span></li>
+              </ul>
+            </article>
+
+            <article id="cmd-image-build" class="cmd-card">
+              <div class="cmd-card-head">
+                <h3 class="cmd-sig" translate="no">vmx image build <span class="cmd-arg">[flags]</span></h3>
+              </div>
+              <p class="body-6" style="color: var(--text-secondary);">
+                Provisions <code class="inline-code" translate="no">~/.local/share/vmx/images/vmx-runner-ubuntu-24.04.raw</code> inside a rootless Cloud Hypervisor microVM with Docker Engine, <code class="inline-code" translate="no">docker-buildx</code>, GitHub Actions Runner, common build tools, and <code class="inline-code" translate="no">/opt/vmx/job-started.sh</code>.
+              </p>
+              <ul class="flag-list body-6">
+                <li><code class="flag-name" translate="no">--runner-version &lt;ver&gt;</code><span>GitHub Actions Runner version (default <code class="inline-code" translate="no">2.339.1</code>).</span></li>
+                <li><code class="flag-name" translate="no">--disk &lt;GiB&gt;</code><span>Disk size in GiB (default <code class="inline-code" translate="no">10</code>).</span></li>
+                <li><code class="flag-name" translate="no">--force</code><span>Rebuild even if the runner image already exists.</span></li>
+              </ul>
+            </article>
+
+            <article id="cmd-setup" class="cmd-card">
+              <div class="cmd-card-head">
+                <h3 class="cmd-sig" translate="no">vmx setup <span class="cmd-arg">[flags] &lt;repo-url | owner/repo&gt;</span></h3>
+              </div>
+              <p class="body-6" style="color: var(--text-secondary);">
+                Inspects a GitHub repository, detects its build and test stack, and bakes a dedicated image at <code class="inline-code" translate="no">~/.local/share/vmx/images/repo-&lt;owner&gt;-&lt;repo&gt;.raw</code>.
+              </p>
+              <ul class="flag-list body-6">
+                <li><code class="flag-name" translate="no">--force</code><span>Rebuild even if the repository image already exists.</span></li>
+                <li><code class="flag-name" translate="no">--disk &lt;GiB&gt;</code><span>Disk size in GiB (default <code class="inline-code" translate="no">10</code>).</span></li>
+                <li><code class="flag-name" translate="no">--token &lt;tok&gt;</code><span>GitHub token (defaults to <code class="inline-code" translate="no">GITHUB_TOKEN</code>, <code class="inline-code" translate="no">GH_TOKEN</code>, or <code class="inline-code" translate="no">gh auth token</code>).</span></li>
+              </ul>
+            </article>
+
+            <article id="cmd-watch" class="cmd-card">
+              <div class="cmd-card-head">
+                <h3 class="cmd-sig" translate="no">vmx watch <span class="cmd-arg">[flags] &lt;repo-url | owner/repo&gt;</span></h3>
+              </div>
+              <p class="body-6" style="color: var(--text-secondary);">
+                Serverless local mode. Adds your GitHub login to <code class="inline-code" translate="no">vars.VMX_ONLINE</code>, polls queued jobs labeled <code class="inline-code" translate="no">vmx-&lt;login&gt;</code> triggered by your account, generates ephemeral JIT runner configs, and runs each job inside a fresh microVM. Removes your login from <code class="inline-code" translate="no">vars.VMX_ONLINE</code> on <code class="inline-code" translate="no">SIGINT</code>/<code class="inline-code" translate="no">SIGTERM</code>.
+              </p>
+              <ul class="flag-list body-6">
+                <li><code class="flag-name" translate="no">--interval &lt;duration&gt;</code><span>Poll interval (default <code class="inline-code" translate="no">5s</code>).</span></li>
+                <li><code class="flag-name" translate="no">--max-jobs &lt;n&gt;</code><span>Maximum concurrent microVMs (default <code class="inline-code" translate="no">1</code>).</span></li>
+                <li><code class="flag-name" translate="no">--login &lt;user&gt;</code><span>GitHub login (auto-detected if omitted).</span></li>
+                <li><code class="flag-name" translate="no">--cpus &lt;n&gt;</code><span>Per-VM vCPU cap (default <code class="inline-code" translate="no">4</code>).</span></li>
+                <li><code class="flag-name" translate="no">--mem &lt;MiB&gt;</code><span>Per-VM RAM cap in MiB (default <code class="inline-code" translate="no">2048</code>).</span></li>
+                <li><code class="flag-name" translate="no">--disk &lt;GiB&gt;</code><span>Per-VM disk size in GiB (default <code class="inline-code" translate="no">10</code>).</span></li>
+              </ul>
+            </article>
+
+            <article id="cmd-list" class="cmd-card">
+              <div class="cmd-card-head">
+                <h3 class="cmd-sig" translate="no">vmx list</h3>
+                <span class="cmd-alias" translate="no">alias: vmx ls</span>
+              </div>
+              <p class="body-6" style="color: var(--text-secondary);">
+                Lists all local VM images (<code class="inline-code" translate="no">repo</code>, <code class="inline-code" translate="no">runner</code>, <code class="inline-code" translate="no">base</code>) with their associated repository, detected stacks, actual on-disk sparse usage, and modification time.
+              </p>
+            </article>
+
+            <article id="cmd-rm" class="cmd-card">
+              <div class="cmd-card-head">
+                <h3 class="cmd-sig" translate="no">vmx rm <span class="cmd-arg">&lt;name | owner/repo | --all&gt;</span></h3>
+                <span class="cmd-alias" translate="no">alias: vmx delete</span>
+              </div>
+              <p class="body-6" style="color: var(--text-secondary);">
+                Deletes one or more local VM images by image name, <code class="inline-code" translate="no">owner/repo</code>, or <code class="inline-code" translate="no">--all</code>.
+              </p>
+            </article>
+
+            <article id="cmd-run" class="cmd-card">
+              <div class="cmd-card-head">
+                <h3 class="cmd-sig" translate="no">vmx run <span class="cmd-arg">[flags]</span></h3>
+              </div>
+              <p class="body-6" style="color: var(--text-secondary);">
+                Boots a single disposable microVM for either an ad-hoc shell command or a GitHub Actions JIT runner job.
+              </p>
+              <ul class="flag-list body-6">
+                <li><code class="flag-name" translate="no">--cmd &lt;shell&gt;</code><span>Run a shell command inside an isolated microVM.</span></li>
+                <li><code class="flag-name" translate="no">--jit-config &lt;base64&gt;</code><span>Run a GitHub Actions JIT runner job.</span></li>
+                <li><code class="flag-name" translate="no">--expected-actor &lt;login&gt;</code><span>Required when <code class="inline-code" translate="no">--jit-config</code> is set; enforced inside the microVM.</span></li>
+                <li><code class="flag-name" translate="no">--repo &lt;owner/repo&gt;</code><span>Prefer the repo-specific image if built via <code class="inline-code" translate="no">vmx setup</code>.</span></li>
+                <li><code class="flag-name" translate="no">--cpus &lt;n&gt;, --mem &lt;MiB&gt;, --disk &lt;GiB&gt;</code><span>Resource caps (defaults: <code class="inline-code" translate="no">4</code> vCPUs, <code class="inline-code" translate="no">2048</code> MiB RAM, <code class="inline-code" translate="no">10</code> GiB disk).</span></li>
+                <li><code class="flag-name" translate="no">--timeout &lt;duration&gt;</code><span>Hard execution timeout (default <code class="inline-code" translate="no">15m</code>).</span></li>
+                <li><code class="flag-name" translate="no">--verbose</code><span>Print full serial console output.</span></li>
+              </ul>
+            </article>
+
+            <article id="cmd-up" class="cmd-card">
+              <div class="cmd-card-head">
+                <h3 class="cmd-sig" translate="no">vmx up <span class="cmd-arg">[flags]</span></h3>
+              </div>
+              <p class="body-6" style="color: var(--text-secondary);">
+                Starts the persistent local daemon connected to a <code class="inline-code" translate="no">vmx-server</code> control plane over WebSocket (<code class="inline-code" translate="no">ws://</code> or <code class="inline-code" translate="no">wss://</code>).
+              </p>
+              <ul class="flag-list body-6">
+                <li><code class="flag-name" translate="no">--server &lt;url&gt;</code><span>Control plane base URL (env override: <code class="inline-code" translate="no">VMX_SERVER_URL</code>).</span></li>
+                <li><code class="flag-name" translate="no">--token &lt;tok&gt;</code><span>Bearer auth token (env override: <code class="inline-code" translate="no">VMX_AUTH_TOKEN</code>).</span></li>
+                <li><code class="flag-name" translate="no">--login &lt;user&gt;</code><span>Your GitHub login (auto-detected via <code class="inline-code" translate="no">gh</code> if omitted).</span></li>
+                <li><code class="flag-name" translate="no">--max-jobs &lt;n&gt;</code><span>Concurrent microVM slots (default <code class="inline-code" translate="no">1</code>).</span></li>
+              </ul>
+            </article>
+
+            <article id="cmd-version" class="cmd-card">
+              <div class="cmd-card-head">
+                <h3 class="cmd-sig" translate="no">vmx version</h3>
+              </div>
+              <p class="body-6" style="color: var(--text-secondary);">
+                Prints the installed <code class="inline-code" translate="no">vmx</code> CLI version.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <!-- 4. SECURITY & ISOLATION -->
+        <section id="security" class="doc-section">
+          <h2 class="heading-4 doc-section-title">Security &amp; Isolation</h2>
+          <p class="body-3 doc-section-lead">
+            Designed so untrusted or team code never touches your host filesystem, local network, or Tailscale tailnet, and another developer's commits never execute on your machine.
+          </p>
+
+          <h3 class="heading-6 doc-h3">Repo-scoped JIT tokens</h3>
+          <p class="body-6 doc-p">
+            GitHub self-hosted runner labels (such as <code class="inline-code" translate="no">vmx-alysnnix</code>) are not global. Every ephemeral JIT runner token is scoped to a single <code class="inline-code" translate="no">owner/repo</code> that you explicitly watch via <code class="inline-code" translate="no">vmx watch owner/repo</code> or authorize by installing your GitHub App on that repository. If someone puts <code class="inline-code" translate="no">runs-on: vmx-alysnnix</code> in another repository, your machine never hears about it and never issues a runner for it.
+          </p>
+
+          <h3 class="heading-6 doc-h3">3-layer actor enforcement</h3>
+          <p class="body-6 doc-p">
+            Even inside a shared private repository with teammates, <code class="inline-code" translate="no">vmx</code> enforces that only jobs triggered by your own GitHub login execute on your machine:
+          </p>
+
+          <div class="layers-grid">
+            <article class="layer-card">
+              <div class="layer-head">
+                <span class="layer-num">01</span>
+                <h4 class="title-3">Control plane / watcher check</h4>
+              </div>
+              <p class="body-6" style="color: var(--text-secondary);">
+                <code class="inline-code" translate="no">vmx-server</code> and <code class="inline-code" translate="no">vmx watch</code> verify that the webhook <code class="inline-code" translate="no">sender</code> or workflow <code class="inline-code" translate="no">actor</code> / <code class="inline-code" translate="no">triggering_actor</code> matches the <code class="inline-code" translate="no">vmx-&lt;actor&gt;</code> label before ever generating a JIT runner token.
+              </p>
+            </article>
+
+            <article class="layer-card">
+              <div class="layer-head">
+                <span class="layer-num">02</span>
+                <h4 class="title-3">Local daemon check</h4>
+              </div>
+              <p class="body-6" style="color: var(--text-secondary);">
+                <code class="inline-code" translate="no">vmx up</code> rejects any dispatched <code class="inline-code" translate="no">run_job</code> whose <code class="inline-code" translate="no">expected_actor</code> does not match the local user's configured GitHub login.
+              </p>
+            </article>
+
+            <article class="layer-card">
+              <div class="layer-head">
+                <span class="layer-num">03</span>
+                <h4 class="title-3">In-VM hook (<code class="inline-code" translate="no">ACTIONS_RUNNER_HOOK_JOB_STARTED</code>)</h4>
+              </div>
+              <p class="body-6" style="color: var(--text-secondary);">
+                <code class="inline-code" translate="no">/opt/vmx/job-started.sh</code> runs inside the microVM before <code class="inline-code" translate="no">git checkout</code> or any workflow step. If <code class="inline-code" translate="no">GITHUB_ACTOR</code> or <code class="inline-code" translate="no">GITHUB_TRIGGERING_ACTOR</code> does not match <code class="inline-code" translate="no">VMX_EXPECTED_ACTOR</code>, the runner aborts immediately with exit code <code class="inline-code" translate="no">1</code>.
+              </p>
+            </article>
+          </div>
+
+          <h3 class="heading-6 doc-h3">Cloud Hypervisor KVM microVM</h3>
+          <ul class="doc-list body-6">
+            <li><strong>Dedicated Linux kernel per job:</strong> hardware virtualization isolation over KVM, the same security boundary used by AWS Lambda and Firecracker.</li>
+            <li><strong>Disposable sparse disk:</strong> cloned per job into a temporary directory and deleted immediately on exit. Zero host folders (<code class="inline-code" translate="no">virtiofs</code>) or Docker sockets are shared.</li>
+            <li><strong>Resource caps:</strong> vCPU count, RAM, disk size, and hard execution timeouts are enforced per job.</li>
+          </ul>
+
+          <h3 class="heading-6 doc-h3">100% rootless pasta + nftables network isolation</h3>
+          <p class="body-6 doc-p">
+            <code class="inline-code" translate="no">vmx</code> launches an unprivileged user and network namespace via <code class="inline-code" translate="no">pasta --config-net --no-map-gw</code>, creates an isolated <code class="inline-code" translate="no">vm0</code> TAP (<code class="inline-code" translate="no">10.200.0.0/30</code>), and loads an <code class="inline-code" translate="no">nftables</code> policy inside the namespace without touching host interfaces or requiring <code class="inline-code" translate="no">sudo</code>.
+          </p>
+          <p class="body-6 doc-p">
+            The <code class="inline-code" translate="no">input</code> chain drops all packets arriving from <code class="inline-code" translate="no">vm0</code> (blocking host and namespace ports). The <code class="inline-code" translate="no">forward</code> chain drops all private, local, and tailnet ranges below, allowing only public internet egress (NAT) to reach GitHub and package registries:
+          </p>
+
+          <div class="table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th class="title-4" scope="col">Scope</th>
+                  <th class="title-4" scope="col">Blocked CIDRs (nftables forward chain)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="body-5">RFC1918 LAN (IPv4)</td>
+                  <td class="table-mono" translate="no">10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16</td>
+                </tr>
+                <tr>
+                  <td class="body-5">Link-local (IPv4)</td>
+                  <td class="table-mono" translate="no">169.254.0.0/16</td>
+                </tr>
+                <tr>
+                  <td class="body-5">CGNAT / Tailscale (IPv4)</td>
+                  <td class="table-mono" translate="no">100.64.0.0/10</td>
+                </tr>
+                <tr>
+                  <td class="body-5">Loopback (IPv4 / IPv6)</td>
+                  <td class="table-mono" translate="no">127.0.0.0/8, ::1/128</td>
+                </tr>
+                <tr>
+                  <td class="body-5">ULA / Link-local / Tailscale (IPv6)</td>
+                  <td class="table-mono" translate="no">fc00::/7, fe80::/10, fd7a:115c:a1e0::/48</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="heading-6 doc-h3">Honest scope &amp; residual risks</h3>
+          <ul class="doc-list body-6">
+            <li><strong>Public repositories with fork PRs:</strong> avoid running <code class="inline-code" translate="no">vmx</code> on public repos where external contributors can trigger workflows unless you understand the risks; actor checks still block non-owner triggers.</li>
+            <li><strong>Merged PRs:</strong> once you merge a teammate's PR into <code class="inline-code" translate="no">main</code>, the resulting push is authored by you (<code class="inline-code" translate="no">github.actor</code>), so the code runs inside your isolated microVM with access to repo secrets, identical to GitHub-hosted runners.</li>
+            <li><strong>Hypervisor escape:</strong> the remaining isolation boundary is KVM + Cloud Hypervisor.</li>
+          </ul>
+        </section>
+
+        <!-- 5. CONTROL PLANE & TEAM MODE -->
+        <section id="control-plane" class="doc-section">
+          <h2 class="heading-4 doc-section-title">Control Plane &amp; Team Mode</h2>
+          <p class="body-3 doc-section-lead">
+            For multi-developer teams or zero-polling webhook dispatch, run the stateless <code class="inline-code" translate="no">vmx-server</code> control plane and connect each developer's Linux machine with <code class="inline-code" translate="no">vmx up</code>.
+          </p>
+
+          <ul class="doc-list body-6">
+            <li><strong>Stateless hub (<code class="inline-code" translate="no">vmx-server</code>):</strong> receives GitHub <code class="inline-code" translate="no">workflow_job</code> webhooks, verifies HMAC-SHA256 signatures, enforces actor matching, syncs <code class="inline-code" translate="no">vars.VMX_ONLINE</code>, generates one-time JIT runner tokens, and dispatches <code class="inline-code" translate="no">run_job</code> over WebSocket.</li>
+            <li><strong>Zero access to secrets or source code:</strong> code, secrets, logs, and artifacts travel directly between the developer's microVM and GitHub. The control plane handles only metadata and short-lived JIT tokens.</li>
+          </ul>
+
+          <h3 class="heading-6 doc-h3">1. Start vmx-server</h3>
+          <div class="code-box">
+            <div class="code-box-head">
+              <span class="code-filename caption-4">vmx-server</span>
+              <button
+                class="copy-btn caption-4"
+                type="button"
+                data-copy='vmx-server \
+  --addr :8080 \
+  --public-url https://vmx.example.com \
+  --webhook-secret "$VMX_WEBHOOK_SECRET" \
+  --auth-token "$VMX_AUTH_TOKEN" \
+  --github-token "$GITHUB_TOKEN" \
+  --repos owner/repo-a,owner/repo-b'
+                aria-label="Copy vmx-server startup command"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <span class="copy-label">Copy</span>
+              </button>
+            </div>
+            <pre class="code-pre" translate="no"><span class="cmd-prompt">$ </span>vmx-server \
+  --addr :8080 \
+  --public-url https://vmx.example.com \
+  --webhook-secret "$VMX_WEBHOOK_SECRET" \
+  --auth-token "$VMX_AUTH_TOKEN" \
+  --github-token "$GITHUB_TOKEN" \
+  --repos owner/repo-a,owner/repo-b</pre>
+          </div>
+
+          <h3 class="heading-6 doc-h3">HTTP &amp; WebSocket endpoints</h3>
+          <div class="table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th class="title-4" scope="col">Endpoint</th>
+                  <th class="title-4" scope="col">Purpose</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="table-mono" translate="no"><span class="table-method">GET</span> /healthz</td>
+                  <td class="body-6 table-desc">Health check (<code class="inline-code" translate="no">{"ok":true}</code>).</td>
+                </tr>
+                <tr>
+                  <td class="table-mono" translate="no"><span class="table-method">GET</span> /status</td>
+                  <td class="body-6 table-desc">Lists connected daemons and managed repositories.</td>
+                </tr>
+                <tr>
+                  <td class="table-mono" translate="no"><span class="table-method">GET</span> /ws</td>
+                  <td class="body-6 table-desc">Authenticated WebSocket endpoint for <code class="inline-code" translate="no">vmx up</code> daemons (<code class="inline-code" translate="no">Authorization: Bearer &lt;token&gt;</code>, <code class="inline-code" translate="no">X-VMX-Login: &lt;login&gt;</code>).</td>
+                </tr>
+                <tr>
+                  <td class="table-mono" translate="no"><span class="table-method">POST</span> /webhooks/github</td>
+                  <td class="body-6 table-desc">HMAC-SHA256 verified GitHub <code class="inline-code" translate="no">workflow_job</code> webhook receiver.</td>
+                </tr>
+                <tr>
+                  <td class="table-mono" translate="no"><span class="table-method">GET</span> /setup/manifest</td>
+                  <td class="body-6 table-desc">1-click GitHub App Manifest creation page.</td>
+                </tr>
+                <tr>
+                  <td class="table-mono" translate="no"><span class="table-method">GET</span> /setup/callback</td>
+                  <td class="body-6 table-desc">Exchanges manifest code for GitHub App credentials.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="heading-6 doc-h3">2. Create your GitHub App (1 click)</h3>
+          <p class="body-6 doc-p">
+            Open <code class="inline-code" translate="no">https://vmx.example.com/setup/manifest</code> in a browser and click <strong>Create GitHub App</strong>. GitHub pre-fills the exact required permissions:
+          </p>
+          <ul class="doc-list body-6">
+            <li><strong>Repository permissions:</strong> <code class="inline-code" translate="no">Actions (Read)</code>, <code class="inline-code" translate="no">Administration (Read &amp; Write)</code>, <code class="inline-code" translate="no">Variables (Read &amp; Write)</code></li>
+            <li><strong>Organization permissions:</strong> <code class="inline-code" translate="no">Self-hosted runners (Read &amp; Write)</code></li>
+            <li><strong>Webhook event:</strong> <code class="inline-code" translate="no">workflow_job</code></li>
+          </ul>
+
+          <h3 class="heading-6 doc-h3">3. Connect developer machines</h3>
+          <p class="body-6 doc-p">
+            Each developer installs <code class="inline-code" translate="no">vmx</code> and starts their persistent local daemon. When a developer connects, <code class="inline-code" translate="no">vmx-server</code> adds their GitHub login to <code class="inline-code" translate="no">vars.VMX_ONLINE</code>; when they disconnect, it removes their login so jobs automatically fall back to <code class="inline-code" translate="no">ubuntu-latest</code>.
+          </p>
+          <div class="code-box">
+            <div class="code-box-head">
+              <span class="code-filename caption-4">vmx up</span>
+              <button
+                class="copy-btn caption-4"
+                type="button"
+                data-copy='vmx up \
+  --server https://vmx.example.com \
+  --token "$VMX_AUTH_TOKEN" \
+  --max-jobs 2'
+                aria-label="Copy vmx up command"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <span class="copy-label">Copy</span>
+              </button>
+            </div>
+            <pre class="code-pre" translate="no"><span class="cmd-prompt">$ </span>vmx up \
+  --server https://vmx.example.com \
+  --token "$VMX_AUTH_TOKEN" \
+  --max-jobs 2</pre>
+          </div>
+          <p class="body-6 doc-p">
+            Supported flags: <code class="inline-code" translate="no">--server &lt;url&gt;</code> (or <code class="inline-code" translate="no">VMX_SERVER_URL</code>), <code class="inline-code" translate="no">--token &lt;tok&gt;</code> (or <code class="inline-code" translate="no">VMX_AUTH_TOKEN</code>), <code class="inline-code" translate="no">--login &lt;user&gt;</code> (auto-detected via <code class="inline-code" translate="no">gh</code> if omitted), and <code class="inline-code" translate="no">--max-jobs &lt;n&gt;</code> (default <code class="inline-code" translate="no">1</code>).
+          </p>
+        </section>
+
+        <!-- 6. FOR AI AGENTS -->
+        <section id="ai-agents" class="doc-section">
+          <div class="callout-box callout-agent">
+            <div class="callout-head">
+              <h2 class="heading-5">For AI Agents</h2>
+              <span class="callout-badge" translate="no">/llms.txt</span>
+            </div>
+            <p class="body-6" style="color: var(--text-secondary);">
+              Point coding agents, CLI assistants, or LLM workflows directly to <a class="doc-link" href="/llms.txt"><code class="inline-code" translate="no">/llms.txt</code></a> for a concise, single-file Markdown reference covering install commands, every CLI flag, the workflow <code class="inline-code" translate="no">runs-on</code> snippet, control plane endpoints, and security architecture.
+            </p>
+            <div class="code-box" style="background: var(--bg-base); border-radius: var(--radius-lg); margin-bottom: 0;">
+              <div class="code-box-head">
+                <span class="code-filename caption-4">fetch llms.txt</span>
+                <button class="copy-btn caption-4" type="button" data-copy="curl -fsSL https://vmx.aly.run/llms.txt" aria-label="Copy curl command for llms.txt">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2"/>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                  </svg>
+                  <span class="copy-label">Copy</span>
+                </button>
+              </div>
+              <pre class="code-pre" translate="no"><span class="cmd-prompt">$ </span>curl -fsSL https://vmx.aly.run/llms.txt</pre>
+            </div>
+            <div class="callout-actions">
+              <a class="btn-primary button-sm" href="/llms.txt">Open /llms.txt</a>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <a class="nav-brand" href="/">
+            <span class="nav-dot" aria-hidden="true"></span>
+            <span>vmx</span>
+          </a>
+          <p class="caption-5" style="color: var(--text-muted);">
+            Ephemeral local GitHub Actions runners on Linux x86_64.
+          </p>
+        </div>
+
+        <ul class="footer-links">
+          <li><a class="footer-link caption-2" href="/">Home</a></li>
+          <li><a class="footer-link caption-2" href="/docs/">Docs</a></li>
+          <li><a class="footer-link caption-2 nav-mono" href="/llms.txt">llms.txt</a></li>
+          <li><a class="footer-link caption-2" href="https://github.com/alysnnix/vmx" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+          <li><a class="footer-link caption-2" href="https://github.com/alysnnix/vmx/tree/main/docs" target="_blank" rel="noopener noreferrer">docs/</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <div id="live-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    (function () {
+      const liveStatus = document.getElementById("live-status");
+
+      /* Copy to clipboard */
+      const copyIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+      const checkIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+
+      async function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return;
+        }
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+
+      document.querySelectorAll("[data-copy]").forEach((btn) => {
+        let timer = null;
+        btn.addEventListener("click", async () => {
+          const text = btn.getAttribute("data-copy");
+          if (!text) return;
+          try {
+            await copyText(text);
+            btn.classList.add("is-copied");
+            btn.innerHTML = checkIcon + '<span class="copy-label">Copied</span>';
+            if (liveStatus) liveStatus.textContent = "Copied to clipboard.";
+            if (timer) clearTimeout(timer);
+            timer = setTimeout(() => {
+              btn.classList.remove("is-copied");
+              btn.innerHTML = copyIcon + '<span class="copy-label">Copy</span>';
+            }, 1800);
+          } catch (_) {
+            if (liveStatus) liveStatus.textContent = "Copy failed. Select the command manually.";
+          }
+        });
+      });
+
+      /* Install tabs (ARIA keyboard accessible) */
+      const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+      function activateTab(nextTab, focus) {
+        tabs.forEach((tab) => {
+          const selected = tab === nextTab;
+          tab.setAttribute("aria-selected", String(selected));
+          tab.tabIndex = selected ? 0 : -1;
+          const panelId = tab.getAttribute("aria-controls");
+          const panel = panelId ? document.getElementById(panelId) : null;
+          if (panel) panel.hidden = !selected;
+        });
+        if (focus) nextTab.focus();
+      }
+
+      tabs.forEach((tab, idx) => {
+        tab.addEventListener("click", () => activateTab(tab, false));
+        tab.addEventListener("keydown", (e) => {
+          let nextIdx = null;
+          if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabs.length;
+          if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabs.length) % tabs.length;
+          if (e.key === "Home") nextIdx = 0;
+          if (e.key === "End") nextIdx = tabs.length - 1;
+          if (nextIdx !== null) {
+            e.preventDefault();
+            activateTab(tabs[nextIdx], true);
+          }
+        });
+      });
+
+      /* Mobile menu */
+      const menuBtn = document.querySelector(".menu-toggle");
+      const mobileMenu = document.getElementById("mobile-menu");
+      function setMenuOpen(open) {
+        if (!menuBtn || !mobileMenu) return;
+        menuBtn.setAttribute("aria-expanded", String(open));
+        mobileMenu.setAttribute("aria-hidden", String(!open));
+        mobileMenu.classList.toggle("is-open", open);
+        document.body.style.overflow = open ? "hidden" : "";
+      }
+
+      if (menuBtn && mobileMenu) {
+        menuBtn.addEventListener("click", () => {
+          const isOpen = menuBtn.getAttribute("aria-expanded") === "true";
+          setMenuOpen(!isOpen);
+        });
+        mobileMenu.querySelectorAll("a").forEach((link) => {
+          link.addEventListener("click", () => setMenuOpen(false));
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && menuBtn.getAttribute("aria-expanded") === "true") {
+            setMenuOpen(false);
+            menuBtn.focus();
+          }
+        });
+      }
+
+      /* Close mobile TOC after selecting an anchor */
+      const mobileToc = document.querySelector(".mobile-toc");
+      if (mobileToc) {
+        mobileToc.querySelectorAll("a").forEach((link) => {
+          link.addEventListener("click", () => {
+            mobileToc.open = false;
+          });
+        });
+      }
+
+      /* Active TOC highlighting via IntersectionObserver */
+      const tocLinks = Array.from(document.querySelectorAll('.docs-sidebar a[href^="#"]'));
+      const observedTargets = tocLinks
+        .map((link) => {
+          const id = link.getAttribute("href").slice(1);
+          const el = document.getElementById(id);
+          return el ? { id, el, link } : null;
+        })
+        .filter(Boolean);
+
+      function setActiveToc(id) {
+        tocLinks.forEach((link) => {
+          const match = link.getAttribute("href") === "#" + id;
+          if (match) {
+            link.setAttribute("aria-current", "location");
+          } else {
+            link.removeAttribute("aria-current");
+          }
+        });
+      }
+
+      if (observedTargets.length > 0 && "IntersectionObserver" in window) {
+        const visibleSet = new Set();
+        const tocObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                visibleSet.add(entry.target.id);
+              } else {
+                visibleSet.delete(entry.target.id);
+              }
+            });
+            const firstVisible = observedTargets.find((item) => visibleSet.has(item.id));
+            if (firstVisible) {
+              setActiveToc(firstVisible.id);
+            }
+          },
+          { rootMargin: "-96px 0px -65% 0px", threshold: 0 }
+        );
+        observedTargets.forEach((item) => tocObserver.observe(item.el));
+        setActiveToc(observedTargets[0].id);
+      }
+    })();
+  </script>
+</body>
+</html>
