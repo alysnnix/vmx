@@ -1,3 +1,95 @@
 # vmx
 
-Ephemeral local GitHub Actions runners inside isolated microVMs.
+```text
+ __   ___ __ ___ __  __
+ \ \ / / '_ ` _ \ \ \/ /
+  \ V /| | | | | |>  <
+   \_/ |_| |_| |_/_/\_\
+```
+
+**Ephemeral local GitHub Actions runners inside isolated Linux microVMs.**
+
+Run your GitHub Actions workflows on your own Linux machine inside disposable [Cloud Hypervisor](https://www.cloudhypervisor.org/) microVMs, 100% rootless (no `sudo`), with Docker Engine pre-installed and strict per-developer actor enforcement.
+
+- **~2s cold boot** with pre-baked Ubuntu 24.04 runner images
+- **100% rootless isolation**: `pasta` + `nftables` inside an unprivileged user/network namespace blocks your host, LAN, and Tailscale
+- **Docker inside jobs**: supports `docker build`, `services:`, and container actions out of the box
+- **Per-developer security**: commits only run on the machine of the person who triggered them (`github.actor`), enforced in 3 independent layers
+- **Zero-server or Control Plane**: start immediately with `vmx watch owner/repo`, or scale to a team with `vmx-server` + `vmx up`
+
+---
+
+## Install (Nix)
+
+The Nix package wraps `vmx` with all required runtime tools (`cloud-hypervisor`, `pasta`, `nft`, `xorriso`, `qemu-img`) automatically:
+
+```bash
+# Install into your profile
+nix profile install github:alysnnix/vmx
+
+# Or run directly without installing
+nix run github:alysnnix/vmx -- doctor
+```
+
+Verify your host supports KVM and all prerequisites:
+
+```bash
+vmx doctor
+```
+
+---
+
+## Quickstart (3 steps, no server needed)
+
+### 1. Bake a dedicated image for your repository
+
+```bash
+vmx setup https://github.com/owner/repo
+```
+
+`vmx setup` inspects the repository root and `.github/workflows/*.yml`, detects toolchains (Go, Node, pnpm, Bun, Yarn, Rust, Python, Docker), and bakes a ready-to-run microVM image locally.
+
+### 2. Update `runs-on` in your workflow (1 line)
+
+```yaml
+jobs:
+  ci:
+    runs-on: ${{ contains(fromJSON(vars.VMX_ONLINE || '[]'), github.actor) && format('vmx-{0}', github.actor) || 'ubuntu-latest' }}
+```
+
+When your machine is online, jobs route to `vmx-<your-login>`. When you stop `vmx`, jobs automatically fall back to `ubuntu-latest`.
+
+### 3. Watch your repository
+
+```bash
+vmx watch owner/repo
+```
+
+`vmx watch` adds your GitHub login to `vars.VMX_ONLINE`, polls for your queued jobs, generates ephemeral JIT runner tokens, executes each job in a fresh microVM, and removes your login from `vars.VMX_ONLINE` cleanly on `Ctrl+C`.
+
+---
+
+## CLI Reference
+
+| Command | Description |
+| --- | --- |
+| `vmx doctor` | Verify `/dev/kvm` access and runtime binaries |
+| `vmx image pull` | Download Cloud Hypervisor firmware and Ubuntu 24.04 base image |
+| `vmx image build` | Provision the base runner image (Docker + GitHub Actions Runner + actor hook) |
+| `vmx setup <repo-url>` | Auto-detect repo stack and bake a dedicated CI microVM image |
+| `vmx watch <repo>` | Serverless mode: watch a repo and run your queued jobs locally |
+| `vmx list` | List all local VM images with actual on-disk sparse usage |
+| `vmx rm <name \| owner/repo \| --all>` | Delete local VM images |
+| `vmx run [flags]` | Boot a single disposable microVM for a shell command or JIT job |
+| `vmx up [flags]` | Persistent daemon mode connected to a `vmx-server` control plane |
+| `vmx version` | Print CLI version |
+
+---
+
+## Documentation
+
+- [Getting Started](docs/getting-started.md)
+- [Command Reference](docs/commands.md)
+- [Security & Network Isolation](docs/security.md)
+- [Control Plane & Team Mode (`vmx-server` + `vmx up`)](docs/control-plane.md)
+- Live docs site: `https://alysnnix.github.io/vmx/`

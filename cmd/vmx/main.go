@@ -62,7 +62,12 @@ func main() {
 }
 
 func printUsage() {
-	fmt.Print(`vmx - ephemeral local GitHub Actions runners in isolated microVMs
+	fmt.Print(` __   ___ __ ___ __  __
+ \ \ / / '_ ` + "`" + ` _ \ \ \/ /
+  \ V /| | | | | |>  <
+   \_/ |_| |_| |_/_/\_\
+
+vmx - ephemeral local GitHub Actions runners in isolated microVMs
 
 Usage:
   vmx doctor                   Check /dev/kvm and required host binaries
