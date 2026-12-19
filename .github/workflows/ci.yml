@@ -1,0 +1,18 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ${{ contains(fromJSON(vars.VMX_ONLINE || '[]'), github.actor) && format('vmx-{0}', github.actor) || 'ubuntu-latest' }}
+    steps:
+      - name: Print runner info
+        run: |
+          echo "runner_name=${RUNNER_NAME}"
+          echo "runner_os=${RUNNER_OS}"
+          echo "github_actor=${GITHUB_ACTOR}"
+          echo "github_triggering_actor=${GITHUB_TRIGGERING_ACTOR}"
+          echo "hostname=$(hostname)"
