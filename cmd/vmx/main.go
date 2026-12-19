@@ -22,7 +22,7 @@ import (
 	"github.com/alysnnix/vmx/internal/watch"
 )
 
-const version = "0.2.1-dev"
+const version = "0.3.0"
 
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)

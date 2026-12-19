@@ -1,4 +1,4 @@
-# vmx
+<div align="center">
 
 ```text
  __   ___ __ ___ __  __
@@ -7,9 +7,20 @@
    \_/ |_| |_| |_/_/\_\
 ```
 
-**Ephemeral local GitHub Actions runners inside isolated Linux microVMs.**
+### Ephemeral local GitHub Actions runners inside isolated Linux microVMs
 
-Run your GitHub Actions workflows on your own Linux machine inside disposable [Cloud Hypervisor](https://www.cloudhypervisor.org/) microVMs, 100% rootless (no `sudo`), with Docker Engine pre-installed and strict per-developer actor enforcement.
+[![Release](https://img.shields.io/github/v/release/alysnnix/vmx?style=flat-square&color=38BDF8)](https://github.com/alysnnix/vmx/releases/latest)
+[![Platform](https://img.shields.io/badge/platform-linux%20x86__64-181818?style=flat-square)](docs/getting-started.md)
+[![License](https://img.shields.io/github/license/alysnnix/vmx?style=flat-square&color=4ADE80)](LICENSE)
+[![Docs](https://img.shields.io/badge/docs-vmx.aly.run-000000?style=flat-square)](https://vmx.aly.run)
+
+[Website](https://vmx.aly.run) · [Getting Started](docs/getting-started.md) · [CLI Reference](docs/commands.md) · [Security](docs/security.md) · [Control Plane](docs/control-plane.md)
+
+</div>
+
+---
+
+Run your GitHub Actions workflows on your own Linux machine inside disposable [Cloud Hypervisor](https://www.cloudhypervisor.org/) microVMs, 100% rootless (zero `sudo`), with Docker Engine pre-installed and strict per-developer actor enforcement.
 
 - **~2s cold boot** with pre-baked Ubuntu 24.04 runner images
 - **100% rootless isolation**: `pasta` + `nftables` inside an unprivileged user/network namespace blocks your host, LAN, and Tailscale
@@ -19,15 +30,29 @@ Run your GitHub Actions workflows on your own Linux machine inside disposable [C
 
 ---
 
-## Install (Nix)
+## Install
 
-The Nix package wraps `vmx` with all required runtime tools (`cloud-hypervisor`, `pasta`, `nft`, `xorriso`, `qemu-img`) automatically:
+### Ubuntu / Debian / Arch / Fedora (any Linux x86_64)
+
+```bash
+curl -fsSL https://vmx.aly.run/install.sh | bash
+```
+
+Installs prebuilt `vmx`, `vmx-server`, and `cloud-hypervisor` into `~/.local/bin` and checks host dependencies (`passt`, `nftables`, `xorriso`, `qemu-utils`).
+
+### Nix / NixOS (all runtime deps bundled)
+
+```bash
+curl -fsSL https://vmx.aly.run/install-nix.sh | bash
+```
+
+Or directly with `nix`:
 
 ```bash
 # Install into your profile
-nix profile install github:alysnnix/vmx
+nix profile add github:alysnnix/vmx
 
-# Or run directly without installing
+# Or run without installing
 nix run github:alysnnix/vmx -- doctor
 ```
 
@@ -88,8 +113,8 @@ vmx watch owner/repo
 
 ## Documentation
 
+- Live site: [vmx.aly.run](https://vmx.aly.run)
 - [Getting Started](docs/getting-started.md)
 - [Command Reference](docs/commands.md)
 - [Security & Network Isolation](docs/security.md)
 - [Control Plane & Team Mode (`vmx-server` + `vmx up`)](docs/control-plane.md)
-- Live docs site: https://vmx.aly.run

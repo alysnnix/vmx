@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "site/**"
+      - "scripts/install*.sh"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -26,6 +27,7 @@ jobs:
         run: |
           TMP="$(mktemp -d)"
           cp -r site/. "$TMP/"
+          cp scripts/install.sh scripts/install-nix.sh "$TMP/"
           touch "$TMP/.nojekyll"
           cd "$TMP"
           git init -b gh-pages
