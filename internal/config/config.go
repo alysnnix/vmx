@@ -7,8 +7,9 @@ import (
 )
 
 const (
-	DefaultFirmwareURL = "https://github.com/cloud-hypervisor/rust-hypervisor-firmware/releases/download/0.5.0/hypervisor-fw"
-	DefaultImageURL    = "https://cloud-images.ubuntu.com/minimal/releases/noble/release/ubuntu-24.04-minimal-cloudimg-amd64.img"
+	DefaultFirmwareURL   = "https://github.com/cloud-hypervisor/rust-hypervisor-firmware/releases/download/0.5.0/hypervisor-fw"
+	DefaultImageURL      = "https://cloud-images.ubuntu.com/minimal/releases/noble/release/ubuntu-24.04-minimal-cloudimg-amd64.img"
+	DefaultRunnerVersion = "2.339.1"
 
 	DefaultVCPUs   = 4
 	DefaultMemMB   = 2048
@@ -29,6 +30,16 @@ type Paths struct {
 	ImagesDir    string
 	FirmwarePath string
 	BaseImage    string
+	RunnerImage  string
+}
+
+// EffectiveImage returns the provisioned runner image if it exists,
+// falling back to the stock Ubuntu base image.
+func (p Paths) EffectiveImage() string {
+	if info, err := os.Stat(p.RunnerImage); err == nil && !info.IsDir() && info.Size() > 0 {
+		return p.RunnerImage
+	}
+	return p.BaseImage
 }
 
 // DefaultPaths returns XDG-compliant directories for vmx assets.
@@ -48,5 +59,6 @@ func DefaultPaths() (Paths, error) {
 		ImagesDir:    imagesDir,
 		FirmwarePath: filepath.Join(imagesDir, "hypervisor-fw"),
 		BaseImage:    filepath.Join(imagesDir, "ubuntu-24.04-base.raw"),
+		RunnerImage:  filepath.Join(imagesDir, "vmx-runner-ubuntu-24.04.raw"),
 	}, nil
 }

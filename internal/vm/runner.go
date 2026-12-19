@@ -16,6 +16,7 @@ import (
 	"github.com/alysnnix/vmx/internal/cidata"
 	"github.com/alysnnix/vmx/internal/config"
 	"github.com/alysnnix/vmx/internal/doctor"
+	"github.com/alysnnix/vmx/internal/hooks"
 	"github.com/alysnnix/vmx/internal/netns"
 )
 
@@ -30,6 +31,10 @@ type Options struct {
 	ExpectedActor string
 	HookScript    string
 	StreamSerial  bool
+
+	// DiskPathOverride, when set, boots directly on the specified raw disk image
+	// without cloning or deleting it. Used by `vmx image build`.
+	DiskPathOverride string
 }
 
 // Result reports the outcome of a microVM execution.
@@ -42,8 +47,8 @@ type Result struct {
 
 var exitCodeRe = regexp.MustCompile(`=== VMX_GUEST_EXIT code=(\d+)`)
 
-// Run boots a disposable Ubuntu microVM inside a rootless pasta + nftables
-// network namespace, executes the requested payload, and cleans up all state.
+// Run boots a microVM inside a rootless pasta + nftables network namespace,
+// executes the requested payload, and cleans up all ephemeral state.
 func Run(ctx context.Context, paths config.Paths, tools doctor.ToolPaths, opts Options, out io.Writer) (Result, error) {
 	if opts.VCPUs <= 0 {
 		opts.VCPUs = config.DefaultVCPUs
@@ -61,9 +66,6 @@ func Run(ctx context.Context, paths config.Paths, tools doctor.ToolPaths, opts O
 	if _, err := os.Stat(paths.FirmwarePath); err != nil {
 		return Result{}, fmt.Errorf("firmware missing at %s (run 'vmx image pull' first)", paths.FirmwarePath)
 	}
-	if _, err := os.Stat(paths.BaseImage); err != nil {
-		return Result{}, fmt.Errorf("base image missing at %s (run 'vmx image pull' first)", paths.BaseImage)
-	}
 
 	runDir, err := os.MkdirTemp("", "vmx-run-*")
 	if err != nil {
@@ -71,17 +73,36 @@ func Run(ctx context.Context, paths config.Paths, tools doctor.ToolPaths, opts O
 	}
 	defer os.RemoveAll(runDir)
 
-	diskPath := filepath.Join(runDir, "ephemeral.raw")
+	diskPath := opts.DiskPathOverride
+	if diskPath == "" {
+		srcImage := paths.EffectiveImage()
+		if _, err := os.Stat(srcImage); err != nil {
+			return Result{}, fmt.Errorf("base image missing at %s (run 'vmx image pull' first)", srcImage)
+		}
+		diskPath = filepath.Join(runDir, "ephemeral.raw")
+		cpCmd := exec.CommandContext(ctx, "cp", "--sparse=always", srcImage, diskPath)
+		if outBytes, err := cpCmd.CombinedOutput(); err != nil {
+			return Result{}, fmt.Errorf("clone base image: %w: %s", err, strings.TrimSpace(string(outBytes)))
+		}
+		info, err := os.Stat(diskPath)
+		if err != nil {
+			return Result{}, fmt.Errorf("stat cloned disk: %w", err)
+		}
+		wantBytes := int64(opts.DiskGB) * 1024 * 1024 * 1024
+		if wantBytes > info.Size() {
+			if err := os.Truncate(diskPath, wantBytes); err != nil {
+				return Result{}, fmt.Errorf("resize ephemeral disk: %w", err)
+			}
+		}
+	}
+
 	isoPath := filepath.Join(runDir, "cidata.iso")
 	serialPath := filepath.Join(runDir, "serial.log")
 	innerScript := filepath.Join(runDir, "netns-launch.sh")
 
-	cpCmd := exec.CommandContext(ctx, "cp", "--sparse=always", paths.BaseImage, diskPath)
-	if outBytes, err := cpCmd.CombinedOutput(); err != nil {
-		return Result{}, fmt.Errorf("clone base image: %w: %s", err, strings.TrimSpace(string(outBytes)))
-	}
-	if err := os.Truncate(diskPath, int64(opts.DiskGB)*1024*1024*1024); err != nil {
-		return Result{}, fmt.Errorf("resize ephemeral disk: %w", err)
+	hookScript := opts.HookScript
+	if hookScript == "" && opts.JITConfig != "" {
+		hookScript = hooks.JobStartedScript
 	}
 
 	spec := cidata.Spec{
@@ -90,7 +111,7 @@ func Run(ctx context.Context, paths config.Paths, tools doctor.ToolPaths, opts O
 		Command:       opts.Command,
 		JITConfig:     opts.JITConfig,
 		ExpectedActor: opts.ExpectedActor,
-		HookScript:    opts.HookScript,
+		HookScript:    hookScript,
 	}
 	if err := cidata.BuildISO(ctx, tools.Xorriso, isoPath, spec); err != nil {
 		return Result{}, fmt.Errorf("build cidata iso: %w", err)
