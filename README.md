@@ -92,4 +92,4 @@ vmx watch owner/repo
 - [Command Reference](docs/commands.md)
 - [Security & Network Isolation](docs/security.md)
 - [Control Plane & Team Mode (`vmx-server` + `vmx up`)](docs/control-plane.md)
-- Live docs site: `https://alysnnix.github.io/vmx/`
+- Live docs site: https://vmx.aly.run
