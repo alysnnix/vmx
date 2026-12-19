@@ -17,6 +17,8 @@ func TestParseRepoURL(t *testing.T) {
 		{"git@github.com:alysnnix/vmx.git", "alysnnix", "vmx", false},
 		{"alysnnix/vmx", "alysnnix", "vmx", false},
 		{"https://gitlab.com/a/b", "", "", true},
+		{"../etc/passwd", "", "", true},
+		{"owner/repo/extra", "", "", true},
 		{"invalid", "", "", true},
 	}
 	for _, tc := range cases {

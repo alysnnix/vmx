@@ -5,17 +5,22 @@ import (
 	"testing"
 )
 
-func TestRulesetBlocksPrivateAndTailscale(t *testing.T) {
+func TestRulesetBlocksPrivateLoopbackAndTailscale(t *testing.T) {
 	got := Ruleset("vm0", "10.200.0.2", "eth0")
 
 	mustContain := []string{
+		`type filter hook forward priority 0; policy drop;`,
 		`iifname "vm0" drop`,
 		`10.0.0.0/8`,
 		`172.16.0.0/12`,
 		`192.168.0.0/16`,
 		`169.254.0.0/16`,
 		`100.64.0.0/10`,
+		`127.0.0.0/8`,
+		`fc00::/7`,
+		`fe80::/10`,
 		`fd7a:115c:a1e0::/48`,
+		`::1/128`,
 		`iifname "vm0" oifname "eth0" accept`,
 		`ip saddr 10.200.0.2/32 oifname "eth0" masquerade`,
 	}

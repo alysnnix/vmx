@@ -120,3 +120,22 @@ vmx watch owner/repo
 - [Command Reference](docs/commands.md)
 - [Security & Network Isolation](docs/security.md)
 - [Control Plane & Team Mode (`vmx-server` + `vmx up`)](docs/control-plane.md)
+
+---
+
+## Contributing
+
+Contributions are welcome! To collaborate on `vmx`:
+
+1. **Open an issue first** to describe the bug, feature, or improvement you want to work on.
+2. **Anyone can open a pull request** for now.
+3. **Review cadence:** PRs are reviewed on a best-effort basis as time permits.
+4. **Requirements:** Commits must be cryptographically signed (verified GitHub key) and pass all CI quality gates (`<= 120` lines per Go file, `<= 60` lines per function, `gofmt`, `go vet`, and `go test -race`).
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for details.
+
+---
+
+## License
+
+`vmx` is open-source software licensed under the [MIT License](LICENSE).

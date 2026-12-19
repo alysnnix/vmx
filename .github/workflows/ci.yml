@@ -3,16 +3,38 @@ name: CI
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
-  check:
+  quality-and-tests:
+    name: quality-and-tests
     runs-on: ${{ contains(fromJSON(vars.VMX_ONLINE || '[]'), github.actor) && format('vmx-{0}', github.actor) || 'ubuntu-latest' }}
     steps:
-      - name: Print runner info
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Check formatting (gofmt)
         run: |
-          echo "runner_name=${RUNNER_NAME}"
-          echo "runner_os=${RUNNER_OS}"
-          echo "github_actor=${GITHUB_ACTOR}"
-          echo "github_triggering_actor=${GITHUB_TRIGGERING_ACTOR}"
-          echo "hostname=$(hostname)"
+          UNFMT="$(gofmt -l .)"
+          if [ -n "$UNFMT" ]; then
+            echo "Unformatted files:"
+            echo "$UNFMT"
+            exit 1
+          fi
+
+      - name: Static analysis (go vet)
+        run: go vet ./...
+
+      - name: Quality gates (<= 120 lines/file, <= 60 lines/func)
+        run: go run scripts/quality-gate.go
+
+      - name: Unit and security tests (with race detector)
+        run: GOMAXPROCS=4 go test -race -p 4 -v ./...

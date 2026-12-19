@@ -1,0 +1,30 @@
+name: Bug Report
+description: Report a bug or unexpected behavior in vmx
+title: "bug: "
+labels: ["bug", "needs-triage"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Run `vmx setup ...`
+        2. Run `vmx watch ...`
+        3. Observe error
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      description: Output of `vmx version`, `vmx doctor`, and `uname -a`.
+      render: shell
+    validations:
+      required: true

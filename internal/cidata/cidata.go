@@ -1,12 +1,8 @@
 package cidata
 
 import (
-	"context"
 	"encoding/base64"
 	"fmt"
-	"os"
-	"os/exec"
-	"path/filepath"
 	"strings"
 
 	"github.com/alysnnix/vmx/internal/config"
@@ -24,11 +20,10 @@ type Spec struct {
 
 // RenderMetaData builds the NoCloud meta-data YAML.
 func RenderMetaData(spec Spec) string {
-	id := spec.InstanceID
+	id, host := spec.InstanceID, spec.Hostname
 	if id == "" {
 		id = "vmx-job"
 	}
-	host := spec.Hostname
 	if host == "" {
 		host = "vmx-guest"
 	}
@@ -52,81 +47,34 @@ ethernets:
 `, config.GuestMAC, config.GuestCIDR, config.HostTapGW)
 }
 
-// RenderUserData builds the cloud-config YAML that executes either a custom
-// command or an ephemeral GitHub Actions JIT runner protected by the actor hook.
+// RenderUserData builds the cloud-config YAML for a custom command or JIT runner.
 func RenderUserData(spec Spec) (string, error) {
 	if spec.Command == "" && spec.JITConfig == "" {
 		return "", fmt.Errorf("either Command or JITConfig must be set")
 	}
-
 	var b strings.Builder
 	b.WriteString("#cloud-config\n")
-
 	if spec.HookScript != "" {
-		encodedHook := base64.StdEncoding.EncodeToString([]byte(spec.HookScript))
-		b.WriteString("write_files:\n")
-		b.WriteString("  - path: /opt/vmx/job-started.sh\n")
-		b.WriteString("    permissions: '0755'\n")
-		b.WriteString("    encoding: b64\n")
-		fmt.Fprintf(&b, "    content: %s\n", encodedHook)
+		enc := base64.StdEncoding.EncodeToString([]byte(spec.HookScript))
+		fmt.Fprintf(&b, "write_files:\n  - path: /opt/vmx/job-started.sh\n    permissions: '0755'\n    encoding: b64\n    content: %s\n", enc)
 	}
-
-	b.WriteString("runcmd:\n")
-	b.WriteString("  - |\n")
-	b.WriteString("    set -eu\n")
-	b.WriteString("    trap 'poweroff -f' EXIT\n")
+	b.WriteString("runcmd:\n  - |\n    set -eu\n    trap 'poweroff -f' EXIT\n")
 	b.WriteString("    echo \"=== VMX_GUEST_READY uptime=$(cut -d' ' -f1 /proc/uptime)s ===\"\n")
-
 	if spec.Command != "" {
-		encodedCmd := base64.StdEncoding.EncodeToString([]byte(spec.Command))
-		fmt.Fprintf(&b, "    echo %q | base64 -d > /tmp/vmx-cmd.sh\n", encodedCmd)
-		b.WriteString("    chmod +x /tmp/vmx-cmd.sh\n")
-		b.WriteString("    RC=0\n")
-		b.WriteString("    bash /tmp/vmx-cmd.sh || RC=$?\n")
+		enc := base64.StdEncoding.EncodeToString([]byte(spec.Command))
+		fmt.Fprintf(&b, "    echo %q | base64 -d > /tmp/vmx-cmd.sh\n    chmod +x /tmp/vmx-cmd.sh\n", enc)
+		b.WriteString("    RC=0\n    bash /tmp/vmx-cmd.sh || RC=$?\n")
 		b.WriteString("    echo \"=== VMX_GUEST_EXIT code=${RC} uptime=$(cut -d' ' -f1 /proc/uptime)s ===\"\n")
 		return b.String(), nil
 	}
-
 	if spec.ExpectedActor == "" {
 		return "", fmt.Errorf("ExpectedActor is required when JITConfig is set")
 	}
 	fmt.Fprintf(&b, "    export VMX_EXPECTED_ACTOR=%q\n", spec.ExpectedActor)
 	b.WriteString("    export ACTIONS_RUNNER_HOOK_JOB_STARTED=/opt/vmx/job-started.sh\n")
 	b.WriteString("    export RUNNER_ALLOW_RUNASROOT=1\n")
-	fmt.Fprintf(&b, "    JIT_CFG=%q\n", spec.JITConfig)
-	b.WriteString("    RC=0\n")
+	fmt.Fprintf(&b, "    JIT_CFG=%q\n    RC=0\n", spec.JITConfig)
 	b.WriteString("    /opt/actions-runner/run.sh --jitconfig \"${JIT_CFG}\" || RC=$?\n")
 	b.WriteString("    echo \"=== VMX_GUEST_EXIT code=${RC} uptime=$(cut -d' ' -f1 /proc/uptime)s ===\"\n")
 	return b.String(), nil
-}
-
-// BuildISO creates an ISO9660 NoCloud cidata image at isoPath using xorriso.
-func BuildISO(ctx context.Context, xorrisoBin, isoPath string, spec Spec) error {
-	userData, err := RenderUserData(spec)
-	if err != nil {
-		return err
-	}
-
-	tmpDir, err := os.MkdirTemp("", "vmx-cidata-*")
-	if err != nil {
-		return err
-	}
-	defer os.RemoveAll(tmpDir)
-
-	files := map[string]string{
-		"meta-data":      RenderMetaData(spec),
-		"network-config": RenderNetworkConfig(),
-		"user-data":      userData,
-	}
-	for name, content := range files {
-		if err := os.WriteFile(filepath.Join(tmpDir, name), []byte(content), 0o600); err != nil {
-			return fmt.Errorf("write %s: %w", name, err)
-		}
-	}
-
-	cmd := exec.CommandContext(ctx, xorrisoBin, "-as", "mkisofs", "-o", isoPath, "-V", "cidata", "-J", "-R", tmpDir)
-	if out, err := cmd.CombinedOutput(); err != nil {
-		return fmt.Errorf("xorriso failed: %w: %s", err, strings.TrimSpace(string(out)))
-	}
-	return nil
 }

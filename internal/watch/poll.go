@@ -1,0 +1,100 @@
+package watch
+
+import (
+	"context"
+	"fmt"
+	"strings"
+)
+
+type ghRunsResp struct {
+	WorkflowRuns []ghRun `json:"workflow_runs"`
+}
+
+type ghRun struct {
+	ID    int64 `json:"id"`
+	Actor struct {
+		Login string `json:"login"`
+	} `json:"actor"`
+	TriggeringActor struct {
+		Login string `json:"login"`
+	} `json:"triggering_actor"`
+}
+
+type ghJobsResp struct {
+	Jobs []ghJob `json:"jobs"`
+}
+
+type ghJob struct {
+	ID     int64    `json:"id"`
+	Name   string   `json:"name"`
+	Status string   `json:"status"`
+	Labels []string `json:"labels"`
+}
+
+func (w *watcher) poll(ctx context.Context) {
+	jobs, err := findQueuedJobs(ctx, w.token, w.fullRepo, w.login, w.targetLabel)
+	if err != nil {
+		if ctx.Err() == nil {
+			fmt.Fprintf(w.log, "[vmx-watch] poll error: %v\n", err)
+		}
+		return
+	}
+	for _, job := range jobs {
+		w.mu.Lock()
+		if w.seen[job.ID] {
+			w.mu.Unlock()
+			continue
+		}
+		w.seen[job.ID] = true
+		w.mu.Unlock()
+		w.wg.Add(1)
+		go w.dispatch(ctx, job)
+	}
+}
+
+func findQueuedJobs(ctx context.Context, token, fullRepo, login, targetLabel string) ([]ghJob, error) {
+	var matched []ghJob
+	seenRuns := make(map[int64]bool)
+	for _, status := range []string{"queued", "in_progress"} {
+		url := fmt.Sprintf("https://api.github.com/repos/%s/actions/runs?status=%s&per_page=10", fullRepo, status)
+		var runs ghRunsResp
+		if err := ghGetJSON(ctx, url, token, &runs); err != nil {
+			return nil, err
+		}
+		for _, r := range runs.WorkflowRuns {
+			if seenRuns[r.ID] || !runMatchesActor(r, login) {
+				continue
+			}
+			seenRuns[r.ID] = true
+			jobsURL := fmt.Sprintf("https://api.github.com/repos/%s/actions/runs/%d/jobs?filter=latest", fullRepo, r.ID)
+			var jr ghJobsResp
+			if ghGetJSON(ctx, jobsURL, token, &jr) != nil {
+				continue
+			}
+			for _, j := range jr.Jobs {
+				if j.Status == "queued" && hasLabel(j.Labels, targetLabel) {
+					matched = append(matched, j)
+				}
+			}
+		}
+	}
+	return matched, nil
+}
+
+func runMatchesActor(r ghRun, login string) bool {
+	actor := strings.ToLower(strings.TrimSpace(r.Actor.Login))
+	trig := strings.ToLower(strings.TrimSpace(r.TriggeringActor.Login))
+	if trig != "" && trig != login {
+		return false
+	}
+	return actor == login
+}
+
+func hasLabel(labels []string, target string) bool {
+	for _, l := range labels {
+		if strings.EqualFold(strings.TrimSpace(l), target) {
+			return true
+		}
+	}
+	return false
+}

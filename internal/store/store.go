@@ -7,7 +7,6 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
-	"syscall"
 	"time"
 
 	"github.com/alysnnix/vmx/internal/config"
@@ -21,7 +20,7 @@ type RepoMeta struct {
 	ImageFile string    `json:"image_file"`
 }
 
-// Entry represents a local VM image or tracked VM instance shown by `vmx list`.
+// Entry represents a local VM image shown by `vmx list`.
 type Entry struct {
 	Name       string
 	Kind       string // "base", "runner", "repo"
@@ -33,7 +32,7 @@ type Entry struct {
 	ModTime    time.Time
 }
 
-// RepoImageName returns the canonical image name for an owner/repo pair.
+// RepoImageName returns the canonical sanitized image name for an owner/repo pair.
 func RepoImageName(owner, repo string) string {
 	clean := func(s string) string {
 		s = strings.ToLower(strings.TrimSpace(s))
@@ -53,9 +52,7 @@ func RepoImageName(owner, repo string) string {
 // RepoImagePath returns the raw disk path and metadata JSON path for a repo image.
 func RepoImagePath(paths config.Paths, owner, repo string) (rawPath, metaPath string) {
 	name := RepoImageName(owner, repo)
-	rawPath = filepath.Join(paths.ImagesDir, name+".raw")
-	metaPath = filepath.Join(paths.ImagesDir, name+".json")
-	return rawPath, metaPath
+	return filepath.Join(paths.ImagesDir, name+".raw"), filepath.Join(paths.ImagesDir, name+".json")
 }
 
 // LookupRepoImage returns the repo-specific raw image path if it exists.
@@ -89,49 +86,15 @@ func List(paths config.Paths) ([]Entry, error) {
 		}
 		return nil, err
 	}
-
 	var entries []Entry
 	for _, de := range dirEntries {
 		if de.IsDir() || !strings.HasSuffix(de.Name(), ".raw") {
 			continue
 		}
-		fullPath := filepath.Join(paths.ImagesDir, de.Name())
-		info, err := de.Info()
-		if err != nil {
-			continue
+		if e, ok := buildEntry(paths, de); ok {
+			entries = append(entries, e)
 		}
-
-		name := strings.TrimSuffix(de.Name(), ".raw")
-		kind := "repo"
-		switch fullPath {
-		case paths.BaseImage:
-			kind = "base"
-		case paths.RunnerImage:
-			kind = "runner"
-		}
-
-		e := Entry{
-			Name:       name,
-			Kind:       kind,
-			Path:       fullPath,
-			ApparentMB: info.Size() / (1024 * 1024),
-			OnDiskMB:   allocatedBytes(info) / (1024 * 1024),
-			ModTime:    info.ModTime(),
-		}
-
-		if kind == "repo" {
-			metaPath := filepath.Join(paths.ImagesDir, name+".json")
-			if raw, err := os.ReadFile(metaPath); err == nil {
-				var meta RepoMeta
-				if json.Unmarshal(raw, &meta) == nil {
-					e.Repo = meta.Repo
-					e.Stacks = meta.Stacks
-				}
-			}
-		}
-		entries = append(entries, e)
 	}
-
 	sort.Slice(entries, func(i, j int) bool {
 		if entries[i].Kind != entries[j].Kind {
 			return kindOrder(entries[i].Kind) < kindOrder(entries[j].Kind)
@@ -139,60 +102,4 @@ func List(paths config.Paths) ([]Entry, error) {
 		return entries[i].Name < entries[j].Name
 	})
 	return entries, nil
-}
-
-// Remove deletes a local image by name (with or without .raw) or by owner/repo.
-func Remove(paths config.Paths, target string) (string, error) {
-	entries, err := List(paths)
-	if err != nil {
-		return "", err
-	}
-	needle := strings.TrimSuffix(strings.TrimSpace(target), ".raw")
-	for _, e := range entries {
-		if e.Name == needle || (e.Repo != "" && strings.EqualFold(e.Repo, needle)) {
-			if err := os.Remove(e.Path); err != nil {
-				return "", fmt.Errorf("remove %s: %w", e.Path, err)
-			}
-			_ = os.Remove(strings.TrimSuffix(e.Path, ".raw") + ".json")
-			return e.Name, nil
-		}
-	}
-	return "", fmt.Errorf("image %q not found (run 'vmx list' to see available images)", target)
-}
-
-// RemoveAll deletes all local VM images (including repo, runner, and base images).
-func RemoveAll(paths config.Paths) ([]string, error) {
-	entries, err := List(paths)
-	if err != nil {
-		return nil, err
-	}
-	var removed []string
-	for _, e := range entries {
-		if err := os.Remove(e.Path); err != nil && !os.IsNotExist(err) {
-			return removed, fmt.Errorf("remove %s: %w", e.Path, err)
-		}
-		_ = os.Remove(strings.TrimSuffix(e.Path, ".raw") + ".json")
-		removed = append(removed, e.Name)
-	}
-	return removed, nil
-}
-
-func allocatedBytes(info os.FileInfo) int64 {
-	if st, ok := info.Sys().(*syscall.Stat_t); ok {
-		return st.Blocks * 512
-	}
-	return info.Size()
-}
-
-func kindOrder(k string) int {
-	switch k {
-	case "repo":
-		return 0
-	case "runner":
-		return 1
-	case "base":
-		return 2
-	default:
-		return 3
-	}
 }
