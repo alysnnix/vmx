@@ -21,7 +21,7 @@ import (
 	"github.com/alysnnix/vmx/internal/vm"
 )
 
-const version = "0.2.0-dev"
+const version = "0.2.0"
 
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
