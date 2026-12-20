@@ -11,7 +11,7 @@
 ### Ephemeral local CI runners inside isolated Linux microVMs
 
 [![Release](https://img.shields.io/github/v/release/alysnnix/vmx?style=flat-square&color=38BDF8)](https://github.com/alysnnix/vmx/releases/latest)
-[![Platform](https://img.shields.io/badge/platform-linux%20%7C%20macos%20%7C%20windows-181818?style=flat-square)](docs/getting-started.md)
+[![Platform](https://img.shields.io/badge/platform-linux%20kvm-181818?style=flat-square)](docs/getting-started.md)
 [![License](https://img.shields.io/github/license/alysnnix/vmx?style=flat-square&color=4ADE80)](LICENSE)
 [![Docs](https://img.shields.io/badge/docs-vmx.aly.run-000000?style=flat-square)](https://vmx.aly.run)
 

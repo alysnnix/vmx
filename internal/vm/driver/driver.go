@@ -3,29 +3,28 @@ package driver
 import (
 	"context"
 	"io"
-	"runtime"
 
 	"github.com/alysnnix/vmx/internal/config"
 	"github.com/alysnnix/vmx/internal/doctor"
 	"github.com/alysnnix/vmx/internal/vm"
 )
 
-// Driver abstracts host-OS microVM execution (Linux KVM, macOS Virtualization.framework, Windows WSL2).
+// Driver abstracts microVM execution (Linux KVM via Cloud Hypervisor).
 type Driver interface {
 	Name() string
 	Run(ctx context.Context, paths config.Paths, tools doctor.ToolPaths, opts vm.Options, out io.Writer) (vm.Result, error)
 }
 
-// HostDriverName returns the native microVM backend for the current OS.
-func HostDriverName() string {
-	switch runtime.GOOS {
-	case "linux":
-		return "linux-kvm-cloud-hypervisor"
-	case "darwin":
-		return "darwin-virtualization-framework"
-	case "windows":
-		return "windows-wsl2-bridge"
-	default:
-		return "unsupported-" + runtime.GOOS
-	}
+// LinuxKVMDriver runs disposable Linux microVMs using KVM and Cloud Hypervisor.
+type LinuxKVMDriver struct{}
+
+// Name returns the canonical identifier of the Linux KVM driver.
+func (LinuxKVMDriver) Name() string { return "linux-kvm-cloud-hypervisor" }
+
+// Run delegates execution to the Linux Cloud Hypervisor runner.
+func (LinuxKVMDriver) Run(ctx context.Context, paths config.Paths, tools doctor.ToolPaths, opts vm.Options, out io.Writer) (vm.Result, error) {
+	return vm.Run(ctx, paths, tools, opts, out)
 }
+
+// Default returns the active Linux KVM microVM driver.
+func Default() Driver { return LinuxKVMDriver{} }

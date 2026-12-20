@@ -224,15 +224,6 @@
                   aria-controls="panel-nix"
                   tabindex="-1"
                 >Nix (Flakes)</button>
-                <button
-                  id="tab-preview"
-                  class="tab-btn button-sm"
-                  type="button"
-                  role="tab"
-                  aria-selected="false"
-                  aria-controls="panel-preview"
-                  tabindex="-1"
-                >macOS &amp; Windows</button>
               </div>
             </div>
 
@@ -316,12 +307,6 @@ programs.vmx = {
 };</pre>
               </div>
             </div>
-
-            <div id="panel-preview" class="tab-panel" role="tabpanel" aria-labelledby="tab-preview" hidden>
-              <p class="body-6" style="color: var(--text-secondary);">
-                v0.5.0 includes cross-platform preview binaries for macOS (Apple Silicon and Intel, <code class="inline-code" translate="no">vfkit</code> driver scaffold) and Windows (<code class="inline-code" translate="no">WSL2</code> driver scaffold). Download them directly below and verify with <code class="inline-code" translate="no">checksums.txt</code>.
-              </p>
-            </div>
           </div>
 
           <div class="download-header">
@@ -366,34 +351,10 @@ programs.vmx = {
               </svg>
             </a>
 
-            <a class="download-card" href="https://github.com/alysnnix/vmx/releases/download/v0.5.0/vmx-darwin-arm64" target="_blank" rel="noopener noreferrer">
+            <a class="download-card" href="https://github.com/alysnnix/vmx/releases/download/v0.5.0/vmx-server-linux-arm64" target="_blank" rel="noopener noreferrer">
               <div class="download-info">
-                <span class="download-title title-4">macOS Apple Silicon <span class="preview-badge caption-5">preview</span></span>
-                <span class="download-file caption-5">vmx-darwin-arm64</span>
-              </div>
-              <svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                <polyline points="7 10 12 15 17 10"/>
-                <line x1="12" y1="15" x2="12" y2="3"/>
-              </svg>
-            </a>
-
-            <a class="download-card" href="https://github.com/alysnnix/vmx/releases/download/v0.5.0/vmx-darwin-amd64" target="_blank" rel="noopener noreferrer">
-              <div class="download-info">
-                <span class="download-title title-4">macOS Intel <span class="preview-badge caption-5">preview</span></span>
-                <span class="download-file caption-5">vmx-darwin-amd64</span>
-              </div>
-              <svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                <polyline points="7 10 12 15 17 10"/>
-                <line x1="12" y1="15" x2="12" y2="3"/>
-              </svg>
-            </a>
-
-            <a class="download-card" href="https://github.com/alysnnix/vmx/releases/download/v0.5.0/vmx-windows-amd64.exe" target="_blank" rel="noopener noreferrer">
-              <div class="download-info">
-                <span class="download-title title-4">Windows amd64 <span class="preview-badge caption-5">preview</span></span>
-                <span class="download-file caption-5">vmx-windows-amd64.exe</span>
+                <span class="download-title title-4">Linux Server arm64</span>
+                <span class="download-file caption-5">vmx-server-linux-arm64</span>
               </div>
               <svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
