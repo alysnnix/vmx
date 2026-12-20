@@ -1,0 +1,29 @@
+# Maintainer: Alyson <https://github.com/alysnnix/vmx>
+pkgname=vmx-bin
+pkgver=0.5.0
+pkgrel=1
+pkgdesc="Ephemeral local CI runners inside isolated Linux KVM microVMs"
+arch=('x86_64' 'aarch64')
+url="https://vmx.aly.run"
+license=('MIT')
+optdepends=(
+  'cloud-hypervisor: microVM VMM'
+  'passt: rootless user-mode networking'
+  'nftables: egress firewall inside pasta netns'
+  'libisoburn: xorriso for cloud-init ISO generation'
+  'qemu-img: qcow2/raw disk overlay management'
+)
+provides=('vmx')
+conflicts=('vmx')
+source_x86_64=("https://github.com/alysnnix/vmx/releases/download/v${pkgver}/vmx-linux-amd64")
+source_aarch64=("https://github.com/alysnnix/vmx/releases/download/v${pkgver}/vmx-linux-arm64")
+sha256sums_x86_64=('SKIP')
+sha256sums_aarch64=('SKIP')
+
+package() {
+  local bin="vmx-linux-amd64"
+  if [ "$CARCH" = "aarch64" ]; then
+    bin="vmx-linux-arm64"
+  fi
+  install -Dm755 "${srcdir}/${bin}" "${pkgdir}/usr/bin/vmx"
+}

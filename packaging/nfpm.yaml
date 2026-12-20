@@ -1,0 +1,26 @@
+name: vmx
+arch: ${ARCH}
+platform: linux
+version: ${VERSION}
+section: devel
+priority: optional
+maintainer: Alyson <https://github.com/alysnnix/vmx>
+description: Ephemeral local CI runners inside isolated Linux KVM microVMs
+homepage: https://vmx.aly.run
+license: MIT
+
+recommends:
+  - passt
+  - nftables
+  - xorriso
+  - qemu-utils
+
+contents:
+  - src: ./dist/vmx-linux-${ARCH}
+    dst: /usr/bin/vmx
+    file_info:
+      mode: 0755
+  - src: ./dist/vmx-server-linux-${ARCH}
+    dst: /usr/bin/vmx-server
+    file_info:
+      mode: 0755
