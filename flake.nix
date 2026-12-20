@@ -33,7 +33,7 @@
         in
         pkgs.buildGoModule {
           pname = "vmx";
-          version = "0.4.1";
+          version = "0.5.0";
           src = ./.;
           vendorHash = "sha256-99HNwyCfdXwFOczWtV2CQccXyF1+gILC0f1rJZby3os=";
           subPackages = [
