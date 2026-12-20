@@ -13,6 +13,7 @@ import (
 	"github.com/coder/websocket"
 
 	"github.com/alysnnix/vmx/internal/protocol"
+	"github.com/alysnnix/vmx/internal/provider"
 )
 
 // GitHubClient abstracts the GitHub REST API calls made by the control plane.
@@ -28,6 +29,7 @@ type Config struct {
 	AuthToken     string
 	ManagedRepos  []string
 	GitHub        GitHubClient
+	Providers     map[string]provider.Provider
 	Logger        *log.Logger
 }
 
@@ -72,7 +74,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /healthz", s.handleHealth)
 	mux.HandleFunc("GET /status", s.handleStatus)
 	mux.HandleFunc("GET /ws", s.handleWS)
-	mux.HandleFunc("POST /webhooks/github", s.handleGitHubWebhook)
+	mux.HandleFunc("POST /webhooks/{provider}", s.handleProviderWebhook)
 	mux.HandleFunc("GET /setup/manifest", s.handleManifestPage)
 	mux.HandleFunc("GET /setup/callback", s.handleManifestCallback)
 	return mux

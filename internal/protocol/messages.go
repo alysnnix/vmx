@@ -33,9 +33,12 @@ type Heartbeat struct {
 	FreeSlots  int `json:"free_slots"`
 }
 
-// RunJob is sent by the control plane to dispatch a single JIT runner job.
+// RunJob is sent by the control plane to dispatch a single ephemeral runner job.
 type RunJob struct {
 	JobID         int64  `json:"job_id"`
+	Provider      string `json:"provider,omitempty"`
+	RunnerType    string `json:"runner_type,omitempty"`
+	HostURL       string `json:"host_url,omitempty"`
 	Repo          string `json:"repo"`
 	ExpectedActor string `json:"expected_actor"`
 	JITConfig     string `json:"jit_config"`

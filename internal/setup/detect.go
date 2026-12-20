@@ -32,21 +32,22 @@ func (s Stack) Names() []string {
 	return out
 }
 
-// ParseRepoURL parses "https://github.com/owner/repo", "git@github.com:owner/repo.git", or "owner/repo".
+// ParseRepoURL parses any Git URL (GitHub, GitLab, Bitbucket, self-hosted) or "owner/repo".
 func ParseRepoURL(input string) (owner, repo string, err error) {
 	s := strings.TrimSpace(input)
 	if s == "" {
 		return "", "", fmt.Errorf("repository URL or owner/repo is required")
 	}
-	if strings.HasPrefix(s, "git@github.com:") {
-		s = strings.TrimPrefix(s, "git@github.com:")
+	if strings.HasPrefix(s, "git@") {
+		idx := strings.Index(s, ":")
+		if idx < 5 {
+			return "", "", fmt.Errorf("invalid SSH repository URL %q", input)
+		}
+		s = s[idx+1:]
 	} else if strings.Contains(s, "://") {
 		u, parseErr := url.Parse(s)
-		if parseErr != nil {
-			return "", "", fmt.Errorf("invalid repository URL %q: %w", input, parseErr)
-		}
-		if !strings.EqualFold(u.Host, "github.com") {
-			return "", "", fmt.Errorf("only github.com repositories are supported (got %q)", u.Host)
+		if parseErr != nil || u.Host == "" {
+			return "", "", fmt.Errorf("invalid repository URL %q", input)
 		}
 		s = strings.TrimPrefix(u.Path, "/")
 	}

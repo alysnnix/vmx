@@ -6,7 +6,6 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"syscall"
 
 	"github.com/alysnnix/vmx/internal/config"
 )
@@ -70,13 +69,6 @@ func buildEntry(paths config.Paths, de os.DirEntry) (Entry, bool) {
 		}
 	}
 	return e, true
-}
-
-func allocatedBytes(info os.FileInfo) int64 {
-	if st, ok := info.Sys().(*syscall.Stat_t); ok {
-		return st.Blocks * 512
-	}
-	return info.Size()
 }
 
 func classifyKind(paths config.Paths, fullPath string) string {
