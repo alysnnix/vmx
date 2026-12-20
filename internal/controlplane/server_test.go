@@ -41,19 +41,25 @@ func sign(secret string, payload []byte) string {
 
 func dialTestDaemon(t *testing.T, ctx context.Context, baseURL, token, login string) *websocket.Conn {
 	t.Helper()
-	wsURL := "ws" + strings.TrimPrefix(baseURL, "http") + "/ws"
-	conn, _, err := websocket.Dial(ctx, wsURL, &websocket.DialOptions{
-		HTTPHeader: http.Header{
-			"Authorization": []string{"Bearer " + token},
-			"X-VMX-Login":   []string{login},
-		},
+	conn, _, err := websocket.Dial(ctx, "ws"+strings.TrimPrefix(baseURL, "http")+"/ws", &websocket.DialOptions{
+		HTTPHeader: http.Header{"Authorization": {"Bearer " + token}, "X-VMX-Login": {login}},
 	})
 	if err != nil {
 		t.Fatalf("ws dial failed: %v", err)
 	}
+	for range 25 {
+		if resp, err := http.Get(baseURL + "/status"); err == nil {
+			var st StatusResponse
+			_ = json.NewDecoder(resp.Body).Decode(&st)
+			resp.Body.Close()
+			if len(st.OnlineDaemons) > 0 {
+				return conn
+			}
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
 	return conn
 }
-
 func postSignedWebhook(t *testing.T, baseURL, secret, payload string) int {
 	t.Helper()
 	req, _ := http.NewRequest(http.MethodPost, baseURL+"/webhooks/github", bytes.NewReader([]byte(payload)))

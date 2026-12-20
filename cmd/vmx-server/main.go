@@ -62,9 +62,10 @@ func main() {
 	}()
 
 	<-ctx.Done()
-	logger.Printf("shutting down...")
-	shutCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	logger.Printf("draining active jobs and shutting down...")
+	shutCtx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
+	_ = cp.BeginDrain(shutCtx)
 	_ = httpSrv.Shutdown(shutCtx)
 }
 

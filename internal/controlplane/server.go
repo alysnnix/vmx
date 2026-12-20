@@ -14,41 +14,37 @@ import (
 	"github.com/alysnnix/vmx/internal/controlplane/auth"
 	"github.com/alysnnix/vmx/internal/controlplane/ghclient"
 	"github.com/alysnnix/vmx/internal/controlplane/manifest"
+	"github.com/alysnnix/vmx/internal/controlplane/resilience"
 	"github.com/alysnnix/vmx/internal/protocol"
 	"github.com/alysnnix/vmx/internal/provider"
 )
 
-// RESTGitHubClient is an alias for ghclient.Client kept for caller ergonomics.
 type RESTGitHubClient = ghclient.Client
+type StatusResponse = resilience.StatusResponse
 
-// VerifySignature validates GitHub's X-Hub-Signature-256 HMAC header.
 func VerifySignature(secret string, payload []byte, sig string) bool {
 	return auth.VerifySignature(secret, payload, sig)
 }
 
-// GitHubClient abstracts the GitHub REST API calls made by the control plane.
 type GitHubClient interface {
 	GenerateJITConfig(ctx context.Context, fullRepo, runnerName string, labels []string) (string, error)
 	SetOnlineVar(ctx context.Context, fullRepo string, onlineLogins []string) error
 }
 
-// Config configures the vmx control plane HTTP/WebSocket server.
 type Config struct {
-	PublicURL     string
-	WebhookSecret string
-	AuthToken     string
-	ManagedRepos  []string
-	GitHub        GitHubClient
-	Providers     map[string]provider.Provider
-	Logger        *log.Logger
+	PublicURL, WebhookSecret, AuthToken string
+	ManagedRepos                        []string
+	GitHub                              GitHubClient
+	Providers                           map[string]provider.Provider
+	Logger                              *log.Logger
+	RateLimit, RateBurst                float64
 }
 
 type daemonConn struct {
-	login   string
-	conn    *websocket.Conn
-	maxJobs int
-	active  int
-	mu      sync.Mutex
+	login           string
+	conn            *websocket.Conn
+	maxJobs, active int
+	mu              sync.Mutex
 }
 
 func (d *daemonConn) send(ctx context.Context, msgType string, v any) error {
@@ -61,49 +57,57 @@ func (d *daemonConn) send(ctx context.Context, msgType string, v any) error {
 	return d.conn.Write(ctx, websocket.MessageText, raw)
 }
 
-// Server coordinates GitHub webhooks and connected local daemons over WebSocket.
 type Server struct {
 	cfg     Config
 	mu      sync.RWMutex
 	daemons map[string]*daemonConn
 	log     *log.Logger
+	limiter *resilience.Limiter
+	metrics *resilience.Metrics
 }
 
-// New creates a new control plane Server.
 func New(cfg Config) *Server {
-	logger := cfg.Logger
-	if logger == nil {
-		logger = log.New(io.Discard, "[vmx-server] ", log.LstdFlags)
+	if cfg.Logger == nil {
+		cfg.Logger = log.New(io.Discard, "[vmx-server] ", log.LstdFlags)
 	}
-	return &Server{cfg: cfg, daemons: make(map[string]*daemonConn), log: logger}
+	return &Server{
+		cfg: cfg, daemons: make(map[string]*daemonConn), log: cfg.Logger,
+		limiter: resilience.NewLimiter(cfg.RateLimit, cfg.RateBurst), metrics: resilience.NewMetrics(),
+	}
 }
 
-// Handler returns the HTTP handler for the control plane.
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /healthz", s.handleHealth)
-	mux.HandleFunc("GET /status", s.handleStatus)
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { o, a := s.counts(); s.metrics.ServeHealth(w, o, a) })
+	mux.HandleFunc("GET /metrics", func(w http.ResponseWriter, _ *http.Request) { o, a := s.counts(); s.metrics.ServeMetrics(w, o, a) })
+	mux.HandleFunc("GET /status", func(w http.ResponseWriter, _ *http.Request) {
+		s.mu.RLock()
+		online := s.onlineListLocked()
+		s.mu.RUnlock()
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(StatusResponse{OnlineDaemons: online, ManagedRepos: s.cfg.ManagedRepos})
+	})
 	mux.HandleFunc("GET /ws", s.handleWS)
-	mux.HandleFunc("POST /webhooks/{provider}", s.handleProviderWebhook)
+	mux.HandleFunc("POST /webhooks/{provider}", resilience.WrapWebhook(s.limiter, s.metrics, s.handleProviderWebhook))
 	mux.HandleFunc("GET /setup/manifest", func(w http.ResponseWriter, _ *http.Request) { manifest.ServePage(w, s.cfg.PublicURL) })
 	mux.HandleFunc("GET /setup/callback", func(w http.ResponseWriter, r *http.Request) { manifest.ServeCallback(w, r, s.cfg.AuthToken) })
 	return mux
 }
 
-func (s *Server) handleHealth(w http.ResponseWriter, _ *http.Request) {
-	w.Header().Set("Content-Type", "application/json")
-	_, _ = w.Write([]byte(`{"ok":true}`))
+func (s *Server) BeginDrain(ctx context.Context) error {
+	return s.metrics.WaitDrain(ctx, func() int { _, a := s.counts(); return a })
 }
 
-func (s *Server) handleStatus(w http.ResponseWriter, _ *http.Request) {
+func (s *Server) counts() (int, int) {
 	s.mu.RLock()
-	online := s.onlineListLocked()
-	s.mu.RUnlock()
-	w.Header().Set("Content-Type", "application/json")
-	_ = json.NewEncoder(w).Encode(map[string]any{
-		"online_daemons": online,
-		"managed_repos":  s.cfg.ManagedRepos,
-	})
+	defer s.mu.RUnlock()
+	active := 0
+	for _, dc := range s.daemons {
+		dc.mu.Lock()
+		active += dc.active
+		dc.mu.Unlock()
+	}
+	return len(s.daemons), active
 }
 
 func (s *Server) onlineListLocked() []string {
