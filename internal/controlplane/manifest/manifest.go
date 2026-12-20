@@ -1,4 +1,4 @@
-package controlplane
+package manifest
 
 import (
 	"encoding/json"
@@ -10,19 +10,23 @@ import (
 	"regexp"
 	"strings"
 	"time"
+
+	"github.com/alysnnix/vmx/internal/controlplane/auth"
 )
 
-var validManifestCodeRe = regexp.MustCompile(`^[A-Za-z0-9_-]{1,128}$`)
-var manifestHTTPClient = &http.Client{Timeout: 20 * time.Second}
+var (
+	validCodeRe = regexp.MustCompile(`^[A-Za-z0-9_-]{1,128}$`)
+	httpClient  = &http.Client{Timeout: 20 * time.Second}
+)
 
-func (s *Server) handleManifestPage(w http.ResponseWriter, r *http.Request) {
-	baseURL := strings.TrimRight(s.cfg.PublicURL, "/")
+// ServePage renders the 1-click GitHub App Manifest form.
+func ServePage(w http.ResponseWriter, publicURL string) {
+	baseURL := strings.TrimRight(publicURL, "/")
 	if baseURL == "" {
 		http.Error(w, "public URL not configured", http.StatusServiceUnavailable)
 		return
 	}
-
-	manifest := map[string]any{
+	payload := map[string]any{
 		"name":         "vmx-local-ci",
 		"url":          baseURL,
 		"redirect_url": baseURL + "/setup/callback",
@@ -32,15 +36,12 @@ func (s *Server) handleManifestPage(w http.ResponseWriter, r *http.Request) {
 			"active": true,
 		},
 		"default_permissions": map[string]string{
-			"actions":                          "read",
-			"administration":                   "write",
-			"variables":                        "write",
-			"organization_self_hosted_runners": "write",
+			"actions": "read", "administration": "write",
+			"variables": "write", "organization_self_hosted_runners": "write",
 		},
 		"default_events": []string{"workflow_job"},
 	}
-	raw, _ := json.Marshal(manifest)
-
+	raw, _ := json.Marshal(payload)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	fmt.Fprintf(w, `<!doctype html>
 <html><body style="font-family:sans-serif;max-width:520px;margin:48px auto">
@@ -53,13 +54,14 @@ func (s *Server) handleManifestPage(w http.ResponseWriter, r *http.Request) {
 </body></html>`, html.EscapeString(string(raw)))
 }
 
-func (s *Server) handleManifestCallback(w http.ResponseWriter, r *http.Request) {
-	if s.cfg.AuthToken != "" && !constantTimeBearerMatch(r.Header.Get("Authorization"), s.cfg.AuthToken) {
+// ServeCallback exchanges a manifest conversion code with GitHub.
+func ServeCallback(w http.ResponseWriter, r *http.Request, authToken string) {
+	if authToken != "" && !auth.BearerMatch(r.Header.Get("Authorization"), authToken) {
 		http.Error(w, "unauthorized", http.StatusUnauthorized)
 		return
 	}
 	code := r.URL.Query().Get("code")
-	if !validManifestCodeRe.MatchString(code) {
+	if !validCodeRe.MatchString(code) {
 		http.Error(w, "invalid code", http.StatusBadRequest)
 		return
 	}
@@ -70,13 +72,12 @@ func (s *Server) handleManifestCallback(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
-	resp, err := manifestHTTPClient.Do(req)
+	resp, err := httpClient.Do(req)
 	if err != nil {
 		http.Error(w, "upstream error", http.StatusBadGateway)
 		return
 	}
 	defer resp.Body.Close()
-
 	body, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(resp.StatusCode)

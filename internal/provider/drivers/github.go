@@ -1,6 +1,8 @@
-package provider
+package drivers
 
 import (
+	"github.com/alysnnix/vmx/internal/provider"
+
 	"context"
 	"encoding/json"
 	"fmt"
@@ -9,7 +11,7 @@ import (
 	"strings"
 )
 
-// GitHub implements Provider for GitHub Actions (cloud or GitHub Enterprise).
+// GitHub implements provider.Provider for GitHub Actions (cloud or GitHub Enterprise).
 type GitHub struct {
 	Token   string
 	APIBase string // defaults to https://api.github.com
@@ -25,12 +27,12 @@ func (g *GitHub) apiBase() string {
 }
 
 func (g *GitHub) VerifyWebhook(secret string, payload []byte, headers http.Header) bool {
-	return verifyHMACSHA256(secret, payload, headers.Get("X-Hub-Signature-256"), "sha256=")
+	return provider.VerifyHMACSHA256(secret, payload, headers.Get("X-Hub-Signature-256"), "sha256=")
 }
 
-func (g *GitHub) ParseWebhook(payload []byte, headers http.Header) (*WebhookEvent, error) {
+func (g *GitHub) ParseWebhook(payload []byte, headers http.Header) (*provider.WebhookEvent, error) {
 	if headers.Get("X-GitHub-Event") != "workflow_job" {
-		return &WebhookEvent{Provider: "github", Action: "ignored"}, nil
+		return &provider.WebhookEvent{Provider: "github", Action: "ignored"}, nil
 	}
 	var raw struct {
 		Action      string `json:"action"`
@@ -48,17 +50,17 @@ func (g *GitHub) ParseWebhook(payload []byte, headers http.Header) (*WebhookEven
 	if err := json.Unmarshal(payload, &raw); err != nil {
 		return nil, err
 	}
-	return &WebhookEvent{
+	return &provider.WebhookEvent{
 		Provider: "github", Action: raw.Action, JobID: raw.WorkflowJob.ID,
 		Repo: raw.Repository.FullName, Actor: strings.ToLower(strings.TrimSpace(raw.Sender.Login)),
 		Labels: raw.WorkflowJob.Labels, HostURL: "https://github.com",
 	}, nil
 }
 
-func (g *GitHub) MintRunner(ctx context.Context, ev WebhookEvent, runnerName string, labels []string) (*RunnerCreds, error) {
+func (g *GitHub) MintRunner(ctx context.Context, ev provider.WebhookEvent, runnerName string, labels []string) (*provider.RunnerCreds, error) {
 	body, _ := json.Marshal(map[string]any{"name": runnerName, "runner_group_id": 1, "labels": labels})
 	url := fmt.Sprintf("%s/repos/%s/actions/runners/generate-jitconfig", g.apiBase(), ev.Repo)
-	resp, err := doBearerJSON(ctx, http.MethodPost, url, g.Token, body)
+	resp, err := provider.DoBearerJSON(ctx, http.MethodPost, url, g.Token, body)
 	if err != nil {
 		return nil, err
 	}
@@ -73,14 +75,14 @@ func (g *GitHub) MintRunner(ctx context.Context, ev WebhookEvent, runnerName str
 	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
 		return nil, err
 	}
-	return &RunnerCreds{Provider: "github", RunnerType: "github-jit", Token: out.EncodedJITConfig, HostURL: ev.HostURL}, nil
+	return &provider.RunnerCreds{Provider: "github", RunnerType: "github-jit", Token: out.EncodedJITConfig, HostURL: ev.HostURL}, nil
 }
 
 func (g *GitHub) SetOnlinePresence(ctx context.Context, repo string, logins []string) error {
 	val, _ := json.Marshal(logins)
 	body, _ := json.Marshal(map[string]string{"name": "VMX_ONLINE", "value": string(val)})
 	patchURL := fmt.Sprintf("%s/repos/%s/actions/variables/VMX_ONLINE", g.apiBase(), repo)
-	resp, err := doBearerJSON(ctx, http.MethodPatch, patchURL, g.Token, body)
+	resp, err := provider.DoBearerJSON(ctx, http.MethodPatch, patchURL, g.Token, body)
 	if err != nil {
 		return err
 	}
@@ -89,7 +91,7 @@ func (g *GitHub) SetOnlinePresence(ctx context.Context, repo string, logins []st
 		return nil
 	}
 	postURL := fmt.Sprintf("%s/repos/%s/actions/variables", g.apiBase(), repo)
-	resp2, err := doBearerJSON(ctx, http.MethodPost, postURL, g.Token, body)
+	resp2, err := provider.DoBearerJSON(ctx, http.MethodPost, postURL, g.Token, body)
 	if err != nil {
 		return err
 	}
@@ -98,4 +100,11 @@ func (g *GitHub) SetOnlinePresence(ctx context.Context, repo string, logins []st
 		return fmt.Errorf("github create VMX_ONLINE HTTP %d", resp2.StatusCode)
 	}
 	return nil
+}
+
+func init() {
+	provider.Register(&GitHub{})
+	provider.Register(&GitLab{})
+	provider.Register(&Gitea{})
+	provider.Register(&Bitbucket{})
 }

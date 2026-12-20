@@ -1,6 +1,8 @@
-package provider
+package drivers
 
 import (
+	"github.com/alysnnix/vmx/internal/provider"
+
 	"net/http"
 	"testing"
 )
@@ -44,15 +46,15 @@ func TestGitLabAndGiteaParseWebhookRegression(t *testing.T) {
 }
 
 func TestRegistryAndEmptySecretFailClosed(t *testing.T) {
-	if _, err := Get("nonexistent-provider"); err == nil {
+	if _, err := provider.Get("nonexistent-provider"); err == nil {
 		t.Fatal("expected error for unknown provider")
 	}
 	for _, name := range []string{"github", "gitlab", "gitea", "bitbucket"} {
-		if p, err := Get(name); err != nil || p.Name() != name {
-			t.Fatalf("Get(%q) = %v, %v", name, p, err)
+		if p, err := provider.Get(name); err != nil || p.Name() != name {
+			t.Fatalf("provider.Get(%q) = %v, %v", name, p, err)
 		}
 	}
-	if verifyHMACSHA256("", []byte("body"), "sha256=abc", "sha256=") {
+	if provider.VerifyHMACSHA256("", []byte("body"), "sha256=abc", "sha256=") {
 		t.Fatal("verifyHMACSHA256 must reject empty secret")
 	}
 }

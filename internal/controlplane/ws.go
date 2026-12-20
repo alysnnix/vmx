@@ -7,16 +7,18 @@ import (
 
 	"github.com/coder/websocket"
 
+	"github.com/alysnnix/vmx/internal/controlplane/auth"
+	"github.com/alysnnix/vmx/internal/controlplane/ghclient"
 	"github.com/alysnnix/vmx/internal/protocol"
 )
 
 func (s *Server) handleWS(w http.ResponseWriter, r *http.Request) {
-	if s.cfg.AuthToken != "" && !constantTimeBearerMatch(r.Header.Get("Authorization"), s.cfg.AuthToken) {
+	if s.cfg.AuthToken != "" && !auth.BearerMatch(r.Header.Get("Authorization"), s.cfg.AuthToken) {
 		http.Error(w, "unauthorized", http.StatusUnauthorized)
 		return
 	}
 	login := strings.ToLower(strings.TrimSpace(r.Header.Get("X-VMX-Login")))
-	if !isValidLogin(login) {
+	if !auth.IsValidLogin(login) {
 		http.Error(w, "invalid X-VMX-Login header", http.StatusBadRequest)
 		return
 	}
@@ -41,18 +43,16 @@ func (s *Server) handleWS(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) readDaemonLoop(r *http.Request, dc *daemonConn) {
-	ctx := r.Context()
 	for {
-		_, data, err := dc.conn.Read(ctx)
+		_, data, err := dc.conn.Read(r.Context())
 		if err != nil {
 			s.log.Printf("daemon %s disconnected: %v", dc.login, err)
 			return
 		}
 		var env protocol.Envelope
-		if json.Unmarshal(data, &env) != nil {
-			continue
+		if json.Unmarshal(data, &env) == nil {
+			s.handleDaemonMessage(dc, env)
 		}
-		s.handleDaemonMessage(dc, env)
 	}
 }
 
@@ -92,7 +92,7 @@ func (s *Server) registerDaemon(dc *daemonConn) {
 	online := s.onlineListLocked()
 	s.mu.Unlock()
 	s.log.Printf("daemon online: %s (total=%d)", dc.login, len(online))
-	go s.syncPresence(dc.login, true, online)
+	go ghclient.SyncPresence(s.cfg.GitHub, s.cfg.ManagedRepos, dc.login, true, online, s.log)
 }
 
 func (s *Server) unregisterDaemon(login string, dc *daemonConn) {
@@ -103,5 +103,5 @@ func (s *Server) unregisterDaemon(login string, dc *daemonConn) {
 	online := s.onlineListLocked()
 	s.mu.Unlock()
 	s.log.Printf("daemon offline: %s (total=%d)", login, len(online))
-	go s.syncPresence(login, false, online)
+	go ghclient.SyncPresence(s.cfg.GitHub, s.cfg.ManagedRepos, login, false, online, s.log)
 }

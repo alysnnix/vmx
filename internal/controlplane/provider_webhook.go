@@ -5,8 +5,10 @@ import (
 	"io"
 	"net/http"
 
+	"github.com/alysnnix/vmx/internal/controlplane/auth"
 	"github.com/alysnnix/vmx/internal/protocol"
 	"github.com/alysnnix/vmx/internal/provider"
+	_ "github.com/alysnnix/vmx/internal/provider/drivers"
 )
 
 func (s *Server) handleProviderWebhook(w http.ResponseWriter, r *http.Request) {
@@ -55,15 +57,15 @@ func (s *Server) resolveProvider(name string) provider.Provider {
 }
 
 func (s *Server) routeProviderEvent(w http.ResponseWriter, r *http.Request, prov provider.Provider, ev provider.WebhookEvent) {
-	if !isValidRepo(ev.Repo) {
+	if !auth.IsValidRepo(ev.Repo) {
 		http.Error(w, "invalid repository", http.StatusBadRequest)
 		return
 	}
-	if !isManagedRepo(s.cfg.ManagedRepos, ev.Repo) {
+	if !auth.IsManagedRepo(s.cfg.ManagedRepos, ev.Repo) {
 		http.Error(w, "repository not allowed", http.StatusForbidden)
 		return
 	}
-	targetLabel := extractVMXActorLabel(ev.Labels)
+	targetLabel := auth.ExtractVMXActorLabel(ev.Labels)
 	if targetLabel == "" {
 		w.WriteHeader(http.StatusAccepted)
 		return

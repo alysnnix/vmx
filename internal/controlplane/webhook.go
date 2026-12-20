@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/alysnnix/vmx/internal/controlplane/auth"
 	"github.com/alysnnix/vmx/internal/protocol"
 )
 
@@ -48,16 +49,16 @@ func (s *Server) handleGitHubWebhook(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) routeWorkflowJob(w http.ResponseWriter, r *http.Request, ev workflowJobEvent) {
-	if !isValidRepo(ev.Repository.FullName) {
+	if !auth.IsValidRepo(ev.Repository.FullName) {
 		http.Error(w, "invalid repository", http.StatusBadRequest)
 		return
 	}
-	if !isManagedRepo(s.cfg.ManagedRepos, ev.Repository.FullName) {
+	if !auth.IsManagedRepo(s.cfg.ManagedRepos, ev.Repository.FullName) {
 		http.Error(w, "repository not allowed", http.StatusForbidden)
 		return
 	}
 	actor := strings.ToLower(strings.TrimSpace(ev.Sender.Login))
-	targetLabel := extractVMXActorLabel(ev.WorkflowJob.Labels)
+	targetLabel := auth.ExtractVMXActorLabel(ev.WorkflowJob.Labels)
 	if targetLabel == "" {
 		w.WriteHeader(http.StatusAccepted)
 		return

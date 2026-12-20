@@ -1,4 +1,4 @@
-package vm
+package driver
 
 import (
 	"context"
@@ -7,12 +7,13 @@ import (
 
 	"github.com/alysnnix/vmx/internal/config"
 	"github.com/alysnnix/vmx/internal/doctor"
+	"github.com/alysnnix/vmx/internal/vm"
 )
 
 // Driver abstracts host-OS microVM execution (Linux KVM, macOS Virtualization.framework, Windows WSL2).
 type Driver interface {
 	Name() string
-	Run(ctx context.Context, paths config.Paths, tools doctor.ToolPaths, opts Options, out io.Writer) (Result, error)
+	Run(ctx context.Context, paths config.Paths, tools doctor.ToolPaths, opts vm.Options, out io.Writer) (vm.Result, error)
 }
 
 // HostDriverName returns the native microVM backend for the current OS.

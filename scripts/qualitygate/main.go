@@ -9,10 +9,10 @@ import (
 )
 
 const (
-	maxFileLines      = 120
-	maxFuncLines      = 60
-	maxDirSourceFiles = 10
-	maxCyclo          = 15
+	maxFileLines = 120
+	maxFuncLines = 60
+	maxDirFiles  = 6
+	maxCyclo     = 15
 )
 
 func main() {
@@ -25,13 +25,16 @@ func main() {
 		if d.IsDir() && (d.Name() == ".git" || d.Name() == "vendor") {
 			return filepath.SkipDir
 		}
-		if d.IsDir() || !strings.HasSuffix(path, ".go") {
+		if d.IsDir() {
 			return nil
 		}
-		if !strings.HasSuffix(path, "_test.go") {
-			dirCounts[filepath.ToSlash(filepath.Dir(path))]++
+		dir := filepath.ToSlash(filepath.Dir(path))
+		if dir != "." {
+			dirCounts[dir]++
 		}
-		violations = append(violations, checkFile(path)...)
+		if strings.HasSuffix(path, ".go") {
+			violations = append(violations, checkFile(path)...)
+		}
 		return nil
 	})
 	if err != nil {
@@ -39,8 +42,8 @@ func main() {
 		os.Exit(1)
 	}
 	for dir, n := range dirCounts {
-		if n > maxDirSourceFiles {
-			violations = append(violations, fmt.Sprintf("%s: %d source Go files (max %d)", dir, n, maxDirSourceFiles))
+		if n > maxDirFiles {
+			violations = append(violations, fmt.Sprintf("%s: %d files (max %d)", dir, n, maxDirFiles))
 		}
 	}
 	if len(violations) > 0 {
@@ -49,6 +52,6 @@ func main() {
 		}
 		os.Exit(1)
 	}
-	fmt.Printf("OK: files <= %d lines, funcs <= %d lines, cyclo <= %d, dirs <= %d source files, boundaries clean\n",
-		maxFileLines, maxFuncLines, maxCyclo, maxDirSourceFiles)
+	fmt.Printf("OK: files <= %d lines, funcs <= %d lines, cyclo <= %d, subdirs <= %d total files, boundaries clean\n",
+		maxFileLines, maxFuncLines, maxCyclo, maxDirFiles)
 }

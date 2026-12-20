@@ -1,6 +1,8 @@
-package provider
+package drivers
 
 import (
+	"github.com/alysnnix/vmx/internal/provider"
+
 	"context"
 	"crypto/subtle"
 	"encoding/json"
@@ -10,7 +12,7 @@ import (
 	"strings"
 )
 
-// GitLab implements Provider for GitLab.com and self-hosted GitLab instances.
+// GitLab implements provider.Provider for GitLab.com and self-hosted GitLab instances.
 type GitLab struct {
 	Token   string
 	HostURL string // defaults to https://gitlab.com
@@ -34,10 +36,10 @@ func (g *GitLab) VerifyWebhook(secret string, _ []byte, headers http.Header) boo
 	return subtle.ConstantTimeCompare([]byte(secret), []byte(got)) == 1
 }
 
-// ParseWebhook normalizes a GitLab "Job Hook" payload into a WebhookEvent.
-func (g *GitLab) ParseWebhook(payload []byte, headers http.Header) (*WebhookEvent, error) {
+// ParseWebhook normalizes a GitLab "Job Hook" payload into a provider.WebhookEvent.
+func (g *GitLab) ParseWebhook(payload []byte, headers http.Header) (*provider.WebhookEvent, error) {
 	if headers.Get("X-Gitlab-Event") != "Job Hook" {
-		return &WebhookEvent{Provider: "gitlab", Action: "ignored"}, nil
+		return &provider.WebhookEvent{Provider: "gitlab", Action: "ignored"}, nil
 	}
 	var raw struct {
 		BuildID     int64  `json:"build_id"`
@@ -67,7 +69,7 @@ func (g *GitLab) ParseWebhook(payload []byte, headers http.Header) (*WebhookEven
 	if repo == "" {
 		repo = raw.Repository.Name
 	}
-	return &WebhookEvent{
+	return &provider.WebhookEvent{
 		Provider: "gitlab", Action: action, JobID: raw.BuildID, Repo: repo,
 		Actor:  strings.ToLower(strings.TrimSpace(raw.User.Username)),
 		Labels: raw.Runner.Tags, HostURL: g.hostURL(),
@@ -75,7 +77,7 @@ func (g *GitLab) ParseWebhook(payload []byte, headers http.Header) (*WebhookEven
 }
 
 // MintRunner creates an ephemeral GitLab runner via POST /api/v4/user/runners.
-func (g *GitLab) MintRunner(ctx context.Context, ev WebhookEvent, runnerName string, labels []string) (*RunnerCreds, error) {
+func (g *GitLab) MintRunner(ctx context.Context, ev provider.WebhookEvent, runnerName string, labels []string) (*provider.RunnerCreds, error) {
 	body, _ := json.Marshal(map[string]any{
 		"runner_type":  "instance_type",
 		"description":  runnerName,
@@ -104,7 +106,7 @@ func (g *GitLab) MintRunner(ctx context.Context, ev WebhookEvent, runnerName str
 	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
 		return nil, err
 	}
-	return &RunnerCreds{Provider: "gitlab", RunnerType: "gitlab-runner", Token: out.Token, HostURL: g.hostURL()}, nil
+	return &provider.RunnerCreds{Provider: "gitlab", RunnerType: "gitlab-runner", Token: out.Token, HostURL: g.hostURL()}, nil
 }
 
 // SetOnlinePresence is a no-op on GitLab unless project variables API is configured.

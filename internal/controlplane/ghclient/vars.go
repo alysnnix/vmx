@@ -1,10 +1,11 @@
-package controlplane
+package ghclient
 
 import (
 	"context"
 	"encoding/json"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"strings"
 	"time"
@@ -26,7 +27,7 @@ func ActorVarName(login string) string {
 }
 
 // SetRepoVar creates or updates a GitHub Actions repository variable.
-func (c *RESTGitHubClient) SetRepoVar(ctx context.Context, fullRepo, name, value string) error {
+func (c *Client) SetRepoVar(ctx context.Context, fullRepo, name, value string) error {
 	base := c.apiBase()
 	body, _ := json.Marshal(map[string]string{"name": name, "value": value})
 
@@ -54,7 +55,7 @@ func (c *RESTGitHubClient) SetRepoVar(ctx context.Context, fullRepo, name, value
 }
 
 // DeleteRepoVar deletes a GitHub Actions repository variable (404 is treated as success).
-func (c *RESTGitHubClient) DeleteRepoVar(ctx context.Context, fullRepo, name string) error {
+func (c *Client) DeleteRepoVar(ctx context.Context, fullRepo, name string) error {
 	url := fmt.Sprintf("%s/repos/%s/actions/variables/%s", c.apiBase(), fullRepo, name)
 	resp, err := c.doJSON(ctx, http.MethodDelete, url, nil)
 	if err != nil {
@@ -69,7 +70,7 @@ func (c *RESTGitHubClient) DeleteRepoVar(ctx context.Context, fullRepo, name str
 }
 
 // SetActorVar sets VMX_<LOGIN> = "vmx-<login>" when online, or deletes it when offline.
-func (c *RESTGitHubClient) SetActorVar(ctx context.Context, fullRepo, login string, online bool) error {
+func (c *Client) SetActorVar(ctx context.Context, fullRepo, login string, online bool) error {
 	login = strings.ToLower(strings.TrimSpace(login))
 	if login == "" {
 		return nil
@@ -81,23 +82,27 @@ func (c *RESTGitHubClient) SetActorVar(ctx context.Context, fullRepo, login stri
 	return c.DeleteRepoVar(ctx, fullRepo, name)
 }
 
-func (s *Server) syncPresence(login string, isOnline bool, online []string) {
-	if s.cfg.GitHub == nil || len(s.cfg.ManagedRepos) == 0 {
+// PresenceClient is the minimal subset of GitHubClient needed to sync online presence.
+type PresenceClient interface {
+	SetOnlineVar(ctx context.Context, fullRepo string, onlineLogins []string) error
+}
+
+// SyncPresence updates VMX_ONLINE and VMX_<LOGIN> across all managed repositories.
+func SyncPresence(gh PresenceClient, repos []string, login string, isOnline bool, online []string, logger *log.Logger) {
+	if gh == nil || len(repos) == 0 {
 		return
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
-	actorSyncer, hasActor := s.cfg.GitHub.(interface {
+	actorSyncer, hasActor := gh.(interface {
 		SetActorVar(context.Context, string, string, bool) error
 	})
-	for _, repo := range s.cfg.ManagedRepos {
-		if err := s.cfg.GitHub.SetOnlineVar(ctx, repo, online); err != nil {
-			s.log.Printf("sync VMX_ONLINE for %s failed: %v", repo, err)
+	for _, repo := range repos {
+		if err := gh.SetOnlineVar(ctx, repo, online); err != nil && logger != nil {
+			logger.Printf("sync VMX_ONLINE for %s failed: %v", repo, err)
 		}
 		if hasActor {
-			if err := actorSyncer.SetActorVar(ctx, repo, login, isOnline); err != nil {
-				s.log.Printf("sync actor var for %s/%s failed: %v", repo, login, err)
-			}
+			_ = actorSyncer.SetActorVar(ctx, repo, login, isOnline)
 		}
 	}
 }

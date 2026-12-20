@@ -11,9 +11,20 @@ import (
 
 	"github.com/coder/websocket"
 
+	"github.com/alysnnix/vmx/internal/controlplane/auth"
+	"github.com/alysnnix/vmx/internal/controlplane/ghclient"
+	"github.com/alysnnix/vmx/internal/controlplane/manifest"
 	"github.com/alysnnix/vmx/internal/protocol"
 	"github.com/alysnnix/vmx/internal/provider"
 )
+
+// RESTGitHubClient is an alias for ghclient.Client kept for caller ergonomics.
+type RESTGitHubClient = ghclient.Client
+
+// VerifySignature validates GitHub's X-Hub-Signature-256 HMAC header.
+func VerifySignature(secret string, payload []byte, sig string) bool {
+	return auth.VerifySignature(secret, payload, sig)
+}
 
 // GitHubClient abstracts the GitHub REST API calls made by the control plane.
 type GitHubClient interface {
@@ -74,8 +85,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /status", s.handleStatus)
 	mux.HandleFunc("GET /ws", s.handleWS)
 	mux.HandleFunc("POST /webhooks/{provider}", s.handleProviderWebhook)
-	mux.HandleFunc("GET /setup/manifest", s.handleManifestPage)
-	mux.HandleFunc("GET /setup/callback", s.handleManifestCallback)
+	mux.HandleFunc("GET /setup/manifest", func(w http.ResponseWriter, _ *http.Request) { manifest.ServePage(w, s.cfg.PublicURL) })
+	mux.HandleFunc("GET /setup/callback", func(w http.ResponseWriter, r *http.Request) { manifest.ServeCallback(w, r, s.cfg.AuthToken) })
 	return mux
 }
 

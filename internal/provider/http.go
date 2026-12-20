@@ -13,7 +13,8 @@ import (
 
 var httpClient = &http.Client{Timeout: 30 * time.Second}
 
-func verifyHMACSHA256(secret string, payload []byte, got, prefix string) bool {
+// VerifyHMACSHA256 validates a prefixed hex-encoded HMAC-SHA256 signature.
+func VerifyHMACSHA256(secret string, payload []byte, got, prefix string) bool {
 	if secret == "" || !strings.HasPrefix(got, prefix) {
 		return false
 	}
@@ -23,7 +24,8 @@ func verifyHMACSHA256(secret string, payload []byte, got, prefix string) bool {
 	return hmac.Equal([]byte(want), []byte(got))
 }
 
-func doBearerJSON(ctx context.Context, method, url, token string, body []byte) (*http.Response, error) {
+// DoBearerJSON sends an authenticated JSON HTTP request with a 30s timeout.
+func DoBearerJSON(ctx context.Context, method, url, token string, body []byte) (*http.Response, error) {
 	req, err := http.NewRequestWithContext(ctx, method, url, bytes.NewReader(body))
 	if err != nil {
 		return nil, err

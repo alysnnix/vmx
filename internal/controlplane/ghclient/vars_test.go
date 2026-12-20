@@ -1,4 +1,4 @@
-package controlplane
+package ghclient
 
 import (
 	"context"
@@ -53,7 +53,7 @@ func TestSetOnlineVarAndActorVar(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	c := &RESTGitHubClient{Token: "tok", APIBase: srv.URL}
+	c := &Client{Token: "tok", APIBase: srv.URL}
 	ctx := context.Background()
 
 	if err := c.SetOnlineVar(ctx, "o/r", []string{"alysnnix"}); err != nil {

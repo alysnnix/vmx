@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"io"
 	"strings"
+
+	"github.com/alysnnix/vmx/internal/watch/policy"
 )
 
 type ghRunsResp struct {
@@ -66,7 +68,14 @@ func findQueuedJobs(ctx context.Context, token, fullRepo, login, targetLabel str
 			return nil, err
 		}
 		for _, r := range runs.WorkflowRuns {
-			if seenRuns[r.ID] || !runAllowed(ctx, "", token, fullRepo, r, login, cfg, log) {
+			meta := policy.RunMeta{
+				ID: r.ID, Event: r.Event, HeadBranch: r.HeadBranch, HeadSHA: r.HeadSHA,
+				Actor: r.Actor.Login, TriggeringActor: r.TriggeringActor.Login,
+			}
+			rules := policy.Rules{
+				RequireSigned: cfg.RequireSigned, AllowPRTarget: cfg.AllowPRTarget, DenyBranches: cfg.DenyBranches,
+			}
+			if seenRuns[r.ID] || !policy.Allowed(ctx, "", token, fullRepo, meta, login, rules, log) {
 				continue
 			}
 			seenRuns[r.ID] = true

@@ -1,6 +1,8 @@
-package provider
+package drivers
 
 import (
+	"github.com/alysnnix/vmx/internal/provider"
+
 	"context"
 	"encoding/json"
 	"fmt"
@@ -9,7 +11,7 @@ import (
 	"strings"
 )
 
-// Gitea implements Provider for self-hosted Gitea and Forgejo Actions instances.
+// Gitea implements provider.Provider for self-hosted Gitea and Forgejo Actions instances.
 type Gitea struct {
 	Token   string
 	HostURL string // e.g. https://git.example.com
@@ -23,14 +25,14 @@ func (g *Gitea) hostURL() string {
 
 // VerifyWebhook validates Gitea/Forgejo X-Gitea-Signature HMAC-SHA256 hex digest.
 func (g *Gitea) VerifyWebhook(secret string, payload []byte, headers http.Header) bool {
-	return verifyHMACSHA256(secret, payload, headers.Get("X-Gitea-Signature"), "")
+	return provider.VerifyHMACSHA256(secret, payload, headers.Get("X-Gitea-Signature"), "")
 }
 
 // ParseWebhook normalizes a Gitea/Forgejo workflow_job webhook payload.
-func (g *Gitea) ParseWebhook(payload []byte, headers http.Header) (*WebhookEvent, error) {
+func (g *Gitea) ParseWebhook(payload []byte, headers http.Header) (*provider.WebhookEvent, error) {
 	evName := headers.Get("X-Gitea-Event")
 	if evName != "workflow_job" && evName != "action_run_job" {
-		return &WebhookEvent{Provider: "gitea", Action: "ignored"}, nil
+		return &provider.WebhookEvent{Provider: "gitea", Action: "ignored"}, nil
 	}
 	var raw struct {
 		Action      string `json:"action"`
@@ -48,7 +50,7 @@ func (g *Gitea) ParseWebhook(payload []byte, headers http.Header) (*WebhookEvent
 	if err := json.Unmarshal(payload, &raw); err != nil {
 		return nil, err
 	}
-	return &WebhookEvent{
+	return &provider.WebhookEvent{
 		Provider: "gitea", Action: raw.Action, JobID: raw.WorkflowJob.ID,
 		Repo: raw.Repository.FullName, Actor: strings.ToLower(strings.TrimSpace(raw.Sender.Login)),
 		Labels: raw.WorkflowJob.Labels, HostURL: g.hostURL(),
@@ -56,7 +58,7 @@ func (g *Gitea) ParseWebhook(payload []byte, headers http.Header) (*WebhookEvent
 }
 
 // MintRunner requests a repository runner registration token from Gitea/Forgejo.
-func (g *Gitea) MintRunner(ctx context.Context, ev WebhookEvent, _ string, _ []string) (*RunnerCreds, error) {
+func (g *Gitea) MintRunner(ctx context.Context, ev provider.WebhookEvent, _ string, _ []string) (*provider.RunnerCreds, error) {
 	if g.hostURL() == "" {
 		return nil, fmt.Errorf("gitea HostURL is required")
 	}
@@ -81,7 +83,7 @@ func (g *Gitea) MintRunner(ctx context.Context, ev WebhookEvent, _ string, _ []s
 	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
 		return nil, err
 	}
-	return &RunnerCreds{Provider: "gitea", RunnerType: "gitea-act", Token: out.Token, HostURL: g.hostURL()}, nil
+	return &provider.RunnerCreds{Provider: "gitea", RunnerType: "gitea-act", Token: out.Token, HostURL: g.hostURL()}, nil
 }
 
 // SetOnlinePresence is a no-op for Gitea/Forgejo until repo vars API is enabled.
