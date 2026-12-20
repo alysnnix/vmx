@@ -1,0 +1,9 @@
+{
+  "name": "vmx - Ephemeral local CI microVM runners",
+  "short_name": "vmx",
+  "description": "Platform-agnostic ephemeral local CI runners inside isolated, 100% rootless Linux microVMs.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000"
+}

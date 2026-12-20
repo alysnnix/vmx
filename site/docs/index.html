@@ -5,11 +5,64 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#000000">
   <title>Documentation - vmx v0.4.0</title>
-  <meta name="description" content="Complete v0.4.0 documentation for vmx: universal Linux and Nix installation, direct binary downloads, multi-provider CI support (GitHub, GitLab, Gitea/Forgejo, Bitbucket), CLI command reference, 3-layer security model, and control plane mode.">
+  <meta name="description" content="Complete v0.4.0 documentation for vmx: universal Linux, Nix, and Home Manager installation, direct binary downloads, vmx init, multi-provider CI support (GitHub, GitLab, Gitea/Forgejo, Bitbucket), CLI reference, 3-layer security model, and control plane mode.">
+  <meta name="keywords" content="vmx docs, local CI runner documentation, vmx init, vmx watch, Home Manager vmx, Cloud Hypervisor microVM, rootless KVM CI">
+  <meta name="author" content="Alysson Alcantara (alysnnix)">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://vmx.aly.run/docs/">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta property="og:site_name" content="vmx">
+  <meta property="og:locale" content="en_US">
   <meta property="og:title" content="Documentation - vmx v0.4.0">
-  <meta property="og:description" content="Install vmx v0.4.0 on any Linux distro or Nix, download prebuilt binaries, use GitHub/GitLab/Gitea/Bitbucket providers, and run vmx-server for teams.">
-  <meta property="og:type" content="website">
+  <meta property="og:description" content="Install vmx v0.4.0 on any Linux distro, Nix, or Home Manager, configure workflows with vmx init, use GitHub/GitLab/Gitea/Bitbucket providers, and run vmx-server for teams.">
+  <meta property="og:type" content="article">
   <meta property="og:url" content="https://vmx.aly.run/docs/">
+  <meta property="og:image" content="https://vmx.aly.run/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:alt" content="vmx Documentation - Ephemeral local CI runners inside isolated microVMs">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Documentation - vmx v0.4.0">
+  <meta name="twitter:description" content="Complete documentation for vmx v0.4.0: universal Linux and Home Manager install, vmx init, CLI reference, security model, and multi-provider control plane.">
+  <meta name="twitter:image" content="https://vmx.aly.run/og.png">
+  <meta name="twitter:image:alt" content="vmx Documentation">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "TechArticle",
+          "headline": "vmx v0.4.0 Documentation",
+          "description": "Complete documentation for vmx: universal Linux, Nix, and Home Manager installation, vmx init, multi-provider CI support, CLI command reference, 3-layer security model, and control plane mode.",
+          "url": "https://vmx.aly.run/docs/",
+          "image": "https://vmx.aly.run/og.png",
+          "author": {
+            "@type": "Person",
+            "name": "Alysson Alcantara",
+            "url": "https://aly.engineer"
+          }
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "https://vmx.aly.run/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Documentation",
+              "item": "https://vmx.aly.run/docs/"
+            }
+          ]
+        }
+      ]
+    }
+  </script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23000000' stroke='%23313131' stroke-width='2'/%3E%3Cpath d='M7 11l4.5 10h2L18 11m3 10l4-5-4-5m4 5l4 5m-4-5l4-5' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1954,6 +2007,20 @@ programs.vmx = {
                 <li><code class="flag-name" translate="no">--runner-version &lt;ver&gt;</code><span>GitHub Actions Runner version (default <code class="inline-code" translate="no">2.339.1</code>).</span></li>
                 <li><code class="flag-name" translate="no">--disk &lt;GiB&gt;</code><span>Disk size in GiB (default <code class="inline-code" translate="no">10</code>).</span></li>
                 <li><code class="flag-name" translate="no">--force</code><span>Rebuild even if the runner image already exists.</span></li>
+              </ul>
+            </article>
+
+            <article id="cmd-init" class="cmd-card">
+              <div class="cmd-card-head">
+                <h3 class="cmd-sig" translate="no">vmx init <span class="cmd-arg">[--solo] [--dry-run] [--dir &lt;path&gt;]</span></h3>
+              </div>
+              <p class="body-6" style="color: var(--text-secondary);">
+                Scans <code class="inline-code" translate="no">.github/workflows/*.yml</code> and rewrites eligible Linux <code class="inline-code" translate="no">runs-on:</code> lines to the concise <code class="inline-code" translate="no">vars[format('VMX_{0}', github.actor)] || 'ubuntu-latest'</code> expression (or <code class="inline-code" translate="no">vars.VMX_RUNNER || 'ubuntu-latest'</code> with <code class="inline-code" translate="no">--solo</code>). Leaves macOS and Windows jobs untouched.
+              </p>
+              <ul class="flag-list body-6">
+                <li><code class="flag-name" translate="no">--solo</code><span>Use the 50-character solo shorthand (<code class="inline-code" translate="no">vars.VMX_RUNNER</code>).</span></li>
+                <li><code class="flag-name" translate="no">--dry-run</code><span>Preview which files would be updated without writing.</span></li>
+                <li><code class="flag-name" translate="no">--dir &lt;path&gt;</code><span>Repository root directory (default <code class="inline-code" translate="no">.</code>).</span></li>
               </ul>
             </article>
 

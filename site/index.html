@@ -5,10 +5,93 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>vmx v0.4.0 - Ephemeral local CI runners inside isolated microVMs</title>
   <meta name="description" content="Run GitHub Actions, GitLab, Gitea/Forgejo, and Bitbucket CI jobs on your own Linux machine inside disposable Cloud Hypervisor microVMs with ~2s cold boot, 100% rootless networking, Docker preinstalled, and 3-layer actor enforcement.">
+  <meta name="keywords" content="vmx, local CI runner, ephemeral microVM, Cloud Hypervisor, rootless KVM, GitHub Actions self-hosted runner, GitLab runner, Gitea runner, Bitbucket runner, Nix, Home Manager, Linux microVM">
+  <meta name="author" content="Alysson Alcantara (alysnnix)">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="theme-color" content="#000000">
+  <link rel="canonical" href="https://vmx.aly.run/">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta property="og:site_name" content="vmx">
+  <meta property="og:locale" content="en_US">
   <meta property="og:title" content="vmx v0.4.0 - Ephemeral local CI runners inside isolated microVMs">
   <meta property="og:description" content="Platform-agnostic local CI runners inside isolated Cloud Hypervisor microVMs. GitHub, GitLab, Gitea/Forgejo, and Bitbucket. ~2s cold boot, 100% rootless, no Nix required.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://vmx.aly.run/">
+  <meta property="og:image" content="https://vmx.aly.run/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:alt" content="vmx - Ephemeral local CI runners inside isolated microVMs">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="vmx v0.4.0 - Ephemeral local CI runners inside isolated microVMs">
+  <meta name="twitter:description" content="Run GitHub, GitLab, Gitea/Forgejo, and Bitbucket CI jobs locally in disposable ~2s Cloud Hypervisor microVMs. 100% rootless, Docker ready, no Nix required.">
+  <meta name="twitter:image" content="https://vmx.aly.run/og.png">
+  <meta name="twitter:image:alt" content="vmx - Ephemeral local CI runners inside isolated microVMs">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "name": "vmx",
+          "url": "https://vmx.aly.run/",
+          "description": "Platform-agnostic ephemeral local CI runners inside isolated, 100% rootless Linux microVMs."
+        },
+        {
+          "@type": "SoftwareApplication",
+          "name": "vmx",
+          "applicationCategory": "DeveloperApplication",
+          "operatingSystem": "Linux, macOS, Windows",
+          "softwareVersion": "0.4.0",
+          "license": "https://opensource.org/licenses/MIT",
+          "url": "https://vmx.aly.run/",
+          "codeRepository": "https://github.com/alysnnix/vmx",
+          "downloadUrl": "https://github.com/alysnnix/vmx/releases/tag/v0.4.0",
+          "image": "https://vmx.aly.run/og.png",
+          "description": "Run GitHub Actions, GitLab, Gitea/Forgejo, and Bitbucket CI jobs on your own Linux machine inside disposable Cloud Hypervisor microVMs with ~2s cold boot, 100% rootless networking, and Docker Engine preinstalled.",
+          "author": {
+            "@type": "Person",
+            "name": "Alysson Alcantara",
+            "url": "https://aly.engineer"
+          },
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          }
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Does vmx require Nix or sudo to run?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. You can install vmx on any Linux distribution using the universal install.sh script (Ubuntu/Debian, Fedora, Arch, openSUSE, Alpine) or via Nix flakes and Home Manager. At runtime, vmx runs 100% rootless with zero sudo using unprivileged user/network namespaces (pasta + nftables) and /dev/kvm."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Which Git and CI providers does vmx support?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "vmx uses a platform-agnostic provider architecture supporting GitHub, GitLab, Gitea/Forgejo (and self-hosted Git servers), and Bitbucket."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How do I configure a repository workflow to use vmx?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Run vmx init (or vmx init --solo) in your repository to automatically update runs-on lines in .github/workflows/*.yml to use vars[format('VMX_{0}', github.actor)] || 'ubuntu-latest' (or vars.VMX_RUNNER || 'ubuntu-latest')."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  </script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23000000' stroke='%23313131' stroke-width='2'/%3E%3Cpath d='M7 11l4.5 10h2L18 11m3 10l4-5-4-5m4 5l4 5m-4-5l4-5' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1817,8 +1900,12 @@ programs.vmx = {
                 <td class="body-6 cli-desc">Inspect a multi-host repository URL (GitHub, GitLab, Gitea/Forgejo, Bitbucket, or self-hosted Git), detect its toolchains, and bake a dedicated local CI microVM image.</td>
               </tr>
               <tr>
+                <td class="cli-cmd">vmx init <span class="cli-arg">[--solo]</span></td>
+                <td class="body-6 cli-desc">Rewrite <code class="inline-code">runs-on:</code> in <code class="inline-code">.github/workflows/*.yml</code> automatically to the short <code class="inline-code">vars.VMX_&lt;LOGIN&gt;</code> or <code class="inline-code">vars.VMX_RUNNER</code> expression.</td>
+              </tr>
+              <tr>
                 <td class="cli-cmd">vmx watch <span class="cli-arg">&lt;repo&gt;</span></td>
-                <td class="body-6 cli-desc">Serverless mode. Sync <code class="inline-code">vars.VMX_ONLINE</code>, poll for your queued jobs, and execute them locally.</td>
+                <td class="body-6 cli-desc">Serverless mode. Sync <code class="inline-code">vars.VMX_&lt;LOGIN&gt;</code>, <code class="inline-code">vars.VMX_RUNNER</code>, and <code class="inline-code">vars.VMX_ONLINE</code>, poll for your queued jobs, and execute them locally.</td>
               </tr>
               <tr>
                 <td class="cli-cmd">vmx list</td>

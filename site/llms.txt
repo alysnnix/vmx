@@ -110,7 +110,8 @@ vmx watch OWNER/REPO
 - `vmx image pull [--force]`: Download Cloud Hypervisor firmware (`hypervisor-fw`) and Ubuntu 24.04 minimal cloud image into `~/.local/share/vmx/images/`.
 - `vmx image build [--runner-version 2.339.1] [--disk 10] [--force]`: Provision `vmx-runner-ubuntu-24.04.raw` with Docker Engine, `docker-buildx`, runner agent, and `/opt/vmx/job-started.sh`.
 - `vmx setup [--force] [--disk 10] [--token <tok>] <repo-url | owner/repo>`: Multi-host repository inspection (GitHub, GitLab, Gitea/Forgejo, Bitbucket, or self-hosted Git) and local image baking (`repo-<owner>-<repo>.raw`).
-- `vmx watch [--interval 5s] [--max-jobs 1] [--cpus 4] [--mem 2048] [--disk 10] [--login <user>] <owner/repo>`: Serverless local watcher.
+- `vmx init [--solo] [--dry-run] [--dir .]`: Rewrite eligible Linux `runs-on:` lines in `.github/workflows/*.yml` to `${{ vars[format('VMX_{0}', github.actor)] || 'ubuntu-latest' }}` (or `${{ vars.VMX_RUNNER || 'ubuntu-latest' }}` with `--solo`).
+- `vmx watch [--interval 5s] [--max-jobs 1] [--cpus 4] [--mem 2048] [--disk 10] [--login <user>] <owner/repo>`: Serverless local watcher syncing `vars.VMX_<LOGIN>`, `vars.VMX_RUNNER`, and `vars.VMX_ONLINE`.
 - `vmx list` (alias `ls`): List local VM images (`repo`, `runner`, `base`) and actual sparse disk usage.
 - `vmx rm <name | owner/repo | --all>` (alias `delete`): Delete local VM images.
 - `vmx run [--cmd <shell> | --jit-config <b64> --expected-actor <login>] [--repo owner/repo] [--cpus 4] [--mem 2048] [--disk 10] [--timeout 15m] [--verbose]`: Run one disposable microVM.
