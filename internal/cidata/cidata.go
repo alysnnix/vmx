@@ -3,9 +3,15 @@ package cidata
 import (
 	"encoding/base64"
 	"fmt"
+	"regexp"
 	"strings"
 
 	"github.com/alysnnix/vmx/internal/config"
+)
+
+var (
+	validActorRe    = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9-]{0,38}$`)
+	validMetaCharRe = regexp.MustCompile(`[^A-Za-z0-9._-]`)
 )
 
 // Spec defines the cloud-init payload injected into a disposable microVM.
@@ -18,16 +24,17 @@ type Spec struct {
 	HookScript    string
 }
 
-// RenderMetaData builds the NoCloud meta-data YAML.
+// RenderMetaData builds the NoCloud meta-data YAML safely without newline/YAML injection.
 func RenderMetaData(spec Spec) string {
-	id, host := spec.InstanceID, spec.Hostname
+	id := validMetaCharRe.ReplaceAllString(spec.InstanceID, "-")
+	host := validMetaCharRe.ReplaceAllString(spec.Hostname, "-")
 	if id == "" {
 		id = "vmx-job"
 	}
 	if host == "" {
 		host = "vmx-guest"
 	}
-	return fmt.Sprintf("instance-id: %s\nlocal-hostname: %s\n", id, host)
+	return fmt.Sprintf("instance-id: %q\nlocal-hostname: %q\n", id, host)
 }
 
 // RenderNetworkConfig builds the static netplan v2 config matching GuestMAC.
@@ -70,10 +77,16 @@ func RenderUserData(spec Spec) (string, error) {
 	if spec.ExpectedActor == "" {
 		return "", fmt.Errorf("ExpectedActor is required when JITConfig is set")
 	}
-	fmt.Fprintf(&b, "    export VMX_EXPECTED_ACTOR=%q\n", spec.ExpectedActor)
+	if !validActorRe.MatchString(spec.ExpectedActor) {
+		return "", fmt.Errorf("invalid ExpectedActor %q", spec.ExpectedActor)
+	}
+	actorB64 := base64.StdEncoding.EncodeToString([]byte(spec.ExpectedActor))
+	jitB64 := base64.StdEncoding.EncodeToString([]byte(spec.JITConfig))
+	fmt.Fprintf(&b, "    VMX_EXPECTED_ACTOR=\"$(printf '%%s' '%s' | base64 -d)\"\n", actorB64)
+	b.WriteString("    export VMX_EXPECTED_ACTOR\n")
 	b.WriteString("    export ACTIONS_RUNNER_HOOK_JOB_STARTED=/opt/vmx/job-started.sh\n")
 	b.WriteString("    export RUNNER_ALLOW_RUNASROOT=1\n")
-	fmt.Fprintf(&b, "    JIT_CFG=%q\n    RC=0\n", spec.JITConfig)
+	fmt.Fprintf(&b, "    JIT_CFG=\"$(printf '%%s' '%s' | base64 -d)\"\n    RC=0\n", jitB64)
 	b.WriteString("    /opt/actions-runner/run.sh --jitconfig \"${JIT_CFG}\" || RC=$?\n")
 	b.WriteString("    echo \"=== VMX_GUEST_EXIT code=${RC} uptime=$(cut -d' ' -f1 /proc/uptime)s ===\"\n")
 	return b.String(), nil

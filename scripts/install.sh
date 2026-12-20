@@ -38,18 +38,19 @@ BASE_URL="https://github.com/${REPO}/releases/download/${TAG}"
 echo "[vmx] downloading vmx ${TAG}..."
 curl -fsSL -o "${TMP}/vmx-linux-amd64" "${BASE_URL}/vmx-linux-amd64"
 curl -fsSL -o "${TMP}/vmx-server-linux-amd64" "${BASE_URL}/vmx-server-linux-amd64"
-if curl -fsSL -o "${TMP}/checksums.txt" "${BASE_URL}/checksums.txt" 2>/dev/null && command -v sha256sum >/dev/null 2>&1; then
-  (cd "${TMP}" && sha256sum -c checksums.txt)
-fi
+echo "[vmx] verifying SHA-256 checksums..."
+command -v sha256sum >/dev/null 2>&1 || { echo "sha256sum is required to verify binaries" >&2; exit 1; }
+curl -fsSL -o "${TMP}/checksums.txt" "${BASE_URL}/checksums.txt"
+(cd "${TMP}" && grep -E 'vmx(-server)?-linux-amd64$' checksums.txt | sha256sum -c -)
 
 install -m 0755 "${TMP}/vmx-linux-amd64" "${INSTALL_DIR}/vmx"
 install -m 0755 "${TMP}/vmx-server-linux-amd64" "${INSTALL_DIR}/vmx-server"
 
 if ! command -v cloud-hypervisor >/dev/null 2>&1 && [[ ! -x "${INSTALL_DIR}/cloud-hypervisor" ]]; then
   echo "[vmx] installing cloud-hypervisor ${CH_VERSION} static binary..."
-  curl -fsSL -o "${INSTALL_DIR}/cloud-hypervisor" \
+  curl -fsSL -o "${TMP}/cloud-hypervisor" \
     "https://github.com/cloud-hypervisor/cloud-hypervisor/releases/download/${CH_VERSION}/cloud-hypervisor-static"
-  chmod +x "${INSTALL_DIR}/cloud-hypervisor"
+  install -m 0755 "${TMP}/cloud-hypervisor" "${INSTALL_DIR}/cloud-hypervisor"
 fi
 
 MISSING=()

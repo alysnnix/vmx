@@ -11,16 +11,20 @@ import (
 )
 
 func (s *Server) handleWS(w http.ResponseWriter, r *http.Request) {
-	if s.cfg.AuthToken != "" {
-		got := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
-		if got != s.cfg.AuthToken {
-			http.Error(w, "unauthorized", http.StatusUnauthorized)
-			return
-		}
+	if s.cfg.AuthToken != "" && !constantTimeBearerMatch(r.Header.Get("Authorization"), s.cfg.AuthToken) {
+		http.Error(w, "unauthorized", http.StatusUnauthorized)
+		return
 	}
 	login := strings.ToLower(strings.TrimSpace(r.Header.Get("X-VMX-Login")))
-	if login == "" {
-		http.Error(w, "missing X-VMX-Login header", http.StatusBadRequest)
+	if !isValidLogin(login) {
+		http.Error(w, "invalid X-VMX-Login header", http.StatusBadRequest)
+		return
+	}
+	s.mu.RLock()
+	_, alreadyOnline := s.daemons[login]
+	s.mu.RUnlock()
+	if alreadyOnline {
+		http.Error(w, "login already connected", http.StatusConflict)
 		return
 	}
 	conn, err := websocket.Accept(w, r, nil)

@@ -73,7 +73,7 @@ func Run(dir string, solo, dryRun bool) ([]Result, error) {
 	}
 	var results []Result
 	for _, e := range entries {
-		if e.IsDir() {
+		if e.IsDir() || e.Type()&os.ModeSymlink != 0 {
 			continue
 		}
 		ext := strings.ToLower(filepath.Ext(e.Name()))
@@ -81,13 +81,17 @@ func Run(dir string, solo, dryRun bool) ([]Result, error) {
 			continue
 		}
 		p := filepath.Join(wfDir, e.Name())
+		info, err := os.Lstat(p)
+		if err != nil || !info.Mode().IsRegular() {
+			continue
+		}
 		raw, err := os.ReadFile(p)
 		if err != nil {
 			return nil, err
 		}
 		updated, n := RewriteWorkflow(string(raw), solo)
 		if n > 0 && !dryRun {
-			if err := os.WriteFile(p, []byte(updated), 0o644); err != nil {
+			if err := os.WriteFile(p, []byte(updated), info.Mode().Perm()); err != nil {
 				return nil, err
 			}
 		}

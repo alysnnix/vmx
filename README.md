@@ -1,22 +1,17 @@
 <div align="center">
 
+<a href="https://vmx.aly.run">
+  <img src="site/og.png" alt="vmx - Ephemeral local CI runners inside isolated microVMs" width="760" />
+</a>
 
-```text
- __   ___ __ ___ __  __
- \ \ / / '_ ` _ \ \ \/ /
-  \ V /| | | | | |>  <
-   \_/ |_| |_| |_/_/\_\
-```
-
-### Ephemeral local GitHub Actions runners inside isolated Linux microVMs
+### Ephemeral local CI runners inside isolated Linux microVMs
 
 [![Release](https://img.shields.io/github/v/release/alysnnix/vmx?style=flat-square&color=38BDF8)](https://github.com/alysnnix/vmx/releases/latest)
-[![Platform](https://img.shields.io/badge/platform-linux%20x86__64-181818?style=flat-square)](docs/getting-started.md)
+[![Platform](https://img.shields.io/badge/platform-linux%20%7C%20macos%20%7C%20windows-181818?style=flat-square)](docs/getting-started.md)
 [![License](https://img.shields.io/github/license/alysnnix/vmx?style=flat-square&color=4ADE80)](LICENSE)
 [![Docs](https://img.shields.io/badge/docs-vmx.aly.run-000000?style=flat-square)](https://vmx.aly.run)
 
 [Website](https://vmx.aly.run) · [Getting Started](docs/getting-started.md) · [CLI Reference](docs/commands.md) · [Security](docs/security.md) · [Control Plane](docs/control-plane.md)
-
 
 </div>
 

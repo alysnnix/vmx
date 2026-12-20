@@ -3,19 +3,23 @@ package controlplane
 import (
 	"encoding/json"
 	"fmt"
+	"html"
 	"io"
 	"net/http"
+	"net/url"
+	"regexp"
 	"strings"
+	"time"
 )
+
+var validManifestCodeRe = regexp.MustCompile(`^[A-Za-z0-9_-]{1,128}$`)
+var manifestHTTPClient = &http.Client{Timeout: 20 * time.Second}
 
 func (s *Server) handleManifestPage(w http.ResponseWriter, r *http.Request) {
 	baseURL := strings.TrimRight(s.cfg.PublicURL, "/")
 	if baseURL == "" {
-		scheme := "http"
-		if r.TLS != nil {
-			scheme = "https"
-		}
-		baseURL = scheme + "://" + r.Host
+		http.Error(w, "public URL not configured", http.StatusServiceUnavailable)
+		return
 	}
 
 	manifest := map[string]any{
@@ -43,33 +47,37 @@ func (s *Server) handleManifestPage(w http.ResponseWriter, r *http.Request) {
 <h2>Create vmx GitHub App</h2>
 <p>Click below to register your vmx GitHub App with pre-configured permissions and webhook.</p>
 <form action="https://github.com/settings/apps/new" method="post">
-  <input type="hidden" name="manifest" value='%s'>
+  <input type="hidden" name="manifest" value="%s">
   <button type="submit" style="padding:10px 18px;font-size:16px;cursor:pointer">Create GitHub App</button>
 </form>
-</body></html>`, string(raw))
+</body></html>`, html.EscapeString(string(raw)))
 }
 
 func (s *Server) handleManifestCallback(w http.ResponseWriter, r *http.Request) {
-	code := r.URL.Query().Get("code")
-	if code == "" {
-		http.Error(w, "missing code", http.StatusBadRequest)
+	if s.cfg.AuthToken != "" && !constantTimeBearerMatch(r.Header.Get("Authorization"), s.cfg.AuthToken) {
+		http.Error(w, "unauthorized", http.StatusUnauthorized)
 		return
 	}
-	url := fmt.Sprintf("https://api.github.com/app-manifests/%s/conversions", code)
-	req, err := http.NewRequestWithContext(r.Context(), http.MethodPost, url, nil)
+	code := r.URL.Query().Get("code")
+	if !validManifestCodeRe.MatchString(code) {
+		http.Error(w, "invalid code", http.StatusBadRequest)
+		return
+	}
+	endpoint := fmt.Sprintf("https://api.github.com/app-manifests/%s/conversions", url.PathEscape(code))
+	req, err := http.NewRequestWithContext(r.Context(), http.MethodPost, endpoint, nil)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		http.Error(w, "request error", http.StatusInternalServerError)
 		return
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
-	resp, err := http.DefaultClient.Do(req)
+	resp, err := manifestHTTPClient.Do(req)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadGateway)
+		http.Error(w, "upstream error", http.StatusBadGateway)
 		return
 	}
 	defer resp.Body.Close()
 
-	body, _ := io.ReadAll(resp.Body)
+	body, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(resp.StatusCode)
 	_, _ = w.Write(body)

@@ -67,3 +67,31 @@ func TestRunDryRunAndWrite(t *testing.T) {
 		t.Fatalf("expected ExprSolo in file:\n%s", string(afterWrite))
 	}
 }
+
+func TestInitSkipsSymlinkWorkflows(t *testing.T) {
+	dir := t.TempDir()
+	wfDir := filepath.Join(dir, ".github", "workflows")
+	if err := os.MkdirAll(wfDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	outside := filepath.Join(t.TempDir(), "secret.yml")
+	orig := "jobs:\n  x:\n    runs-on: ubuntu-latest\n"
+	if err := os.WriteFile(outside, []byte(orig), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(outside, filepath.Join(wfDir, "evil.yml")); err != nil {
+		t.Fatal(err)
+	}
+
+	res, err := Run(dir, true, false)
+	if err != nil {
+		t.Fatalf("Run error: %v", err)
+	}
+	if len(res) != 0 {
+		t.Fatalf("expected symlink to be skipped, got %+v", res)
+	}
+	got, _ := os.ReadFile(outside)
+	if string(got) != orig {
+		t.Fatalf("symlink target was modified!")
+	}
+}

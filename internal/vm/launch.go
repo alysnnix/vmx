@@ -69,8 +69,7 @@ func prepareDisk(ctx context.Context, paths config.Paths, opts Options, runDir s
 }
 
 func parseSerialResult(serialPath string, elapsed time.Duration) Result {
-	serialBytes, _ := os.ReadFile(serialPath)
-	serialText := string(serialBytes)
+	serialText := string(readBoundedTail(serialPath, maxSerialReadBytes))
 	res := Result{ExitCode: -1, Duration: elapsed, SerialLog: serialText}
 	scanner := bufio.NewScanner(strings.NewReader(serialText))
 	for scanner.Scan() {

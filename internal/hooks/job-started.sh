@@ -7,6 +7,9 @@ set -euo pipefail
 EXPECTED="${VMX_EXPECTED_ACTOR:-}"
 ACTOR="${GITHUB_ACTOR:-}"
 TRIGGERING_ACTOR="${GITHUB_TRIGGERING_ACTOR:-}"
+EXPECTED="${EXPECTED,,}"
+ACTOR="${ACTOR,,}"
+TRIGGERING_ACTOR="${TRIGGERING_ACTOR,,}"
 
 echo "[vmx-hook] expected_actor='${EXPECTED}' github_actor='${ACTOR}' triggering_actor='${TRIGGERING_ACTOR}'"
 

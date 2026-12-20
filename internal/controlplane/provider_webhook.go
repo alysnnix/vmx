@@ -55,6 +55,14 @@ func (s *Server) resolveProvider(name string) provider.Provider {
 }
 
 func (s *Server) routeProviderEvent(w http.ResponseWriter, r *http.Request, prov provider.Provider, ev provider.WebhookEvent) {
+	if !isValidRepo(ev.Repo) {
+		http.Error(w, "invalid repository", http.StatusBadRequest)
+		return
+	}
+	if !isManagedRepo(s.cfg.ManagedRepos, ev.Repo) {
+		http.Error(w, "repository not allowed", http.StatusForbidden)
+		return
+	}
 	targetLabel := extractVMXActorLabel(ev.Labels)
 	if targetLabel == "" {
 		w.WriteHeader(http.StatusAccepted)

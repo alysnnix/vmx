@@ -8,10 +8,13 @@ import (
 	"encoding/hex"
 	"net/http"
 	"strings"
+	"time"
 )
 
+var httpClient = &http.Client{Timeout: 30 * time.Second}
+
 func verifyHMACSHA256(secret string, payload []byte, got, prefix string) bool {
-	if !strings.HasPrefix(got, prefix) {
+	if secret == "" || !strings.HasPrefix(got, prefix) {
 		return false
 	}
 	mac := hmac.New(sha256.New, []byte(secret))
@@ -30,5 +33,5 @@ func doBearerJSON(ctx context.Context, method, url, token string, body []byte) (
 	if token != "" {
 		req.Header.Set("Authorization", "Bearer "+token)
 	}
-	return http.DefaultClient.Do(req)
+	return httpClient.Do(req)
 }
