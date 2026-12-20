@@ -35,8 +35,11 @@ jobs:
       - name: Static analysis (go vet)
         run: go vet ./...
 
-      - name: Quality gates (<= 120 lines/file, <= 60 lines/func)
-        run: go run scripts/quality-gate.go
+      - name: Quality gates (lines, complexity, dir cohesion, boundaries)
+        run: go run ./scripts/qualitygate
 
-      - name: Unit and security tests (with race detector)
+      - name: Vulnerability scan (govulncheck)
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+
+      - name: Unit, regression, and security tests (with race detector)
         run: GOMAXPROCS=4 go test -race -p 4 -v ./...

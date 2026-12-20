@@ -12,6 +12,13 @@ var (
 	registry = map[string]Provider{}
 )
 
+func init() {
+	Register(&GitHub{})
+	Register(&GitLab{})
+	Register(&Gitea{})
+	Register(&Bitbucket{})
+}
+
 // Register adds a provider implementation by lowercase name.
 func Register(p Provider) {
 	regMu.Lock()
