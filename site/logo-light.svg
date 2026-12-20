@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 112" width="420" height="112" role="img" aria-label="vmx v0.4.0 - Ephemeral local CI microVMs">
+  <defs>
+    <radialGradient id="vmx-dot-glow-light" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0284C7" stop-opacity="0.26"/>
+      <stop offset="55%" stop-color="#0284C7" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#0284C7" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Glowing status dot -->
+  <circle cx="93" cy="45" r="16" fill="url(#vmx-dot-glow-light)"/>
+  <circle cx="93" cy="45" r="6" fill="#0284C7"/>
+
+  <!-- Geometric vmx wordmark -->
+  <g fill="none" stroke="#09090B" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 117 29 L 132 61 L 147 29"/>
+    <path d="M 161 61 L 161 29 M 161 41 C 161 31 169 28 175 28 C 182 28 186 33 186 41 L 186 61 M 186 41 C 186 31 194 28 200 28 C 207 28 211 33 211 41 L 211 61"/>
+    <path d="M 226 29 L 256 61 M 256 29 L 226 61"/>
+  </g>
+
+  <!-- Version pill badge -->
+  <rect x="273" y="33" width="60" height="24" rx="12" fill="#0284C7" fill-opacity="0.08" stroke="#0284C7" stroke-opacity="0.50" stroke-width="1.25"/>
+  <text x="303" y="49" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" letter-spacing="0.02em" fill="#0284C7">v0.4.0</text>
+
+  <!-- Subtitle -->
+  <text x="210" y="90" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="500" letter-spacing="0.01em" fill="#52525B">Ephemeral local CI microVMs</text>
+</svg>

@@ -1,7 +1,11 @@
 <div align="center">
 
 <a href="https://vmx.aly.run">
-  <img src="site/og.png" alt="vmx - Ephemeral local CI runners inside isolated microVMs" width="760" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="site/logo-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="site/logo-light.svg" />
+    <img src="site/logo-dark.svg" alt="vmx - Ephemeral local CI microVMs" width="420" />
+  </picture>
 </a>
 
 ### Ephemeral local CI runners inside isolated Linux microVMs
