@@ -1,17 +1,17 @@
-# vmx (v0.4.0)
+# vmx (v0.4.1)
 
 > Platform-agnostic ephemeral local CI runners inside isolated, 100% rootless Linux microVMs (~2s cold boot, Cloud Hypervisor + pasta + nftables, Docker preinstalled, 3-layer per-developer actor enforcement). Supports GitHub, GitLab, Gitea / Forgejo (and self-hosted Git servers), and Bitbucket.
 
-- Version: v0.4.0
+- Version: v0.4.1
 - Website: https://vmx.aly.run
 - Docs: https://vmx.aly.run/docs/
 - Repository: https://github.com/alysnnix/vmx
-- Release v0.4.0: https://github.com/alysnnix/vmx/releases/tag/v0.4.0
+- Release v0.4.1: https://github.com/alysnnix/vmx/releases/tag/v0.4.1
 
 ## Prerequisites
 
 - Host OS: Linux `x86_64` or `arm64` with `/dev/kvm` readable and writable by the current user (no `sudo` required at runtime).
-- Preview support (v0.4.0): macOS (`vfkit` driver scaffold) and Windows (`WSL2` driver scaffold).
+- Preview support (v0.4.1): macOS (`vfkit` driver scaffold) and Windows (`WSL2` driver scaffold).
 - Provider auth: GitHub CLI (`gh auth login` with `repo` and `workflow` scopes), `GITHUB_TOKEN` / `GH_TOKEN`, or the corresponding provider token for GitLab, Gitea/Forgejo, or Bitbucket.
 
 ## Install (No Nix Required)
@@ -54,15 +54,15 @@ programs.vmx = {
 };
 ```
 
-### Direct v0.4.0 Binary Downloads
+### Direct v0.4.1 Binary Downloads
 
-- Linux x86_64: https://github.com/alysnnix/vmx/releases/download/v0.4.0/vmx-linux-amd64
-- Linux arm64: https://github.com/alysnnix/vmx/releases/download/v0.4.0/vmx-linux-arm64
-- Linux Server (Control Plane) x86_64: https://github.com/alysnnix/vmx/releases/download/v0.4.0/vmx-server-linux-amd64
-- macOS Apple Silicon (arm64, preview): https://github.com/alysnnix/vmx/releases/download/v0.4.0/vmx-darwin-arm64
-- macOS Intel (amd64, preview): https://github.com/alysnnix/vmx/releases/download/v0.4.0/vmx-darwin-amd64
-- Windows (amd64, preview): https://github.com/alysnnix/vmx/releases/download/v0.4.0/vmx-windows-amd64.exe
-- SHA-256 Checksums: https://github.com/alysnnix/vmx/releases/download/v0.4.0/checksums.txt
+- Linux x86_64: https://github.com/alysnnix/vmx/releases/download/v0.4.1/vmx-linux-amd64
+- Linux arm64: https://github.com/alysnnix/vmx/releases/download/v0.4.1/vmx-linux-arm64
+- Linux Server (Control Plane) x86_64: https://github.com/alysnnix/vmx/releases/download/v0.4.1/vmx-server-linux-amd64
+- macOS Apple Silicon (arm64, preview): https://github.com/alysnnix/vmx/releases/download/v0.4.1/vmx-darwin-arm64
+- macOS Intel (amd64, preview): https://github.com/alysnnix/vmx/releases/download/v0.4.1/vmx-darwin-amd64
+- Windows (amd64, preview): https://github.com/alysnnix/vmx/releases/download/v0.4.1/vmx-windows-amd64.exe
+- SHA-256 Checksums: https://github.com/alysnnix/vmx/releases/download/v0.4.1/checksums.txt
 
 Verify installation:
 
@@ -70,7 +70,7 @@ Verify installation:
 vmx doctor
 ```
 
-## Platform-Agnostic CI Providers (v0.4.0)
+## Platform-Agnostic CI Providers (v0.4.1)
 
 `vmx` uses the `internal/provider` architecture to support multiple Git and CI platforms:
 
@@ -116,7 +116,7 @@ vmx watch OWNER/REPO
 - `vmx rm <name | owner/repo | --all>` (alias `delete`): Delete local VM images.
 - `vmx run [--cmd <shell> | --jit-config <b64> --expected-actor <login>] [--repo owner/repo] [--cpus 4] [--mem 2048] [--disk 10] [--timeout 15m] [--verbose]`: Run one disposable microVM.
 - `vmx up --server <url> [--token <tok>] [--login <user>] [--max-jobs 1]`: Persistent WebSocket daemon for Control Plane mode.
-- `vmx version`: Print installed version (`v0.4.0`).
+- `vmx version`: Print installed version (`v0.4.1`).
 
 ## Control Plane Mode (Multi-Provider / Multi-Developer)
 
