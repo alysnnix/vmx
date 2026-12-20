@@ -28,6 +28,7 @@ const (
 type Paths struct {
 	DataDir      string
 	ImagesDir    string
+	LogsDir      string
 	FirmwarePath string
 	BaseImage    string
 	RunnerImage  string
@@ -57,6 +58,7 @@ func DefaultPaths() (Paths, error) {
 	return Paths{
 		DataDir:      dataDir,
 		ImagesDir:    imagesDir,
+		LogsDir:      filepath.Join(dataDir, "logs"),
 		FirmwarePath: filepath.Join(imagesDir, "hypervisor-fw"),
 		BaseImage:    filepath.Join(imagesDir, "ubuntu-24.04-base.raw"),
 		RunnerImage:  filepath.Join(imagesDir, "vmx-runner-ubuntu-24.04.raw"),

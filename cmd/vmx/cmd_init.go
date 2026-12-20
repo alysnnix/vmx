@@ -4,8 +4,11 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"path/filepath"
 
+	"github.com/alysnnix/vmx/internal/config"
 	"github.com/alysnnix/vmx/internal/initwf"
+	uxcli "github.com/alysnnix/vmx/internal/ux/cli"
 )
 
 func cmdInit(args []string) int {
@@ -43,4 +46,28 @@ func cmdInit(args []string) int {
 		fmt.Println("Commit the updated workflow(s) and run 'vmx watch <owner/repo>'.")
 	}
 	return 0
+}
+
+func cmdGC(args []string) int {
+	paths, err := config.DefaultPaths()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "vmx gc: %v\n", err)
+		return 1
+	}
+	return uxcli.RunGC(paths, os.TempDir(), args, os.Stdout, os.Stderr)
+}
+
+func cmdLogs(args []string) int {
+	paths, err := config.DefaultPaths()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "vmx logs: %v\n", err)
+		return 1
+	}
+	return uxcli.RunLogs(paths, args, os.Stdout, os.Stderr)
+}
+
+func cmdService(args []string) int {
+	home, _ := os.UserHomeDir()
+	bin, _ := os.Executable()
+	return uxcli.RunService(filepath.Join(home, ".config", "systemd", "user"), bin, nil, args, os.Stdout, os.Stderr)
 }

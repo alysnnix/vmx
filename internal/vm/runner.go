@@ -13,6 +13,7 @@ import (
 	"github.com/alysnnix/vmx/internal/config"
 	"github.com/alysnnix/vmx/internal/doctor"
 	"github.com/alysnnix/vmx/internal/hooks"
+	"github.com/alysnnix/vmx/internal/ux"
 )
 
 // Options configures a single disposable microVM execution.
@@ -74,6 +75,9 @@ func Run(ctx context.Context, paths config.Paths, tools doctor.ToolPaths, opts O
 	}
 	runErr := cmd.Run()
 	res := parseSerialResult(serialPath, time.Since(start))
+	if paths.LogsDir != "" && res.SerialLog != "" {
+		_, _ = ux.SaveLog(paths.LogsDir, opts.Repo, res.SerialLog, time.Now())
+	}
 
 	if runCtx.Err() == context.DeadlineExceeded {
 		return res, fmt.Errorf("microVM timed out after %s", opts.Timeout)
