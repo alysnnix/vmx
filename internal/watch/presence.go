@@ -56,7 +56,7 @@ func updateOnlinePresence(ctx context.Context, token string, gh interface {
 		Value string `json:"value"`
 	}
 	url := fmt.Sprintf("https://api.github.com/repos/%s/actions/variables/VMX_ONLINE", fullRepo)
-	if ghGetJSON(ctx, url, token, &resp) == nil && resp.Value != "" {
+	if raw, err := ghGetBytes(ctx, url, token); err == nil && json.Unmarshal(raw, &resp) == nil && resp.Value != "" {
 		_ = json.Unmarshal([]byte(resp.Value), &cur)
 	}
 	if err := gh.SetOnlineVar(ctx, fullRepo, mergeOnline(cur, login, present)); err != nil {

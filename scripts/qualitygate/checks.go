@@ -30,7 +30,26 @@ func checkFile(path string) []string {
 		return append(errs, fmt.Sprintf("%s: parse error: %v", path, err))
 	}
 	errs = append(errs, checkImports(path, file)...)
+	errs = append(errs, checkNoAny(path, fset, file)...)
 	return append(errs, checkFuncs(path, fset, file)...)
+}
+
+func checkNoAny(path string, fset *token.FileSet, file *ast.File) []string {
+	var errs []string
+	ast.Inspect(file, func(n ast.Node) bool {
+		switch x := n.(type) {
+		case *ast.InterfaceType:
+			if x.Methods == nil || len(x.Methods.List) == 0 {
+				errs = append(errs, fmt.Sprintf("%s:%d: forbidden empty interface{}", path, fset.Position(x.Pos()).Line))
+			}
+		case *ast.Ident:
+			if x.Name == "any" {
+				errs = append(errs, fmt.Sprintf("%s:%d: forbidden type 'any' (use explicit types)", path, fset.Position(x.Pos()).Line))
+			}
+		}
+		return true
+	})
+	return errs
 }
 
 func countLines(data []byte) int {

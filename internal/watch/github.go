@@ -12,23 +12,26 @@ import (
 	"strings"
 )
 
-func ghGetJSON(ctx context.Context, url, token string, dst any) error {
+func ghGetBytes(ctx context.Context, url, token string) ([]byte, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
 	req.Header.Set("Authorization", "Bearer "+token)
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		b, _ := io.ReadAll(resp.Body)
-		return fmt.Errorf("GET %s: HTTP %d: %s", url, resp.StatusCode, strings.TrimSpace(string(bytes.TrimSpace(b))))
+	b, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil, err
 	}
-	return json.NewDecoder(resp.Body).Decode(dst)
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("GET %s: HTTP %d: %s", url, resp.StatusCode, strings.TrimSpace(string(bytes.TrimSpace(b))))
+	}
+	return b, nil
 }
 
 func detectToken(ctx context.Context) string {
@@ -49,7 +52,11 @@ func detectLogin(ctx context.Context, token string) (string, error) {
 	var u struct {
 		Login string `json:"login"`
 	}
-	if err := ghGetJSON(ctx, "https://api.github.com/user", token, &u); err != nil {
+	raw, err := ghGetBytes(ctx, "https://api.github.com/user", token)
+	if err != nil {
+		return "", err
+	}
+	if err := json.Unmarshal(raw, &u); err != nil {
 		return "", err
 	}
 	if u.Login == "" {

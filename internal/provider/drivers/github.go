@@ -57,8 +57,14 @@ func (g *GitHub) ParseWebhook(payload []byte, headers http.Header) (*provider.We
 	}, nil
 }
 
+type githubJITRequest struct {
+	Name          string   `json:"name"`
+	RunnerGroupID int      `json:"runner_group_id"`
+	Labels        []string `json:"labels"`
+}
+
 func (g *GitHub) MintRunner(ctx context.Context, ev provider.WebhookEvent, runnerName string, labels []string) (*provider.RunnerCreds, error) {
-	body, _ := json.Marshal(map[string]any{"name": runnerName, "runner_group_id": 1, "labels": labels})
+	body, _ := json.Marshal(githubJITRequest{Name: runnerName, RunnerGroupID: 1, Labels: labels})
 	url := fmt.Sprintf("%s/repos/%s/actions/runners/generate-jitconfig", g.apiBase(), ev.Repo)
 	resp, err := provider.DoBearerJSON(ctx, http.MethodPost, url, g.Token, body)
 	if err != nil {

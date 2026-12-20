@@ -47,7 +47,7 @@ type daemonConn struct {
 	mu              sync.Mutex
 }
 
-func (d *daemonConn) send(ctx context.Context, msgType string, v any) error {
+func (d *daemonConn) send(ctx context.Context, msgType string, v protocol.Message) error {
 	raw, err := protocol.Encode(msgType, v)
 	if err != nil {
 		return err

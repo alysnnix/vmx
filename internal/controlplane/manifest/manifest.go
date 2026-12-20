@@ -19,6 +19,21 @@ var (
 	httpClient  = &http.Client{Timeout: 20 * time.Second}
 )
 
+type hookAttributes struct {
+	URL    string `json:"url"`
+	Active bool   `json:"active"`
+}
+
+type appManifest struct {
+	Name               string            `json:"name"`
+	URL                string            `json:"url"`
+	RedirectURL        string            `json:"redirect_url"`
+	Public             bool              `json:"public"`
+	HookAttributes     hookAttributes    `json:"hook_attributes"`
+	DefaultPermissions map[string]string `json:"default_permissions"`
+	DefaultEvents      []string          `json:"default_events"`
+}
+
 // ServePage renders the 1-click GitHub App Manifest form.
 func ServePage(w http.ResponseWriter, publicURL string) {
 	baseURL := strings.TrimRight(publicURL, "/")
@@ -26,20 +41,14 @@ func ServePage(w http.ResponseWriter, publicURL string) {
 		http.Error(w, "public URL not configured", http.StatusServiceUnavailable)
 		return
 	}
-	payload := map[string]any{
-		"name":         "vmx-local-ci",
-		"url":          baseURL,
-		"redirect_url": baseURL + "/setup/callback",
-		"public":       false,
-		"hook_attributes": map[string]any{
-			"url":    baseURL + "/webhooks/github",
-			"active": true,
-		},
-		"default_permissions": map[string]string{
+	payload := appManifest{
+		Name: "vmx-local-ci", URL: baseURL, RedirectURL: baseURL + "/setup/callback", Public: false,
+		HookAttributes: hookAttributes{URL: baseURL + "/webhooks/github", Active: true},
+		DefaultPermissions: map[string]string{
 			"actions": "read", "administration": "write",
 			"variables": "write", "organization_self_hosted_runners": "write",
 		},
-		"default_events": []string{"workflow_job"},
+		DefaultEvents: []string{"workflow_job"},
 	}
 	raw, _ := json.Marshal(payload)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")

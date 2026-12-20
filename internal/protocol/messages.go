@@ -63,8 +63,20 @@ type JobFinished struct {
 	Error      string `json:"error,omitempty"`
 }
 
-// Encode wraps v into a JSON-encoded Envelope.
-func Encode(msgType string, v any) ([]byte, error) {
+// Message is the sealed union of all strongly typed protocol payloads.
+type Message interface {
+	isProtocolMessage()
+}
+
+func (Hello) isProtocolMessage()       {}
+func (Heartbeat) isProtocolMessage()   {}
+func (RunJob) isProtocolMessage()      {}
+func (CancelJob) isProtocolMessage()   {}
+func (JobStarted) isProtocolMessage()  {}
+func (JobFinished) isProtocolMessage() {}
+
+// Encode wraps a strongly typed Message into a JSON-encoded Envelope.
+func Encode(msgType string, v Message) ([]byte, error) {
 	payload, err := json.Marshal(v)
 	if err != nil {
 		return nil, err

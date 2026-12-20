@@ -52,6 +52,6 @@ func main() {
 		}
 		os.Exit(1)
 	}
-	fmt.Printf("OK: files <= %d lines, funcs <= %d lines, cyclo <= %d, subdirs <= %d total files, boundaries clean\n",
+	fmt.Printf("OK: files <= %d lines, funcs <= %d lines, cyclo <= %d, subdirs <= %d total files, no any/interface{}, boundaries clean\n",
 		maxFileLines, maxFuncLines, maxCyclo, maxDirFiles)
 }

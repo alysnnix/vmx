@@ -2,10 +2,21 @@ package protocol
 
 import (
 	"encoding/json"
+	"errors"
 	"testing"
 )
 
+type badPayload struct{}
+
+func (badPayload) isProtocolMessage()           {}
+func (badPayload) MarshalJSON() ([]byte, error) { return nil, errors.New("marshal boom") }
+
 func TestEncodeRoundTrip(t *testing.T) {
+	for _, m := range []Message{Hello{}, Heartbeat{}, CancelJob{}, JobStarted{}, JobFinished{}} {
+		if _, err := Encode(TypeHello, m); err != nil {
+			t.Fatalf("Encode(%T): %v", m, err)
+		}
+	}
 	in := RunJob{
 		JobID: 42, Repo: "alysnnix/vmx", ExpectedActor: "alysnnix",
 		Provider: "github", RunnerType: "github-actions", JITConfig: "tok", TimeoutSec: 600,
@@ -30,8 +41,8 @@ func TestEncodeRoundTrip(t *testing.T) {
 	}
 }
 
-func TestEncodeRejectsUnsupportedValue(t *testing.T) {
-	if _, err := Encode(TypeHello, make(chan int)); err == nil {
-		t.Fatal("expected error encoding channel")
+func TestEncodeReturnsMarshalError(t *testing.T) {
+	if _, err := Encode(TypeHello, badPayload{}); err == nil {
+		t.Fatal("expected error from failing MarshalJSON")
 	}
 }

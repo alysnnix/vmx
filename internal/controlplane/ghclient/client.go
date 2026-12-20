@@ -23,11 +23,15 @@ func (c *Client) apiBase() string {
 	return "https://api.github.com"
 }
 
+type jitConfigRequest struct {
+	Name          string   `json:"name"`
+	RunnerGroupID int      `json:"runner_group_id"`
+	Labels        []string `json:"labels"`
+}
+
 // GenerateJITConfig calls GitHub's generate-jitconfig endpoint for a repository.
 func (c *Client) GenerateJITConfig(ctx context.Context, fullRepo, runnerName string, labels []string) (string, error) {
-	payload, _ := json.Marshal(map[string]any{
-		"name": runnerName, "runner_group_id": 1, "labels": labels,
-	})
+	payload, _ := json.Marshal(jitConfigRequest{Name: runnerName, RunnerGroupID: 1, Labels: labels})
 	url := fmt.Sprintf("%s/repos/%s/actions/runners/generate-jitconfig", c.apiBase(), fullRepo)
 	resp, err := c.doJSON(ctx, http.MethodPost, url, payload)
 	if err != nil {

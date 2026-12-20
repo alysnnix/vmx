@@ -2,6 +2,7 @@ package watch
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"strings"
@@ -63,8 +64,12 @@ func findQueuedJobs(ctx context.Context, token, fullRepo, login, targetLabel str
 	seenRuns := make(map[int64]bool)
 	for _, status := range []string{"queued", "in_progress"} {
 		url := fmt.Sprintf("https://api.github.com/repos/%s/actions/runs?status=%s&per_page=10", fullRepo, status)
+		rawRuns, err := ghGetBytes(ctx, url, token)
+		if err != nil {
+			return nil, err
+		}
 		var runs ghRunsResp
-		if err := ghGetJSON(ctx, url, token, &runs); err != nil {
+		if err := json.Unmarshal(rawRuns, &runs); err != nil {
 			return nil, err
 		}
 		for _, r := range runs.WorkflowRuns {
@@ -80,8 +85,9 @@ func findQueuedJobs(ctx context.Context, token, fullRepo, login, targetLabel str
 			}
 			seenRuns[r.ID] = true
 			jobsURL := fmt.Sprintf("https://api.github.com/repos/%s/actions/runs/%d/jobs?filter=latest", fullRepo, r.ID)
+			rawJobs, err := ghGetBytes(ctx, jobsURL, token)
 			var jr ghJobsResp
-			if ghGetJSON(ctx, jobsURL, token, &jr) != nil {
+			if err != nil || json.Unmarshal(rawJobs, &jr) != nil {
 				continue
 			}
 			for _, j := range jr.Jobs {

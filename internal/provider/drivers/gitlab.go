@@ -76,13 +76,17 @@ func (g *GitLab) ParseWebhook(payload []byte, headers http.Header) (*provider.We
 	}, nil
 }
 
+type gitlabRunnerRequest struct {
+	RunnerType  string   `json:"runner_type"`
+	Description string   `json:"description"`
+	TagList     []string `json:"tag_list"`
+	RunUntagged bool     `json:"run_untagged"`
+}
+
 // MintRunner creates an ephemeral GitLab runner via POST /api/v4/user/runners.
 func (g *GitLab) MintRunner(ctx context.Context, ev provider.WebhookEvent, runnerName string, labels []string) (*provider.RunnerCreds, error) {
-	body, _ := json.Marshal(map[string]any{
-		"runner_type":  "instance_type",
-		"description":  runnerName,
-		"tag_list":     labels,
-		"run_untagged": false,
+	body, _ := json.Marshal(gitlabRunnerRequest{
+		RunnerType: "instance_type", Description: runnerName, TagList: labels, RunUntagged: false,
 	})
 	url := g.hostURL() + "/api/v4/user/runners"
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, strings.NewReader(string(body)))

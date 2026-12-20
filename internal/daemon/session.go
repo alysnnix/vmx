@@ -58,7 +58,7 @@ func runSession(ctx context.Context, wsURL, login string, paths config.Paths, to
 	return s.readLoop(ctx)
 }
 
-func (s *session) send(ctx context.Context, msgType string, v any) error {
+func (s *session) send(ctx context.Context, msgType string, v protocol.Message) error {
 	raw, err := protocol.Encode(msgType, v)
 	if err != nil {
 		return err
