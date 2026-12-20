@@ -150,6 +150,24 @@ vmx watch owner/repo
 
 ---
 
+## vmx vs nektos/act
+
+`nektos/act` and `vmx` solve different problems and complement each other: **`act`** is a local Docker emulator for testing workflow YAML offline before pushing, while **`vmx`** is a real, ephemeral CI runner inside a KVM microVM that connects to your Git provider, produces real PR status checks, and replaces `ubuntu-latest` minutes.
+
+| Aspect | nektos/act | vmx |
+| --- | --- | --- |
+| Role | Local offline YAML emulator | Real CI runner connected to GitHub / GitLab / Gitea / Bitbucket |
+| Official PR status checks & rulesets | No (terminal output only) | Yes (real checks that unblock branch protection) |
+| CI minutes / billing cost | Does not reduce (PRs still run in the cloud) | Eliminates cloud runner minutes when your machine is online |
+| Runner runtime | Partial reimplementation of Actions | Official `actions/runner` binary on Ubuntu 24.04 |
+| Isolation boundary | Docker container (shared host kernel) | Cloud Hypervisor KVM microVM (dedicated kernel + disposable disk) |
+| Network isolation (host / LAN / Tailscale) | Standard Docker networking | Rootless `pasta` + `nftables` blocking host, RFC1918, Tailscale, IPv6 |
+| Docker in jobs (`docker build`, `services:`) | Requires mounting host `docker.sock` | Native Docker Engine inside the isolated microVM |
+| Repository secrets | Must be duplicated into local `.secrets` files | Delivered directly from the Git provider per job |
+| Automatic cloud fallback | N/A | Falls back to `ubuntu-latest` automatically when offline |
+
+---
+
 ## Documentation
 
 - Live site: [vmx.aly.run](https://vmx.aly.run)

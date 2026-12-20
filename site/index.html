@@ -2013,6 +2013,76 @@ programs.vmx = {
         </div>
       </div>
     </section>
+
+    <section id="compare" class="section">
+      <div class="container">
+        <header class="section-header reveal-block">
+          <h2 class="heading-3 section-title">vmx vs nektos/act</h2>
+          <p class="body-3 section-desc">
+            <code class="inline-code">nektos/act</code> is a local Docker emulator for testing workflow YAML offline before pushing. <code class="inline-code">vmx</code> is a real CI runner inside an isolated KVM microVM that connects to your Git provider, reports official PR status checks, and replaces cloud CI minutes.
+          </p>
+        </header>
+
+        <div class="table-wrap reveal-block">
+          <table class="cli-table">
+            <thead>
+              <tr>
+                <th class="title-4" scope="col">Aspect</th>
+                <th class="title-4" scope="col">nektos/act</th>
+                <th class="title-4" scope="col">vmx</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="cli-cmd">Role</td>
+                <td class="body-6 cli-desc">Local offline YAML emulator</td>
+                <td class="body-6 cli-desc" style="color: var(--text-primary);">Real CI runner connected to GitHub, GitLab, Gitea &amp; Bitbucket</td>
+              </tr>
+              <tr>
+                <td class="cli-cmd">PR checks &amp; rulesets</td>
+                <td class="body-6 cli-desc">No (terminal output only)</td>
+                <td class="body-6 cli-desc" style="color: var(--text-primary);">Yes (official checks that satisfy branch protection)</td>
+              </tr>
+              <tr>
+                <td class="cli-cmd">CI minutes cost</td>
+                <td class="body-6 cli-desc">Unchanged (PRs still run in the cloud)</td>
+                <td class="body-6 cli-desc" style="color: var(--text-primary);">Zero cloud minutes while your machine is online</td>
+              </tr>
+              <tr>
+                <td class="cli-cmd">Runner runtime</td>
+                <td class="body-6 cli-desc">Partial reimplementation</td>
+                <td class="body-6 cli-desc" style="color: var(--text-primary);">Official <code class="inline-code">actions/runner</code> on Ubuntu 24.04</td>
+              </tr>
+              <tr>
+                <td class="cli-cmd">Isolation</td>
+                <td class="body-6 cli-desc">Docker container (shared host kernel)</td>
+                <td class="body-6 cli-desc" style="color: var(--text-primary);">Cloud Hypervisor KVM microVM (dedicated kernel + disposable disk)</td>
+              </tr>
+              <tr>
+                <td class="cli-cmd">Network isolation</td>
+                <td class="body-6 cli-desc">Standard Docker networking</td>
+                <td class="body-6 cli-desc" style="color: var(--text-primary);">Rootless <code class="inline-code">pasta</code> + <code class="inline-code">nftables</code> blocking host, LAN, Tailscale &amp; IPv6</td>
+              </tr>
+              <tr>
+                <td class="cli-cmd">Docker in jobs</td>
+                <td class="body-6 cli-desc">Mounts host <code class="inline-code">docker.sock</code></td>
+                <td class="body-6 cli-desc" style="color: var(--text-primary);">Native Docker Engine inside the microVM</td>
+              </tr>
+              <tr>
+                <td class="cli-cmd">Repo secrets</td>
+                <td class="body-6 cli-desc">Manual local <code class="inline-code">.secrets</code> files</td>
+                <td class="body-6 cli-desc" style="color: var(--text-primary);">Official secrets delivered directly per job</td>
+              </tr>
+              <tr>
+                <td class="cli-cmd">Cloud fallback</td>
+                <td class="body-6 cli-desc">Not applicable</td>
+                <td class="body-6 cli-desc" style="color: var(--text-primary);">Automatic fallback to <code class="inline-code">ubuntu-latest</code> when offline</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="footer">
