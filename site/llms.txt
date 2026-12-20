@@ -28,7 +28,7 @@ Auto-install host dependencies (`passt`, `nftables`, `xorriso`, `qemu-utils`) an
 curl -fsSL https://vmx.aly.run/install.sh | sh -s -- --install-deps
 ```
 
-### Nix (Flakes, all runtime dependencies bundled)
+### Nix (Flakes & Home Manager, all runtime dependencies bundled)
 
 ```bash
 curl -fsSL https://vmx.aly.run/install-nix.sh | sh
@@ -38,6 +38,20 @@ Or install directly into your Nix profile:
 
 ```bash
 nix profile install github:alysnnix/vmx
+```
+
+Or install declaratively via Home Manager (`homeManagerModules.default` + `overlays.default`):
+
+```nix
+# flake.nix: inputs.vmx.url = "github:alysnnix/vmx";
+# home.nix:
+imports = [ inputs.vmx.homeManagerModules.default ];
+programs.vmx = {
+  enable = true;
+  # Optional systemd user services (Linux):
+  # watch = { enable = true; repo = "owner/repo"; };
+  # daemon = { enable = true; server = "https://vmx.example.com"; tokenFile = /run/secrets/vmx-token; };
+};
 ```
 
 ### Direct v0.4.0 Binary Downloads

@@ -52,10 +52,37 @@ Or directly with `nix`:
 
 ```bash
 # Install into your profile
-nix profile add github:alysnnix/vmx
+nix profile install github:alysnnix/vmx
 
 # Or run without installing
 nix run github:alysnnix/vmx -- doctor
+```
+
+#### Home Manager
+
+Add `vmx` to your flake inputs and import `homeManagerModules.default`:
+
+```nix
+# flake.nix
+{
+  inputs.vmx.url = "github:alysnnix/vmx";
+}
+
+# home.nix
+{ inputs, ... }:
+{
+  imports = [ inputs.vmx.homeManagerModules.default ];
+
+  programs.vmx = {
+    enable = true;
+
+    # Optional: auto-run `vmx watch` as a systemd user service
+    # watch = {
+    #   enable = true;
+    #   repo = "alysnnix/vmx";
+    # };
+  };
+}
 ```
 
 Verify your host supports KVM and all prerequisites:

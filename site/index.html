@@ -1508,6 +1508,26 @@
 <span class="code-muted"># Or install directly via Nix flakes</span>
 <span class="cmd-prompt">$ </span>nix profile install github:alysnnix/vmx</pre>
             </div>
+
+            <div class="code-box">
+              <div class="code-box-head">
+                <span class="code-filename caption-4">home-manager (home.nix)</span>
+                <button class="copy-btn caption-4" type="button" data-copy="imports = [ inputs.vmx.homeManagerModules.default ];&#10;programs.vmx.enable = true;" aria-label="Copy Home Manager snippet">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2"/>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                  </svg>
+                  <span class="copy-label">Copy</span>
+                </button>
+              </div>
+              <pre class="code-pre"><span class="code-muted"># flake.nix: inputs.vmx.url = "github:alysnnix/vmx";</span>
+imports = [ inputs.vmx.homeManagerModules.default ];
+
+programs.vmx = {
+  enable = true;
+  <span class="code-muted"># watch = { enable = true; repo = "owner/repo"; };</span>
+};</pre>
+            </div>
           </div>
 
           <div id="panel-install-preview" class="tab-panel" role="tabpanel" aria-labelledby="tab-install-preview" hidden>
