@@ -18,7 +18,7 @@
 
 **Universal Linux (no Nix required):**
 ```bash
-curl -fsSL https://vmx.aly.run/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/alysnnix/vmx/main/scripts/install.sh | sh
 ```
 
 **Nix / Home Manager:**

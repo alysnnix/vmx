@@ -17,10 +17,12 @@ import (
 
 // Config configures serverless local watching (`vmx watch <repo>`).
 type Config struct {
-	RepoInput, Login, Token string
-	Interval                time.Duration
-	MaxJobs, VCPUs, MemMB   int
-	DiskGB                  int
+	RepoInput, Login, Token      string
+	Interval                     time.Duration
+	MaxJobs, VCPUs, MemMB        int
+	DiskGB                       int
+	RequireSigned, AllowPRTarget bool
+	DenyBranches                 []string
 }
 
 type watcher struct {
@@ -89,12 +91,7 @@ func newWatcher(ctx context.Context, paths config.Paths, tools doctor.ToolPaths,
 	if cfg.MaxJobs <= 0 {
 		cfg.MaxJobs = 1
 	}
-	return &watcher{
-		paths: paths, tools: tools, cfg: cfg, fullRepo: owner + "/" + repo,
-		login: login, token: token, targetLabel: "vmx-" + login,
-		gh: &controlplane.RESTGitHubClient{Token: token}, log: log,
-		sem: make(chan struct{}, cfg.MaxJobs), seen: make(map[int64]bool),
-	}, nil
+	return &watcher{paths: paths, tools: tools, cfg: cfg, fullRepo: owner + "/" + repo, login: login, token: token, targetLabel: "vmx-" + login, gh: &controlplane.RESTGitHubClient{Token: token}, log: log, sem: make(chan struct{}, cfg.MaxJobs), seen: make(map[int64]bool)}, nil
 }
 
 func (w *watcher) dispatch(ctx context.Context, j ghJob) {

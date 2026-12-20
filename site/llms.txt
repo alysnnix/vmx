@@ -19,19 +19,19 @@
 ### Universal Linux Script (Ubuntu/Debian apt, Fedora dnf, Arch pacman, openSUSE zypper, Alpine apk)
 
 ```bash
-curl -fsSL https://vmx.aly.run/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/alysnnix/vmx/main/scripts/install.sh | sh
 ```
 
 Auto-install host dependencies (`passt`, `nftables`, `xorriso`, `qemu-utils`) and verify SHA-256 checksums automatically:
 
 ```bash
-curl -fsSL https://vmx.aly.run/install.sh | sh -s -- --install-deps
+curl -fsSL https://raw.githubusercontent.com/alysnnix/vmx/main/scripts/install.sh | sh -s -- --install-deps
 ```
 
 ### Nix (Flakes & Home Manager, all runtime dependencies bundled)
 
 ```bash
-curl -fsSL https://vmx.aly.run/install-nix.sh | sh
+curl -fsSL https://raw.githubusercontent.com/alysnnix/vmx/main/scripts/install-nix.sh | sh
 ```
 
 Or install directly into your Nix profile:

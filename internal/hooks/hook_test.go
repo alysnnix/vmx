@@ -15,19 +15,25 @@ func TestJobStartedHookSecurity(t *testing.T) {
 	}
 
 	cases := []struct {
-		name      string
-		expected  string
-		actor     string
-		trigActor string
-		wantOK    bool
+		name         string
+		expected     string
+		actor        string
+		trigActor    string
+		eventName    string
+		refName      string
+		denyBranches string
+		wantOK       bool
 	}{
-		{"matching actor allowed", "alysnnix", "alysnnix", "alysnnix", true},
-		{"matching actor with empty triggering", "alysnnix", "alysnnix", "", true},
-		{"different actor blocked", "alysnnix", "guilherme", "guilherme", false},
-		{"rerun by other actor blocked", "alysnnix", "alysnnix", "guilherme", false},
-		{"missing expected actor blocked", "", "alysnnix", "alysnnix", false},
-		{"empty github actor blocked", "alysnnix", "", "", false},
-		{"actor suffix injection blocked", "alysnnix", "alysnnix ", "alysnnix", false},
+		{"matching actor allowed", "alysnnix", "alysnnix", "alysnnix", "pull_request", "feat/x", "main", true},
+		{"mixed case actor allowed", "alysnnix", "Alysnnix", "ALYSNNIX", "push", "dev", "", true},
+		{"matching actor with empty triggering", "alysnnix", "alysnnix", "", "push", "dev", "", true},
+		{"different actor blocked", "alysnnix", "guilherme", "guilherme", "pull_request", "feat/x", "", false},
+		{"rerun by other actor blocked", "alysnnix", "alysnnix", "guilherme", "pull_request", "feat/x", "", false},
+		{"missing expected actor blocked", "", "alysnnix", "alysnnix", "push", "dev", "", false},
+		{"empty github actor blocked", "alysnnix", "", "", "push", "dev", "", false},
+		{"actor suffix injection blocked", "alysnnix", "alysnnix ", "alysnnix", "push", "dev", "", false},
+		{"pull_request_target blocked by default", "alysnnix", "alysnnix", "alysnnix", "pull_request_target", "main", "", false},
+		{"denied branch blocked", "alysnnix", "alysnnix", "alysnnix", "push", "main", "main,release", false},
 	}
 
 	for _, tc := range cases {
@@ -38,6 +44,9 @@ func TestJobStartedHookSecurity(t *testing.T) {
 				"VMX_EXPECTED_ACTOR=" + tc.expected,
 				"GITHUB_ACTOR=" + tc.actor,
 				"GITHUB_TRIGGERING_ACTOR=" + tc.trigActor,
+				"GITHUB_EVENT_NAME=" + tc.eventName,
+				"GITHUB_REF_NAME=" + tc.refName,
+				"VMX_DENY_BRANCHES=" + tc.denyBranches,
 			}
 			err := cmd.Run()
 			if tc.wantOK && err != nil {

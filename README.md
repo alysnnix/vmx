@@ -36,7 +36,7 @@ Run your GitHub Actions workflows on your own Linux machine inside disposable [C
 ### Ubuntu / Debian / Arch / Fedora (any Linux x86_64)
 
 ```bash
-curl -fsSL https://vmx.aly.run/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/alysnnix/vmx/main/scripts/install.sh | bash
 ```
 
 Installs prebuilt `vmx`, `vmx-server`, and `cloud-hypervisor` into `~/.local/bin` and checks host dependencies (`passt`, `nftables`, `xorriso`, `qemu-utils`).
@@ -44,7 +44,7 @@ Installs prebuilt `vmx`, `vmx-server`, and `cloud-hypervisor` into `~/.local/bin
 ### Nix / NixOS (all runtime deps bundled)
 
 ```bash
-curl -fsSL https://vmx.aly.run/install-nix.sh | bash
+curl -fsSL https://raw.githubusercontent.com/alysnnix/vmx/main/scripts/install-nix.sh | bash
 ```
 
 Or directly with `nix`:

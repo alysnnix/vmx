@@ -3,6 +3,7 @@ package watch
 import (
 	"context"
 	"fmt"
+	"io"
 	"strings"
 )
 
@@ -11,8 +12,11 @@ type ghRunsResp struct {
 }
 
 type ghRun struct {
-	ID    int64 `json:"id"`
-	Actor struct {
+	ID         int64  `json:"id"`
+	Event      string `json:"event"`
+	HeadBranch string `json:"head_branch"`
+	HeadSHA    string `json:"head_sha"`
+	Actor      struct {
 		Login string `json:"login"`
 	} `json:"actor"`
 	TriggeringActor struct {
@@ -32,7 +36,7 @@ type ghJob struct {
 }
 
 func (w *watcher) poll(ctx context.Context) {
-	jobs, err := findQueuedJobs(ctx, w.token, w.fullRepo, w.login, w.targetLabel)
+	jobs, err := findQueuedJobs(ctx, w.token, w.fullRepo, w.login, w.targetLabel, w.cfg, w.log)
 	if err != nil {
 		if ctx.Err() == nil {
 			fmt.Fprintf(w.log, "[vmx-watch] poll error: %v\n", err)
@@ -52,7 +56,7 @@ func (w *watcher) poll(ctx context.Context) {
 	}
 }
 
-func findQueuedJobs(ctx context.Context, token, fullRepo, login, targetLabel string) ([]ghJob, error) {
+func findQueuedJobs(ctx context.Context, token, fullRepo, login, targetLabel string, cfg Config, log io.Writer) ([]ghJob, error) {
 	var matched []ghJob
 	seenRuns := make(map[int64]bool)
 	for _, status := range []string{"queued", "in_progress"} {
@@ -62,7 +66,7 @@ func findQueuedJobs(ctx context.Context, token, fullRepo, login, targetLabel str
 			return nil, err
 		}
 		for _, r := range runs.WorkflowRuns {
-			if seenRuns[r.ID] || !runMatchesActor(r, login) {
+			if seenRuns[r.ID] || !runAllowed(ctx, "", token, fullRepo, r, login, cfg, log) {
 				continue
 			}
 			seenRuns[r.ID] = true

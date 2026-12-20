@@ -5,6 +5,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/alysnnix/vmx/internal/config"
@@ -21,6 +22,8 @@ func cmdWatch(ctx context.Context, args []string) int {
 	vcpus := fs.Int("cpus", config.DefaultVCPUs, "vCPUs per microVM")
 	memMB := fs.Int("mem", config.DefaultMemMB, "memory in MiB per microVM")
 	diskGB := fs.Int("disk", config.DefaultDiskGB, "ephemeral disk size in GiB")
+	requireSigned := fs.Bool("require-signed", false, "only run jobs for cryptographically verified signed commits")
+	denyBranches := fs.String("deny-branches", "", "comma-separated branches to refuse running locally (e.g. main,release)")
 	_ = fs.Parse(args)
 
 	if fs.NArg() < 1 {
@@ -37,9 +40,14 @@ func cmdWatch(ctx context.Context, args []string) int {
 		fmt.Fprintf(os.Stderr, "vmx watch: %v\n", err)
 		return 1
 	}
+	var denied []string
+	if *denyBranches != "" {
+		denied = strings.Split(*denyBranches, ",")
+	}
 	err = watch.Run(ctx, paths, tools, watch.Config{
 		RepoInput: fs.Arg(0), Login: *login, Token: *token, Interval: *interval,
 		MaxJobs: *maxJobs, VCPUs: *vcpus, MemMB: *memMB, DiskGB: *diskGB,
+		RequireSigned: *requireSigned, DenyBranches: denied,
 	}, os.Stdout)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "vmx watch: %v\n", err)
