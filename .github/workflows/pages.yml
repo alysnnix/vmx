@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   deploy:
-    runs-on: ${{ contains(fromJSON(vars.VMX_ONLINE || '[]'), github.actor) && format('vmx-{0}', github.actor) || 'ubuntu-latest' }}
+    runs-on: ${{ vars[format('VMX_{0}', github.actor)] || 'ubuntu-latest' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4

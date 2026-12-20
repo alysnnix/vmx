@@ -103,12 +103,23 @@ vmx setup https://github.com/owner/repo
 
 `vmx setup` inspects the repository root and `.github/workflows/*.yml`, detects toolchains (Go, Node, pnpm, Bun, Yarn, Rust, Python, Docker), and bakes a ready-to-run microVM image locally.
 
-### 2. Update `runs-on` in your workflow (1 line)
+### 2. Update `runs-on` in your workflow (1 command or 1 line)
+
+Run `vmx init` in your repository (or `vmx init --solo` for a single-developer repo) to rewrite `.github/workflows/*.yml` automatically:
+
+```bash
+vmx init
+```
+
+Or add the short `runs-on` expression manually:
 
 ```yaml
 jobs:
   ci:
-    runs-on: ${{ contains(fromJSON(vars.VMX_ONLINE || '[]'), github.actor) && format('vmx-{0}', github.actor) || 'ubuntu-latest' }}
+    # Multi-developer safe (each developer runs only their own jobs):
+    runs-on: ${{ vars[format('VMX_{0}', github.actor)] || 'ubuntu-latest' }}
+    # Or for solo repos (50 chars):
+    # runs-on: ${{ vars.VMX_RUNNER || 'ubuntu-latest' }}
 ```
 
 When your machine is online, jobs route to `vmx-<your-login>`. When you stop `vmx`, jobs automatically fall back to `ubuntu-latest`.

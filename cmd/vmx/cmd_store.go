@@ -43,8 +43,8 @@ func cmdSetup(ctx context.Context, args []string) int {
 		return 1
 	}
 	fmt.Printf("\nReady for %s (stacks: %s)\n", meta.Repo, strings.Join(meta.Stacks, ", "))
-	fmt.Println("Add this to your workflow job:")
-	fmt.Println(`  runs-on: ${{ contains(fromJSON(vars.VMX_ONLINE || '[]'), github.actor) && format('vmx-{0}', github.actor) || 'ubuntu-latest' }}`)
+	fmt.Println("Run 'vmx init' in your repo, or set runs-on to:")
+	fmt.Println(`  runs-on: ${{ vars[format('VMX_{0}', github.actor)] || 'ubuntu-latest' }}`)
 	return 0
 }
 

@@ -30,6 +30,8 @@ func main() {
 		os.Exit(cmdImage(ctx, os.Args[2:]))
 	case "setup":
 		os.Exit(cmdSetup(ctx, os.Args[2:]))
+	case "init":
+		os.Exit(cmdInit(os.Args[2:]))
 	case "list", "ls":
 		os.Exit(cmdList())
 	case "rm", "delete":
@@ -62,6 +64,7 @@ Usage:
   vmx image pull [--force]     Download firmware and Ubuntu 24.04 base image
   vmx image build [--force]    Build runner image (Docker + Actions Runner + actor hook)
   vmx setup <repo-url>         Inspect repo and bake a dedicated microVM image for its CI
+  vmx init [--solo] [--dry-run] Rewrite .github/workflows/*.yml runs-on lines to use vmx
   vmx list                     List all local VM images (base, runner, and repo images)
   vmx rm <name|--all>          Delete a local VM image by name or owner/repo
   vmx run [flags]              Boot a single disposable microVM for a command or JIT job

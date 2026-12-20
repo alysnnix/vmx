@@ -88,7 +88,7 @@ func (s *Server) registerDaemon(dc *daemonConn) {
 	online := s.onlineListLocked()
 	s.mu.Unlock()
 	s.log.Printf("daemon online: %s (total=%d)", dc.login, len(online))
-	go s.syncOnlineVars(online)
+	go s.syncPresence(dc.login, true, online)
 }
 
 func (s *Server) unregisterDaemon(login string, dc *daemonConn) {
@@ -99,5 +99,5 @@ func (s *Server) unregisterDaemon(login string, dc *daemonConn) {
 	online := s.onlineListLocked()
 	s.mu.Unlock()
 	s.log.Printf("daemon offline: %s (total=%d)", login, len(online))
-	go s.syncOnlineVars(online)
+	go s.syncPresence(login, false, online)
 }

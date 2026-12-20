@@ -59,5 +59,13 @@ func updateOnlinePresence(ctx context.Context, token string, gh interface {
 	if ghGetJSON(ctx, url, token, &resp) == nil && resp.Value != "" {
 		_ = json.Unmarshal([]byte(resp.Value), &cur)
 	}
-	return gh.SetOnlineVar(ctx, fullRepo, mergeOnline(cur, login, present))
+	if err := gh.SetOnlineVar(ctx, fullRepo, mergeOnline(cur, login, present)); err != nil {
+		return err
+	}
+	if actorSyncer, ok := gh.(interface {
+		SetActorVar(context.Context, string, string, bool) error
+	}); ok {
+		return actorSyncer.SetActorVar(ctx, fullRepo, login, present)
+	}
+	return nil
 }

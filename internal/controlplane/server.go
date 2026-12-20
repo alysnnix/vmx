@@ -8,7 +8,6 @@ import (
 	"net/http"
 	"sort"
 	"sync"
-	"time"
 
 	"github.com/coder/websocket"
 
@@ -103,17 +102,4 @@ func (s *Server) onlineListLocked() []string {
 	}
 	sort.Strings(out)
 	return out
-}
-
-func (s *Server) syncOnlineVars(online []string) {
-	if s.cfg.GitHub == nil || len(s.cfg.ManagedRepos) == 0 {
-		return
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
-	defer cancel()
-	for _, repo := range s.cfg.ManagedRepos {
-		if err := s.cfg.GitHub.SetOnlineVar(ctx, repo, online); err != nil {
-			s.log.Printf("sync VMX_ONLINE for %s failed: %v", repo, err)
-		}
-	}
 }

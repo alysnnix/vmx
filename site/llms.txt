@@ -87,12 +87,13 @@ vmx doctor
 vmx setup https://github.com/OWNER/REPO
 ```
 
-2. Update `runs-on:` in `.github/workflows/*.yml` to route jobs to the developer's local machine when online, with automatic fallback to `ubuntu-latest`:
+2. Run `vmx init` (or `vmx init --solo`) to update `runs-on:` in `.github/workflows/*.yml` automatically, or set it manually:
 
 ```yaml
 jobs:
   ci:
-    runs-on: ${{ contains(fromJSON(vars.VMX_ONLINE || '[]'), github.actor) && format('vmx-{0}', github.actor) || 'ubuntu-latest' }}
+    runs-on: ${{ vars[format('VMX_{0}', github.actor)] || 'ubuntu-latest' }}
+    # Or solo-repo shorthand: runs-on: ${{ vars.VMX_RUNNER || 'ubuntu-latest' }}
 ```
 
 3. Start watching the repository locally:

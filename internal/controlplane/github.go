@@ -12,7 +12,15 @@ import (
 
 // RESTGitHubClient implements GitHubClient using a GitHub token.
 type RESTGitHubClient struct {
-	Token string
+	Token   string
+	APIBase string
+}
+
+func (c *RESTGitHubClient) apiBase() string {
+	if c.APIBase != "" {
+		return strings.TrimRight(c.APIBase, "/")
+	}
+	return "https://api.github.com"
 }
 
 // GenerateJITConfig calls GitHub's generate-jitconfig endpoint for a repository.
@@ -20,7 +28,7 @@ func (c *RESTGitHubClient) GenerateJITConfig(ctx context.Context, fullRepo, runn
 	payload, _ := json.Marshal(map[string]any{
 		"name": runnerName, "runner_group_id": 1, "labels": labels,
 	})
-	url := fmt.Sprintf("https://api.github.com/repos/%s/actions/runners/generate-jitconfig", fullRepo)
+	url := fmt.Sprintf("%s/repos/%s/actions/runners/generate-jitconfig", c.apiBase(), fullRepo)
 	resp, err := c.doJSON(ctx, http.MethodPost, url, payload)
 	if err != nil {
 		return "", err
@@ -36,32 +44,16 @@ func (c *RESTGitHubClient) GenerateJITConfig(ctx context.Context, fullRepo, runn
 	return parsed.EncodedJITConfig, json.NewDecoder(resp.Body).Decode(&parsed)
 }
 
-// SetOnlineVar creates or updates the VMX_ONLINE repository variable.
+// SetOnlineVar creates or updates VMX_ONLINE and VMX_RUNNER repository variables.
 func (c *RESTGitHubClient) SetOnlineVar(ctx context.Context, fullRepo string, onlineLogins []string) error {
 	valBytes, _ := json.Marshal(onlineLogins)
-	body, _ := json.Marshal(map[string]string{"name": "VMX_ONLINE", "value": string(valBytes)})
-
-	patchURL := fmt.Sprintf("https://api.github.com/repos/%s/actions/variables/VMX_ONLINE", fullRepo)
-	resp, err := c.doJSON(ctx, http.MethodPatch, patchURL, body)
-	if err != nil {
+	if err := c.SetRepoVar(ctx, fullRepo, "VMX_ONLINE", string(valBytes)); err != nil {
 		return err
 	}
-	resp.Body.Close()
-	if resp.StatusCode == http.StatusNoContent || resp.StatusCode == http.StatusOK {
-		return nil
+	if len(onlineLogins) > 0 {
+		return c.SetRepoVar(ctx, fullRepo, "VMX_RUNNER", "vmx-"+onlineLogins[0])
 	}
-
-	postURL := fmt.Sprintf("https://api.github.com/repos/%s/actions/variables", fullRepo)
-	resp2, err := c.doJSON(ctx, http.MethodPost, postURL, body)
-	if err != nil {
-		return err
-	}
-	defer resp2.Body.Close()
-	if resp2.StatusCode < 200 || resp2.StatusCode >= 300 {
-		b, _ := io.ReadAll(resp2.Body)
-		return fmt.Errorf("create VMX_ONLINE HTTP %d: %s", resp2.StatusCode, strings.TrimSpace(string(b)))
-	}
-	return nil
+	return c.DeleteRepoVar(ctx, fullRepo, "VMX_RUNNER")
 }
 
 func (c *RESTGitHubClient) doJSON(ctx context.Context, method, url string, body []byte) (*http.Response, error) {

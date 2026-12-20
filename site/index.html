@@ -1669,7 +1669,7 @@ programs.vmx = {
                 <button
                   class="copy-btn caption-4"
                   type="button"
-                  data-copy="runs-on: ${{ contains(fromJSON(vars.VMX_ONLINE || '[]'), github.actor) && format('vmx-{0}', github.actor) || 'ubuntu-latest' }}"
+                  data-copy="runs-on: ${{ vars[format('VMX_{0}', github.actor)] || 'ubuntu-latest' }}"
                   aria-label="Copy runs-on workflow snippet"
                 >
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1679,7 +1679,9 @@ programs.vmx = {
                   <span class="copy-label">Copy</span>
                 </button>
               </div>
-              <pre class="code-pre"><span class="code-key">runs-on:</span> ${{ contains(fromJSON(vars.VMX_ONLINE || '[]'), github.actor) &amp;&amp; format('vmx-{0}', github.actor) || 'ubuntu-latest' }}</pre>
+              <pre class="code-pre"><span class="code-muted"># Or run `vmx init` (or `vmx init --solo`) in your repo</span>
+<span class="code-key">runs-on:</span> ${{ vars[format('VMX_{0}', github.actor)] || 'ubuntu-latest' }}
+<span class="code-muted"># Solo shorthand: runs-on: ${{ vars.VMX_RUNNER || 'ubuntu-latest' }}</span></pre>
             </div>
           </article>
 

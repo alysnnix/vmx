@@ -10,7 +10,7 @@ on:
 jobs:
   quality-and-tests:
     name: quality-and-tests
-    runs-on: ${{ contains(fromJSON(vars.VMX_ONLINE || '[]'), github.actor) && format('vmx-{0}', github.actor) || 'ubuntu-latest' }}
+    runs-on: ${{ vars[format('VMX_{0}', github.actor)] || 'ubuntu-latest' }}
     env:
       HOME: /root
     steps:
