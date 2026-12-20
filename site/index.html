@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>vmx - Ephemeral local GitHub Actions runners inside isolated microVMs</title>
-  <meta name="description" content="Run GitHub Actions jobs on your own Linux x86_64 machine inside disposable Cloud Hypervisor microVMs with ~2s cold boot, 100% rootless networking, Docker preinstalled, and 3-layer actor enforcement.">
-  <meta property="og:title" content="vmx - Ephemeral local GitHub Actions runners">
-  <meta property="og:description" content="Ephemeral local GitHub Actions runners inside isolated Cloud Hypervisor microVMs. ~2s cold boot, 100% rootless, Docker ready.">
+  <title>vmx v0.4.0 - Ephemeral local CI runners inside isolated microVMs</title>
+  <meta name="description" content="Run GitHub Actions, GitLab, Gitea/Forgejo, and Bitbucket CI jobs on your own Linux machine inside disposable Cloud Hypervisor microVMs with ~2s cold boot, 100% rootless networking, Docker preinstalled, and 3-layer actor enforcement.">
+  <meta property="og:title" content="vmx v0.4.0 - Ephemeral local CI runners inside isolated microVMs">
+  <meta property="og:description" content="Platform-agnostic local CI runners inside isolated Cloud Hypervisor microVMs. GitHub, GitLab, Gitea/Forgejo, and Bitbucket. ~2s cold boot, 100% rootless, no Nix required.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://vmx.aly.run/">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23000000' stroke='%23313131' stroke-width='2'/%3E%3Cpath d='M7 11l4.5 10h2L18 11m3 10l4-5-4-5m4 5l4 5m-4-5l4-5' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
@@ -65,8 +65,24 @@
       padding: 0;
     }
 
+    @view-transition {
+      navigation: auto;
+    }
+
+    ::view-transition-group(site-nav) {
+      animation-duration: 280ms;
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation-duration: 220ms;
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     html {
       scroll-behavior: smooth;
+      scrollbar-gutter: stable;
       background-color: var(--bg-base);
       color: var(--text-primary);
       font-family: var(--font-sans);
@@ -237,6 +253,7 @@
 
     .nav-bar {
       pointer-events: auto;
+      view-transition-name: site-nav;
       display: flex;
       align-items: center;
       gap: var(--space-300);
@@ -261,6 +278,7 @@
       line-height: 20px;
       font-weight: 600;
       letter-spacing: -0.02em;
+      white-space: nowrap;
     }
 
     .nav-dot {
@@ -292,6 +310,7 @@
       color: var(--text-secondary);
       text-decoration: none;
       border-radius: var(--radius-lg);
+      white-space: nowrap;
       transition: color 200ms var(--ease-out), background-color 200ms var(--ease-out);
     }
 
@@ -302,6 +321,7 @@
       }
     }
 
+    .nav-link[aria-current="page"],
     .nav-link[aria-current="location"] {
       color: var(--text-primary);
       background: var(--bg-elevated);
@@ -317,6 +337,7 @@
       border-radius: var(--radius-lg);
       color: var(--text-primary);
       text-decoration: none;
+      white-space: nowrap;
       transition: background-color 200ms var(--ease-out), transform 160ms var(--ease-out);
     }
 
@@ -434,6 +455,7 @@
     .mobile-menu.is-open .mobile-menu-item:nth-child(2) { transition-delay: 100ms; }
     .mobile-menu.is-open .mobile-menu-item:nth-child(3) { transition-delay: 160ms; }
     .mobile-menu.is-open .mobile-menu-item:nth-child(4) { transition-delay: 220ms; }
+    .mobile-menu.is-open .mobile-menu-item:nth-child(5) { transition-delay: 280ms; }
 
     .mobile-menu-link {
       display: inline-block;
@@ -639,6 +661,179 @@
       width: 14px;
       height: 14px;
       flex-shrink: 0;
+    }
+
+    .version-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-75);
+      padding: var(--space-50) var(--space-100);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-full);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      text-decoration: none;
+      margin-bottom: var(--space-300);
+      transition: border-color 200ms var(--ease-out), color 200ms var(--ease-out);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .version-pill:hover {
+        border-color: var(--accent);
+        color: var(--text-primary);
+      }
+    }
+
+    .version-tag {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .provider-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-75);
+      margin-top: var(--space-300);
+    }
+
+    .provider-label {
+      color: var(--text-muted);
+      margin-right: var(--space-50);
+    }
+
+    .provider-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: var(--space-50) var(--space-100);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    /* Install & Direct Downloads */
+    .install-card {
+      padding: var(--space-300);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-2xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-300);
+    }
+
+    .download-divider {
+      height: 1px;
+      background: var(--border-subtle);
+    }
+
+    .download-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-100);
+    }
+
+    .download-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-100);
+    }
+
+    @media (min-width: 640px) {
+      .download-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 960px) {
+      .download-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .download-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-100);
+      padding: var(--space-200);
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      text-decoration: none;
+      color: var(--text-primary);
+      transition: border-color 200ms var(--ease-out), background-color 200ms var(--ease-out), transform 160ms var(--ease-out);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .download-card:hover {
+        border-color: var(--border-strong);
+        background: var(--bg-elevated);
+      }
+    }
+
+    .download-card:active {
+      transform: scale(0.98);
+    }
+
+    .download-info {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-25);
+      min-width: 0;
+    }
+
+    .download-title {
+      display: flex;
+      align-items: center;
+      gap: var(--space-75);
+      color: var(--text-primary);
+    }
+
+    .download-file {
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .preview-badge {
+      padding: 1px 6px;
+      background: var(--accent-dim);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: var(--radius-sm);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      flex-shrink: 0;
+    }
+
+    .download-icon {
+      width: 16px;
+      height: 16px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .checksum-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-50);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      text-decoration: none;
+      transition: opacity 200ms var(--ease-out);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .checksum-link:hover {
+        opacity: 0.85;
+      }
     }
 
     /* Stats / Highlights strip */
@@ -1077,6 +1272,12 @@
       .menu-toggle:active {
         transform: none;
       }
+
+      ::view-transition-group(*),
+      ::view-transition-old(*),
+      ::view-transition-new(*) {
+        animation-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
@@ -1091,9 +1292,9 @@
       </a>
 
       <ul class="nav-links">
+        <li><a class="nav-link title-4" href="#install">Install</a></li>
         <li><a class="nav-link title-4" href="#quickstart">Quickstart</a></li>
         <li><a class="nav-link title-4" href="/docs/">Docs</a></li>
-        <li><a class="nav-link title-4" href="#security">Security</a></li>
         <li><a class="nav-link title-4" href="/llms.txt">llms.txt</a></li>
       </ul>
 
@@ -1115,6 +1316,7 @@
 
   <div id="mobile-menu" class="mobile-menu" aria-hidden="true">
     <ul class="mobile-menu-list">
+      <li class="mobile-menu-item"><a class="mobile-menu-link heading-3" href="#install">Install</a></li>
       <li class="mobile-menu-item"><a class="mobile-menu-link heading-3" href="#quickstart">Quickstart</a></li>
       <li class="mobile-menu-item"><a class="mobile-menu-link heading-3" href="/docs/">Docs</a></li>
       <li class="mobile-menu-item"><a class="mobile-menu-link heading-3" href="/llms.txt">llms.txt</a></li>
@@ -1125,6 +1327,11 @@
   <main id="main">
     <section id="top" class="hero">
       <div class="container">
+        <a class="version-pill caption-4" href="#install">
+          <span class="version-tag">v0.4.0</span>
+          <span>Platform-agnostic providers + Universal Linux installer</span>
+        </a>
+
         <div class="ascii-wrap">
           <pre class="ascii-logo" aria-hidden="true"> __   ___ __ ___ __  __
  \ \ / / '_ ` _ \ \ \/ /
@@ -1134,24 +1341,24 @@
         </div>
 
         <h1 class="heading-1 hero-title">
-          Ephemeral local GitHub Actions<br>
+          Ephemeral local CI runners<br>
           inside isolated microVMs.
         </h1>
 
         <p class="body-3 hero-sub">
-          Run GitHub Actions jobs on your own Linux x86_64 machine inside disposable Cloud Hypervisor microVMs. Boots in about two seconds, stays 100% rootless, ships Docker Engine preinstalled, and enforces strict per developer actor isolation.
+          Run GitHub Actions, GitLab, Gitea/Forgejo, and Bitbucket jobs on your own Linux machine inside disposable Cloud Hypervisor microVMs. Boots in about two seconds, stays 100% rootless, ships Docker Engine preinstalled, and requires no Nix.
         </p>
 
         <div class="install-block">
           <div class="install-cmd">
             <span class="cmd-prompt" aria-hidden="true">$</span>
-            <code>nix profile install github:alysnnix/vmx</code>
+            <code>curl -fsSL https://vmx.aly.run/install.sh | sh</code>
           </div>
           <button
             class="copy-btn button-sm"
             type="button"
-            data-copy="nix profile install github:alysnnix/vmx"
-            aria-label="Copy install command"
+            data-copy="curl -fsSL https://vmx.aly.run/install.sh | sh"
+            aria-label="Copy universal Linux install command"
           >
             <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="9" y="9" width="13" height="13" rx="2"/>
@@ -1162,8 +1369,18 @@
         </div>
 
         <div class="hero-actions">
-          <a class="btn-primary button-md" href="#quickstart">Read Quickstart</a>
+          <a class="btn-primary button-md" href="#install">Install &amp; Downloads</a>
+          <a class="btn-secondary button-md" href="#quickstart">Read Quickstart</a>
           <a class="btn-secondary button-md" href="https://github.com/alysnnix/vmx" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+        </div>
+
+        <div class="provider-strip" aria-label="Supported CI providers">
+          <span class="provider-label caption-4">Providers</span>
+          <span class="provider-pill caption-4">GitHub</span>
+          <span class="provider-pill caption-4">GitLab</span>
+          <span class="provider-pill caption-4">Gitea / Forgejo</span>
+          <span class="provider-pill caption-4">Bitbucket</span>
+          <span class="provider-pill caption-4">Self-hosted Git</span>
         </div>
       </div>
     </section>
@@ -1206,6 +1423,185 @@
       </div>
     </section>
 
+    <section id="install" class="section">
+      <div class="container">
+        <header class="section-header reveal-block">
+          <h2 class="heading-3 section-title">Install vmx v0.4.0</h2>
+          <p class="body-3 section-desc">
+            Install on any Linux distribution without Nix, bundle all runtime tools with Nix flakes, or download prebuilt <code class="inline-code">v0.4.0</code> binaries directly.
+          </p>
+        </header>
+
+        <div class="install-card reveal-block">
+          <div class="tabs-header">
+            <h3 class="title-2">Package &amp; script installers</h3>
+            <div class="tablist" role="tablist" aria-label="Installation method">
+              <button
+                id="tab-install-linux"
+                class="tab-btn button-sm"
+                type="button"
+                role="tab"
+                aria-selected="true"
+                aria-controls="panel-install-linux"
+                tabindex="0"
+              >Linux (Universal)</button>
+              <button
+                id="tab-install-nix"
+                class="tab-btn button-sm"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="panel-install-nix"
+                tabindex="-1"
+              >Nix (Flakes)</button>
+              <button
+                id="tab-install-preview"
+                class="tab-btn button-sm"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="panel-install-preview"
+                tabindex="-1"
+              >macOS &amp; Windows</button>
+            </div>
+          </div>
+
+          <div id="panel-install-linux" class="tab-panel" role="tabpanel" aria-labelledby="tab-install-linux">
+            <p class="body-6 step-desc">
+              Works on Ubuntu/Debian (<code class="inline-code">apt</code>), Fedora (<code class="inline-code">dnf</code>), Arch (<code class="inline-code">pacman</code>), openSUSE (<code class="inline-code">zypper</code>), and Alpine (<code class="inline-code">apk</code>). Verifies SHA-256 checksums automatically. Pass <code class="inline-code">--install-deps</code> to auto-install host dependencies.
+            </p>
+            <div class="code-box">
+              <div class="code-box-head">
+                <span class="code-filename caption-4">universal linux installer</span>
+                <button class="copy-btn caption-4" type="button" data-copy="curl -fsSL https://vmx.aly.run/install.sh | sh" aria-label="Copy universal Linux install command">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2"/>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                  </svg>
+                  <span class="copy-label">Copy</span>
+                </button>
+              </div>
+              <pre class="code-pre"><span class="cmd-prompt">$ </span>curl -fsSL https://vmx.aly.run/install.sh | sh
+
+<span class="code-muted"># Auto-install host dependencies (passt, nftables, xorriso, qemu-utils)</span>
+<span class="cmd-prompt">$ </span>curl -fsSL https://vmx.aly.run/install.sh | sh -s -- --install-deps</pre>
+            </div>
+          </div>
+
+          <div id="panel-install-nix" class="tab-panel" role="tabpanel" aria-labelledby="tab-install-nix" hidden>
+            <p class="body-6 step-desc">
+              Bundles <code class="inline-code">vmx</code> with all runtime tools (<code class="inline-code">cloud-hypervisor</code>, <code class="inline-code">pasta</code>, <code class="inline-code">nft</code>, <code class="inline-code">xorriso</code>, <code class="inline-code">qemu-img</code>) automatically.
+            </p>
+            <div class="code-box">
+              <div class="code-box-head">
+                <span class="code-filename caption-4">nix flakes</span>
+                <button class="copy-btn caption-4" type="button" data-copy="nix profile install github:alysnnix/vmx" aria-label="Copy nix profile install command">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2"/>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                  </svg>
+                  <span class="copy-label">Copy</span>
+                </button>
+              </div>
+              <pre class="code-pre"><span class="cmd-prompt">$ </span>curl -fsSL https://vmx.aly.run/install-nix.sh | sh
+
+<span class="code-muted"># Or install directly via Nix flakes</span>
+<span class="cmd-prompt">$ </span>nix profile install github:alysnnix/vmx</pre>
+            </div>
+          </div>
+
+          <div id="panel-install-preview" class="tab-panel" role="tabpanel" aria-labelledby="tab-install-preview" hidden>
+            <p class="body-6 step-desc">
+              v0.4.0 ships cross-platform preview binaries for macOS (Apple Silicon and Intel, <code class="inline-code">vfkit</code> driver scaffold) and Windows (<code class="inline-code">WSL2</code> driver scaffold). Download them directly below and verify against <code class="inline-code">checksums.txt</code>.
+            </p>
+          </div>
+
+          <div class="download-divider" aria-hidden="true"></div>
+
+          <div class="download-header">
+            <h3 class="title-2">Direct v0.4.0 binary downloads</h3>
+            <a class="checksum-link caption-4" href="https://github.com/alysnnix/vmx/releases/download/v0.4.0/checksums.txt" target="_blank" rel="noopener noreferrer">
+              <span>SHA-256 checksums.txt</span>
+            </a>
+          </div>
+
+          <div class="download-grid">
+            <a class="download-card" href="https://github.com/alysnnix/vmx/releases/download/v0.4.0/vmx-linux-amd64" target="_blank" rel="noopener noreferrer">
+              <div class="download-info">
+                <span class="download-title title-4">Linux x86_64</span>
+                <span class="download-file caption-5">vmx-linux-amd64</span>
+              </div>
+              <svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+            </a>
+
+            <a class="download-card" href="https://github.com/alysnnix/vmx/releases/download/v0.4.0/vmx-linux-arm64" target="_blank" rel="noopener noreferrer">
+              <div class="download-info">
+                <span class="download-title title-4">Linux arm64</span>
+                <span class="download-file caption-5">vmx-linux-arm64</span>
+              </div>
+              <svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+            </a>
+
+            <a class="download-card" href="https://github.com/alysnnix/vmx/releases/download/v0.4.0/vmx-server-linux-amd64" target="_blank" rel="noopener noreferrer">
+              <div class="download-info">
+                <span class="download-title title-4">Linux Server (Control Plane)</span>
+                <span class="download-file caption-5">vmx-server-linux-amd64</span>
+              </div>
+              <svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+            </a>
+
+            <a class="download-card" href="https://github.com/alysnnix/vmx/releases/download/v0.4.0/vmx-darwin-arm64" target="_blank" rel="noopener noreferrer">
+              <div class="download-info">
+                <span class="download-title title-4">macOS Apple Silicon <span class="preview-badge caption-5">preview</span></span>
+                <span class="download-file caption-5">vmx-darwin-arm64</span>
+              </div>
+              <svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+            </a>
+
+            <a class="download-card" href="https://github.com/alysnnix/vmx/releases/download/v0.4.0/vmx-darwin-amd64" target="_blank" rel="noopener noreferrer">
+              <div class="download-info">
+                <span class="download-title title-4">macOS Intel <span class="preview-badge caption-5">preview</span></span>
+                <span class="download-file caption-5">vmx-darwin-amd64</span>
+              </div>
+              <svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+            </a>
+
+            <a class="download-card" href="https://github.com/alysnnix/vmx/releases/download/v0.4.0/vmx-windows-amd64.exe" target="_blank" rel="noopener noreferrer">
+              <div class="download-info">
+                <span class="download-title title-4">Windows amd64 <span class="preview-badge caption-5">preview</span></span>
+                <span class="download-file caption-5">vmx-windows-amd64.exe</span>
+              </div>
+              <svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="quickstart" class="section">
       <div class="container">
         <header class="section-header reveal-block">
@@ -1222,7 +1618,7 @@
               <h3 class="title-2">Bake a dedicated repository image</h3>
             </div>
             <p class="body-6 step-desc">
-              Inspects the repository root and workflow files, detects toolchains (Go, Node, pnpm, Bun, Yarn, Rust, Python, Docker), and bakes a local sparse microVM image.
+              Inspects any GitHub, GitLab, Gitea/Forgejo, Bitbucket, or self-hosted Git repository URL, detects toolchains (Go, Node, pnpm, Bun, Yarn, Rust, Python, Docker), and bakes a local sparse microVM image.
             </p>
             <div class="code-box">
               <div class="code-box-head">
@@ -1317,7 +1713,7 @@
 
             <div id="panel-control-plane" class="tab-panel" role="tabpanel" aria-labelledby="tab-control-plane" hidden>
               <p class="body-6 step-desc">
-                For teams or webhook driven dispatch. <code class="inline-code">vmx-server</code> receives HMAC verified GitHub webhooks and dispatches JIT tokens over WebSocket to each developer's <code class="inline-code">vmx up</code> daemon without touching source code or secrets.
+                For teams or webhook driven dispatch across providers. <code class="inline-code">vmx-server</code> uses the <code class="inline-code">internal/provider</code> architecture and <code class="inline-code">POST /webhooks/{provider}</code> endpoint to verify webhooks and dispatch JIT tokens over WebSocket to each developer's <code class="inline-code">vmx up</code> daemon without touching source code or secrets.
               </p>
               <div class="code-box">
                 <div class="code-box-head">
@@ -1396,7 +1792,7 @@
               </tr>
               <tr>
                 <td class="cli-cmd">vmx setup <span class="cli-arg">&lt;repo&gt;</span></td>
-                <td class="body-6 cli-desc">Inspect a repository URL, detect its toolchains, and bake a dedicated local CI microVM image.</td>
+                <td class="body-6 cli-desc">Inspect a multi-host repository URL (GitHub, GitLab, Gitea/Forgejo, Bitbucket, or self-hosted Git), detect its toolchains, and bake a dedicated local CI microVM image.</td>
               </tr>
               <tr>
                 <td class="cli-cmd">vmx watch <span class="cli-arg">&lt;repo&gt;</span></td>
@@ -1508,7 +1904,7 @@
             <span>vmx</span>
           </a>
           <p class="caption-5" style="color: var(--text-muted);">
-            Ephemeral local GitHub Actions runners on Linux x86_64.
+            vmx v0.4.0 - Ephemeral local CI runners inside isolated microVMs.
           </p>
         </div>
 
@@ -1573,32 +1969,34 @@
         });
       });
 
-      /* Mode tabs (ARIA keyboard accessible) */
-      const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
-      function activateTab(nextTab, focus) {
-        tabs.forEach((tab) => {
-          const selected = tab === nextTab;
-          tab.setAttribute("aria-selected", String(selected));
-          tab.tabIndex = selected ? 0 : -1;
-          const panelId = tab.getAttribute("aria-controls");
-          const panel = panelId ? document.getElementById(panelId) : null;
-          if (panel) panel.hidden = !selected;
-        });
-        if (focus) nextTab.focus();
-      }
+      /* Mode & install tabs (ARIA keyboard accessible, scoped per tablist) */
+      document.querySelectorAll('[role="tablist"]').forEach((tablist) => {
+        const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+        function activateTab(nextTab, focus) {
+          tabs.forEach((tab) => {
+            const selected = tab === nextTab;
+            tab.setAttribute("aria-selected", String(selected));
+            tab.tabIndex = selected ? 0 : -1;
+            const panelId = tab.getAttribute("aria-controls");
+            const panel = panelId ? document.getElementById(panelId) : null;
+            if (panel) panel.hidden = !selected;
+          });
+          if (focus) nextTab.focus();
+        }
 
-      tabs.forEach((tab, idx) => {
-        tab.addEventListener("click", () => activateTab(tab, false));
-        tab.addEventListener("keydown", (e) => {
-          let nextIdx = null;
-          if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabs.length;
-          if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabs.length) % tabs.length;
-          if (e.key === "Home") nextIdx = 0;
-          if (e.key === "End") nextIdx = tabs.length - 1;
-          if (nextIdx !== null) {
-            e.preventDefault();
-            activateTab(tabs[nextIdx], true);
-          }
+        tabs.forEach((tab, idx) => {
+          tab.addEventListener("click", () => activateTab(tab, false));
+          tab.addEventListener("keydown", (e) => {
+            let nextIdx = null;
+            if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabs.length;
+            if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabs.length) % tabs.length;
+            if (e.key === "Home") nextIdx = 0;
+            if (e.key === "End") nextIdx = tabs.length - 1;
+            if (nextIdx !== null) {
+              e.preventDefault();
+              activateTab(tabs[nextIdx], true);
+            }
+          });
         });
       });
 

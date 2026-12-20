@@ -1,42 +1,54 @@
-# vmx
+# vmx (v0.4.0)
 
-> Ephemeral local GitHub Actions runners inside isolated, 100% rootless Linux x86_64 microVMs (~2s cold boot, Cloud Hypervisor + pasta + nftables, Docker pre-installed, 3-layer per-developer actor enforcement).
+> Platform-agnostic ephemeral local CI runners inside isolated, 100% rootless Linux microVMs (~2s cold boot, Cloud Hypervisor + pasta + nftables, Docker preinstalled, 3-layer per-developer actor enforcement). Supports GitHub, GitLab, Gitea / Forgejo (and self-hosted Git servers), and Bitbucket.
 
+- Version: v0.4.0
 - Website: https://vmx.aly.run
 - Docs: https://vmx.aly.run/docs/
 - Repository: https://github.com/alysnnix/vmx
-- Releases: https://github.com/alysnnix/vmx/releases/latest
+- Release v0.4.0: https://github.com/alysnnix/vmx/releases/tag/v0.4.0
 
 ## Prerequisites
 
-- Host OS: Linux `x86_64` with `/dev/kvm` readable and writable by the current user (no `sudo` required at runtime).
-- GitHub CLI (`gh`) authenticated (`gh auth login` with `repo` and `workflow` scopes), or `GITHUB_TOKEN` / `GH_TOKEN` set in the environment.
+- Host OS: Linux `x86_64` or `arm64` with `/dev/kvm` readable and writable by the current user (no `sudo` required at runtime).
+- Preview support (v0.4.0): macOS (`vfkit` driver scaffold) and Windows (`WSL2` driver scaffold).
+- Provider auth: GitHub CLI (`gh auth login` with `repo` and `workflow` scopes), `GITHUB_TOKEN` / `GH_TOKEN`, or the corresponding provider token for GitLab, Gitea/Forgejo, or Bitbucket.
 
-## Install
+## Install (No Nix Required)
 
-### Any Linux x86_64 (Ubuntu, Debian, Fedora, Arch)
-
-```bash
-curl -fsSL https://vmx.aly.run/install.sh | bash
-```
-
-This downloads prebuilt `vmx`, `vmx-server`, and static `cloud-hypervisor` into `~/.local/bin`. On Ubuntu/Debian, install remaining host tools if `vmx doctor` reports any missing:
+### Universal Linux Script (Ubuntu/Debian apt, Fedora dnf, Arch pacman, openSUSE zypper, Alpine apk)
 
 ```bash
-sudo apt-get update && sudo apt-get install -y passt nftables xorriso qemu-utils
+curl -fsSL https://vmx.aly.run/install.sh | sh
 ```
 
-### Nix / NixOS (all runtime dependencies bundled)
+Auto-install host dependencies (`passt`, `nftables`, `xorriso`, `qemu-utils`) and verify SHA-256 checksums automatically:
 
 ```bash
-curl -fsSL https://vmx.aly.run/install-nix.sh | bash
+curl -fsSL https://vmx.aly.run/install.sh | sh -s -- --install-deps
 ```
 
-Or directly:
+### Nix (Flakes, all runtime dependencies bundled)
 
 ```bash
-nix profile add github:alysnnix/vmx
+curl -fsSL https://vmx.aly.run/install-nix.sh | sh
 ```
+
+Or install directly into your Nix profile:
+
+```bash
+nix profile install github:alysnnix/vmx
+```
+
+### Direct v0.4.0 Binary Downloads
+
+- Linux x86_64: https://github.com/alysnnix/vmx/releases/download/v0.4.0/vmx-linux-amd64
+- Linux arm64: https://github.com/alysnnix/vmx/releases/download/v0.4.0/vmx-linux-arm64
+- Linux Server (Control Plane) x86_64: https://github.com/alysnnix/vmx/releases/download/v0.4.0/vmx-server-linux-amd64
+- macOS Apple Silicon (arm64, preview): https://github.com/alysnnix/vmx/releases/download/v0.4.0/vmx-darwin-arm64
+- macOS Intel (amd64, preview): https://github.com/alysnnix/vmx/releases/download/v0.4.0/vmx-darwin-amd64
+- Windows (amd64, preview): https://github.com/alysnnix/vmx/releases/download/v0.4.0/vmx-windows-amd64.exe
+- SHA-256 Checksums: https://github.com/alysnnix/vmx/releases/download/v0.4.0/checksums.txt
 
 Verify installation:
 
@@ -44,9 +56,18 @@ Verify installation:
 vmx doctor
 ```
 
+## Platform-Agnostic CI Providers (v0.4.0)
+
+`vmx` uses the `internal/provider` architecture to support multiple Git and CI platforms:
+
+- **GitHub** (GitHub Actions, serverless `vmx watch` and Control Plane webhooks)
+- **GitLab** (GitLab CI/CD via Control Plane `POST /webhooks/gitlab` and multi-host `vmx setup`)
+- **Gitea / Forgejo** (and any self-hosted Git server via `POST /webhooks/gitea` and multi-host `vmx setup`)
+- **Bitbucket** (Bitbucket Pipelines via `POST /webhooks/bitbucket` and multi-host `vmx setup`)
+
 ## Quickstart for AI Agents (3 steps, zero server)
 
-1. Bake a dedicated microVM image for the target repository (auto-detects Go, Node, pnpm, Bun, Yarn, Rust, Python, Docker):
+1. Bake a dedicated microVM image for any GitHub, GitLab, Gitea/Forgejo, Bitbucket, or self-hosted Git repository (auto-detects Go, Node, pnpm, Bun, Yarn, Rust, Python, Docker):
 
 ```bash
 vmx setup https://github.com/OWNER/REPO
@@ -66,22 +87,22 @@ jobs:
 vmx watch OWNER/REPO
 ```
 
-`vmx watch` adds the authenticated GitHub login to `vars.VMX_ONLINE`, polls queued jobs labeled `vmx-<login>` triggered by that login, generates single-use JIT runner configs, runs each job inside a fresh microVM, and removes the login from `vars.VMX_ONLINE` cleanly on `SIGINT`/`SIGTERM`.
+`vmx watch` adds the authenticated login to `vars.VMX_ONLINE`, polls queued jobs labeled `vmx-<login>` triggered by that login, generates single-use JIT runner configs, runs each job inside a fresh microVM, and removes the login from `vars.VMX_ONLINE` cleanly on `SIGINT`/`SIGTERM`.
 
 ## CLI Commands
 
 - `vmx doctor`: Check `/dev/kvm` and required binaries (`cloud-hypervisor`, `pasta`, `nft`, `xorriso`, `qemu-img`). Env overrides: `VMX_CH_BIN`, `VMX_PASTA_BIN`, `VMX_NFT_BIN`, `VMX_XORRISO_BIN`, `VMX_QEMU_IMG_BIN`.
 - `vmx image pull [--force]`: Download Cloud Hypervisor firmware (`hypervisor-fw`) and Ubuntu 24.04 minimal cloud image into `~/.local/share/vmx/images/`.
-- `vmx image build [--runner-version 2.339.1] [--disk 10] [--force]`: Provision `vmx-runner-ubuntu-24.04.raw` with Docker Engine, `docker-buildx`, GitHub Actions Runner, and `/opt/vmx/job-started.sh`.
-- `vmx setup [--force] [--disk 10] [--token <tok>] <repo-url | owner/repo>`: Inspect repo root + workflows and bake `repo-<owner>-<repo>.raw`.
+- `vmx image build [--runner-version 2.339.1] [--disk 10] [--force]`: Provision `vmx-runner-ubuntu-24.04.raw` with Docker Engine, `docker-buildx`, runner agent, and `/opt/vmx/job-started.sh`.
+- `vmx setup [--force] [--disk 10] [--token <tok>] <repo-url | owner/repo>`: Multi-host repository inspection (GitHub, GitLab, Gitea/Forgejo, Bitbucket, or self-hosted Git) and local image baking (`repo-<owner>-<repo>.raw`).
 - `vmx watch [--interval 5s] [--max-jobs 1] [--cpus 4] [--mem 2048] [--disk 10] [--login <user>] <owner/repo>`: Serverless local watcher.
 - `vmx list` (alias `ls`): List local VM images (`repo`, `runner`, `base`) and actual sparse disk usage.
-- `vmx rm <name | owner/repo | --all>` (alias `delete`): Delete local VM images. Each repo image is self-contained; `ubuntu-24.04-base` and `vmx-runner-ubuntu-24.04` can be deleted if no new repos need to be baked.
+- `vmx rm <name | owner/repo | --all>` (alias `delete`): Delete local VM images.
 - `vmx run [--cmd <shell> | --jit-config <b64> --expected-actor <login>] [--repo owner/repo] [--cpus 4] [--mem 2048] [--disk 10] [--timeout 15m] [--verbose]`: Run one disposable microVM.
 - `vmx up --server <url> [--token <tok>] [--login <user>] [--max-jobs 1]`: Persistent WebSocket daemon for Control Plane mode.
-- `vmx version`: Print installed version.
+- `vmx version`: Print installed version (`v0.4.0`).
 
-## Control Plane Mode (Multi-Developer / Webhooks)
+## Control Plane Mode (Multi-Provider / Multi-Developer)
 
 Start `vmx-server`:
 
@@ -99,7 +120,7 @@ Endpoints:
 - `GET /healthz`: returns `{"ok":true}`
 - `GET /status`: lists online daemons and managed repos
 - `GET /ws`: WebSocket endpoint (`Authorization: Bearer <token>`, `X-VMX-Login: <login>`)
-- `POST /webhooks/github`: HMAC-SHA256 verified `workflow_job` webhook handler
+- `POST /webhooks/{provider}`: Provider-agnostic webhook handler (`github`, `gitlab`, `gitea`, `bitbucket`) with signature verification via `internal/provider`
 - `GET /setup/manifest`: 1-click GitHub App creation page with required permissions (`actions: read`, `administration: write`, `variables: write`, `organization_self_hosted_runners: write`, event `workflow_job`)
 - `GET /setup/callback`: converts manifest code into App credentials
 
@@ -111,7 +132,7 @@ vmx up --server https://vmx.example.com --token "$VMX_AUTH_TOKEN" --max-jobs 2
 
 ## Security Model
 
-1. **Repo-scoped JIT tokens:** Labels like `vmx-alysnnix` are not global; runners are only minted for repos explicitly watched or with the GitHub App installed.
-2. **3-layer actor enforcement:** Checked at control plane/watcher, re-checked by local daemon (`expected_actor == login`), and enforced inside the microVM via `ACTIONS_RUNNER_HOOK_JOB_STARTED` (`/opt/vmx/job-started.sh`) checking `GITHUB_ACTOR` and `GITHUB_TRIGGERING_ACTOR` before checkout.
+1. **Repo-scoped JIT tokens:** Labels like `vmx-alysnnix` are not global; runners are only minted for repos explicitly watched or configured on your control plane.
+2. **3-layer actor enforcement:** Checked at control plane/watcher, rechecked by local daemon (`expected_actor == login`), and enforced inside the microVM via `ACTIONS_RUNNER_HOOK_JOB_STARTED` (`/opt/vmx/job-started.sh`) checking `GITHUB_ACTOR` and `GITHUB_TRIGGERING_ACTOR` before checkout.
 3. **Hardware + rootless network isolation:** Cloud Hypervisor KVM microVM with disposable sparse disk, zero shared host folders, and `pasta` + `nftables` inside an unprivileged user/netns dropping host ports, RFC1918 (`10/8`, `172.16/12`, `192.168/16`), link-local (`169.254/16`), CGNAT/Tailscale (`100.64/10`, `fd7a:115c:a1e0::/48`), and loopback.
-4. **Control plane zero-knowledge:** Source code, secrets, logs, and artifacts travel directly between the developer's microVM and GitHub.
+4. **Control plane zero-knowledge:** Source code, secrets, logs, and artifacts travel directly between the developer's microVM and the Git provider.
