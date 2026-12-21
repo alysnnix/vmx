@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"time"
 
 	"github.com/alysnnix/vmx/internal/cidata"
@@ -46,11 +47,13 @@ func Run(ctx context.Context, paths config.Paths, tools doctor.ToolPaths, opts O
 	if _, err := os.Stat(paths.FirmwarePath); err != nil {
 		return Result{}, fmt.Errorf("firmware missing at %s (run 'vmx image pull' first)", paths.FirmwarePath)
 	}
+	ux.PruneOrphanRuns(os.TempDir())
 	runDir, err := os.MkdirTemp("", "vmx-run-*")
 	if err != nil {
 		return Result{}, fmt.Errorf("create temp run dir: %w", err)
 	}
 	defer os.RemoveAll(runDir)
+	_ = os.WriteFile(filepath.Join(runDir, "vmx.pid"), []byte(strconv.Itoa(os.Getpid())), 0o600)
 
 	diskPath, err := prepareDisk(ctx, paths, opts, runDir)
 	if err != nil {

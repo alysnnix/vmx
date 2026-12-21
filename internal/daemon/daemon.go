@@ -4,11 +4,13 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"os"
 	"strings"
 	"time"
 
 	"github.com/alysnnix/vmx/internal/config"
 	"github.com/alysnnix/vmx/internal/doctor"
+	"github.com/alysnnix/vmx/internal/ux"
 )
 
 // Config configures the persistent local vmx daemon (`vmx up`).
@@ -34,6 +36,7 @@ func Run(ctx context.Context, paths config.Paths, tools doctor.ToolPaths, cfg Co
 	if cfg.MaxJobs <= 0 {
 		cfg.MaxJobs = 1
 	}
+	ux.PruneOrphanRuns(os.TempDir())
 
 	login := strings.ToLower(strings.TrimSpace(cfg.Login))
 	wsURL := toWSURL(cfg.ServerURL)

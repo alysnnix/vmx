@@ -3,6 +3,7 @@ package ux
 import (
 	"os"
 	"path/filepath"
+	"strconv"
 	"testing"
 	"time"
 )
@@ -81,5 +82,27 @@ func TestRunGCMissingAndUnreadableDirs(t *testing.T) {
 	}
 	if _, err := RunGC(GCOptions{ImagesDir: fileAsDir, All: true}); err == nil {
 		t.Fatal("expected error reading images file as dir")
+	}
+}
+
+func TestPruneOrphanRunsKeepsLiveAndDeletesDead(t *testing.T) {
+	tmp := t.TempDir()
+	live := filepath.Join(tmp, "vmx-run-live")
+	dead := filepath.Join(tmp, "vmx-run-dead")
+	_ = os.MkdirAll(live, 0o755)
+	_ = os.MkdirAll(dead, 0o755)
+	_ = os.WriteFile(filepath.Join(live, "vmx.pid"), []byte(strconv.Itoa(os.Getpid())+"\n"), 0o644)
+	_ = os.WriteFile(filepath.Join(dead, "vmx.pid"), []byte("99999999\n"), 0o644)
+	_ = os.WriteFile(filepath.Join(dead, "ephemeral.raw"), []byte("12345"), 0o644)
+
+	res := PruneOrphanRuns(tmp)
+	if len(res.Removed) != 1 || res.Removed[0] != dead {
+		t.Fatalf("PruneOrphanRuns = %+v, want only %s", res, dead)
+	}
+	if _, err := os.Stat(live); err != nil {
+		t.Fatal("live PID run dir must not be deleted")
+	}
+	if _, err := os.Stat(dead); !os.IsNotExist(err) {
+		t.Fatal("dead PID run dir must be deleted")
 	}
 }

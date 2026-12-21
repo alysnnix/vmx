@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"os"
 	"strings"
 	"sync"
 	"time"
@@ -12,6 +13,7 @@ import (
 	"github.com/alysnnix/vmx/internal/controlplane"
 	"github.com/alysnnix/vmx/internal/doctor"
 	"github.com/alysnnix/vmx/internal/setup"
+	"github.com/alysnnix/vmx/internal/ux"
 	"github.com/alysnnix/vmx/internal/vm"
 	"github.com/alysnnix/vmx/internal/watch/policy"
 )
@@ -26,17 +28,16 @@ type Config struct {
 }
 
 type watcher struct {
-	paths                  config.Paths
-	tools                  doctor.ToolPaths
-	cfg                    Config
-	fullRepo, login, token string
-	targetLabel            string
-	gh                     *controlplane.RESTGitHubClient
-	log                    io.Writer
-	sem                    chan struct{}
-	mu                     sync.Mutex
-	seen                   map[int64]bool
-	wg                     sync.WaitGroup
+	paths                               config.Paths
+	tools                               doctor.ToolPaths
+	cfg                                 Config
+	fullRepo, login, token, targetLabel string
+	gh                                  *controlplane.RESTGitHubClient
+	log                                 io.Writer
+	sem                                 chan struct{}
+	mu                                  sync.Mutex
+	seen                                map[int64]bool
+	wg                                  sync.WaitGroup
 }
 
 // Run polls a GitHub repository for queued jobs matching vmx-<login> and runs
@@ -48,6 +49,9 @@ func Run(ctx context.Context, paths config.Paths, tools doctor.ToolPaths, cfg Co
 	}
 	w.setPresence(ctx, true)
 	defer w.clearPresence()
+	if gc := ux.PruneOrphanRuns(os.TempDir()); len(gc.Removed) > 0 {
+		fmt.Fprintf(log, "[vmx-watch] reclaimed %d orphaned temp run(s) (%.1f MiB)\n", len(gc.Removed), float64(gc.Bytes)/(1024*1024))
+	}
 	policy.WarnBroadToken(w.token, log)
 	fmt.Fprintf(log, "[vmx-watch] watching %s as %s (label=%s, interval=%s, max_jobs=%d)\n",
 		w.fullRepo, w.login, w.targetLabel, w.cfg.Interval, w.cfg.MaxJobs)
@@ -106,10 +110,7 @@ func (w *watcher) dispatch(ctx context.Context, j ghJob) {
 		fmt.Fprintf(w.log, "[vmx-watch] generate-jitconfig failed for job=%d: %v\n", j.ID, err)
 		return
 	}
-	res, runErr := vm.Run(ctx, w.paths, w.tools, vm.Options{
-		VCPUs: w.cfg.VCPUs, MemMB: w.cfg.MemMB, DiskGB: w.cfg.DiskGB,
-		Repo: w.fullRepo, JITConfig: jit, ExpectedActor: w.login,
-	}, w.log)
+	res, runErr := vm.Run(ctx, w.paths, w.tools, vm.Options{VCPUs: w.cfg.VCPUs, MemMB: w.cfg.MemMB, DiskGB: w.cfg.DiskGB, Repo: w.fullRepo, JITConfig: jit, ExpectedActor: w.login}, w.log)
 	if runErr != nil {
 		fmt.Fprintf(w.log, "[vmx-watch] job=%d failed: %v (duration=%s)\n", j.ID, runErr, res.Duration.Round(time.Millisecond))
 		return
