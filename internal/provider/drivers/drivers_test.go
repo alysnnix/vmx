@@ -1,10 +1,12 @@
 package drivers
 
 import (
-	"github.com/alysnnix/vmx/internal/provider"
-
+	"context"
 	"net/http"
+	"net/http/httptest"
 	"testing"
+
+	"github.com/alysnnix/vmx/internal/provider"
 )
 
 func TestGitHubParseWebhookRegression(t *testing.T) {
@@ -56,5 +58,36 @@ func TestRegistryAndEmptySecretFailClosed(t *testing.T) {
 	}
 	if provider.VerifyHMACSHA256("", []byte("body"), "sha256=abc", "sha256=") {
 		t.Fatal("verifyHMACSHA256 must reject empty secret")
+	}
+}
+
+func TestDriversMintAndPresence(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/repos/o/r/actions/runners/generate-jitconfig":
+			_, _ = w.Write([]byte(`{"encoded_jit_config":"GH_JIT"}`))
+		case "/api/v4/user/runners":
+			_, _ = w.Write([]byte(`{"token":"GL_TOK"}`))
+		default:
+			w.WriteHeader(http.StatusNoContent)
+		}
+	}))
+	defer srv.Close()
+
+	ctx := context.Background()
+	gh := &GitHub{Token: "t", APIBase: srv.URL}
+	if c, err := gh.MintRunner(ctx, provider.WebhookEvent{Repo: "o/r"}, "r1", []string{"vmx"}); err != nil || c.Token != "GH_JIT" {
+		t.Fatalf("GitHub MintRunner = %+v err=%v", c, err)
+	}
+	if err := gh.SetOnlinePresence(ctx, "o/r", []string{"aly"}); err != nil {
+		t.Fatalf("GitHub SetOnlinePresence: %v", err)
+	}
+
+	gl := &GitLab{Token: "t", HostURL: srv.URL}
+	if c, err := gl.MintRunner(ctx, provider.WebhookEvent{Repo: "o/r"}, "r1", []string{"vmx"}); err != nil || c.Token != "GL_TOK" {
+		t.Fatalf("GitLab MintRunner = %+v err=%v", c, err)
+	}
+	if !gl.VerifyWebhook("sec", nil, http.Header{"X-Gitlab-Token": {"sec"}}) || gl.VerifyWebhook("sec", nil, http.Header{}) {
+		t.Fatal("GitLab VerifyWebhook failed")
 	}
 }

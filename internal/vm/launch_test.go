@@ -2,9 +2,15 @@ package vm
 
 import (
 	"bytes"
+	"context"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
+	"time"
+
+	"github.com/alysnnix/vmx/internal/config"
+	"github.com/alysnnix/vmx/internal/doctor"
 )
 
 func TestReadBoundedTailCapsMemory(t *testing.T) {
@@ -20,5 +26,29 @@ func TestReadBoundedTailCapsMemory(t *testing.T) {
 	}
 	if !bytes.Contains(got, []byte("VMX_GUEST_EXIT code=0")) {
 		t.Fatalf("tail missing exit marker: %q", string(got))
+	}
+
+	res := parseSerialResult(p, 2*time.Second)
+	if res.ExitCode != 0 || res.Duration != 2*time.Second {
+		t.Fatalf("parseSerialResult = %+v", res)
+	}
+	missing := parseSerialResult(filepath.Join(t.TempDir(), "nope"), time.Second)
+	if missing.ExitCode != -1 {
+		t.Fatalf("missing exit = %d, want -1", missing.ExitCode)
+	}
+}
+
+func TestBuildInnerScriptAndRunValidation(t *testing.T) {
+	script := buildInnerScript(doctor.ToolPaths{
+		CloudHypervisor: "/bin/ch", Nft: "/bin/nft",
+	}, "/fw", "/disk", "/iso", "/serial", Options{VCPUs: 2, MemMB: 1024})
+	for _, want := range []string{"/bin/ch", "/bin/nft", "/fw", "/disk", "/iso", "/serial", `boot=2`} {
+		if !strings.Contains(script, want) {
+			t.Fatalf("script missing %q", want)
+		}
+	}
+	var out bytes.Buffer
+	if _, err := Run(context.Background(), config.Paths{}, doctor.ToolPaths{}, Options{}, &out); err == nil {
+		t.Fatal("expected error for missing firmware/base image")
 	}
 }

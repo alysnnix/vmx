@@ -79,3 +79,29 @@ func TestSetOnlineVarAndActorVar(t *testing.T) {
 		t.Fatalf("VMX_ALYSNNIX should be deleted offline: %#v", vars)
 	}
 }
+
+func TestGenerateJITConfigAndSyncPresence(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/repos/o/r/actions/runners/generate-jitconfig" {
+			_, _ = w.Write([]byte(`{"encoded_jit_config":"JIT_OK"}`))
+			return
+		}
+		if r.Method == http.MethodPatch || r.Method == http.MethodPost || r.Method == http.MethodDelete {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		http.Error(w, "err", http.StatusInternalServerError)
+	}))
+	defer srv.Close()
+
+	c := &Client{Token: "tok", APIBase: srv.URL}
+	jit, err := c.GenerateJITConfig(context.Background(), "o/r", "vmx-1", []string{"vmx-aly"})
+	if err != nil || jit != "JIT_OK" {
+		t.Fatalf("GenerateJITConfig = %q, err=%v", jit, err)
+	}
+	if _, err := c.GenerateJITConfig(context.Background(), "o/bad", "vmx-1", nil); err == nil {
+		t.Fatal("expected HTTP 500 error")
+	}
+	SyncPresence(c, []string{"o/r"}, "aly", true, []string{"aly"}, nil)
+	SyncPresence(nil, nil, "aly", false, nil, nil)
+}
