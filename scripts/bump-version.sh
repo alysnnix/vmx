@@ -30,6 +30,8 @@ if path.endswith("main.go"):
     out = re.sub(r'(var version = ")' + semver + r'"', rf'\g<1>{new}"', text)
 elif path.endswith("flake.nix"):
     out = re.sub(r'(version = ")' + semver + r'";', rf'\g<1>{new}";', text)
+elif path.endswith("config.ts"):
+    out = re.sub(r"(export const VERSION = ')" + semver + r"';", rf"\g<1>{new}';", text)
 else:
     out = re.sub(r'\bv' + semver + r'\b', f'v{new}', text)
     out = re.sub(r'("softwareVersion":\s*")' + semver + r'"', rf'\g<1>{new}"', out)
@@ -41,9 +43,8 @@ PY
 TARGETS=(
   cmd/vmx/main.go
   flake.nix
-  site/index.html
-  site/docs/index.html
-  site/llms.txt
+  site/src/i18n/config.ts
+  site/public/llms.txt
 )
 
 for f in "${TARGETS[@]}"; do

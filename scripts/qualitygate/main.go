@@ -15,6 +15,10 @@ const (
 	maxCyclo     = 15
 )
 
+var skipDirs = map[string]bool{
+	".git": true, "vendor": true, "node_modules": true, "dist": true, ".astro": true,
+}
+
 func main() {
 	var violations []string
 	dirCounts := map[string]int{}
@@ -22,7 +26,7 @@ func main() {
 		if err != nil {
 			return err
 		}
-		if d.IsDir() && (d.Name() == ".git" || d.Name() == "vendor") {
+		if d.IsDir() && skipDirs[d.Name()] {
 			return filepath.SkipDir
 		}
 		if d.IsDir() {

@@ -1,0 +1,326 @@
+---
+import '../styles/home.css';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Navbar from './Navbar.astro';
+import Footer from './Footer.astro';
+import { VERSION, getDict, getLocaleMeta, type Locale } from '../i18n/config';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDict(locale);
+const meta = getLocaleMeta(locale);
+const relBase = `https://github.com/alysnnix/vmx/releases/download/v${VERSION}`;
+const downloads = [
+  { title: 'Linux x86_64', file: 'vmx-linux-amd64' },
+  { title: 'Linux arm64', file: 'vmx-linux-arm64' },
+  { title: 'Linux Server (Control Plane)', file: 'vmx-server-linux-amd64' },
+  { title: 'Linux Server arm64', file: 'vmx-server-linux-arm64' },
+  { title: 'Debian / Ubuntu (.deb)', file: `vmx_${VERSION}_linux_amd64.deb` },
+  { title: 'Fedora / RHEL (.rpm)', file: `vmx_${VERSION}_linux_amd64.rpm` },
+];
+const runsOnExpr = "runs-on: ${{ vars[format('VMX_{0}', github.actor)] || 'ubuntu-latest' }}";
+const soloExpr = "# Solo: runs-on: ${{ vars.VMX_RUNNER || 'ubuntu-latest' }}";
+---
+<BaseLayout locale={locale} title={t.meta.title} description={t.meta.description} canonicalPath={meta.path}>
+  <Navbar locale={locale} />
+
+  <main id="main">
+    <section id="top" class="hero">
+      <div class="container">
+        <a class="version-pill caption-4" href="#install">
+          <span>{t.hero.pill}</span>
+        </a>
+
+        <div class="ascii-wrap">
+          <svg class="hero-logo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="74 22 192 46" width="184" height="44" role="img" aria-label="vmx">
+            <defs>
+              <radialGradient id="vmx-hero-dot-glow" cx="50%" cy="50%" r="50%">
+                <stop class="hero-logo-glow-stop" offset="0%" stop-opacity="0.45"/>
+                <stop class="hero-logo-glow-stop" offset="55%" stop-opacity="0.16"/>
+                <stop class="hero-logo-glow-stop" offset="100%" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <circle class="hero-logo-glow" cx="93" cy="45" r="16" fill="url(#vmx-hero-dot-glow)"/>
+            <circle class="hero-logo-dot" cx="93" cy="45" r="6"/>
+            <g class="hero-logo-wordmark" fill="none" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M 117 29 L 132 61 L 147 29"/>
+              <path d="M 161 61 L 161 29 M 161 41 C 161 31 169 28 175 28 C 182 28 186 33 186 41 L 186 61 M 186 41 C 186 31 194 28 200 28 C 207 28 211 33 211 41 L 211 61"/>
+              <path d="M 226 29 L 256 61 M 256 29 L 226 61"/>
+            </g>
+          </svg>
+        </div>
+
+        <h1 class="heading-1 hero-title">
+          {t.hero.titleLine1}<br />
+          {t.hero.titleLine2}
+        </h1>
+
+        <p class="body-3 hero-sub">{t.hero.subtitle}</p>
+
+        <div class="install-block">
+          <div class="install-cmd">
+            <span class="cmd-prompt" aria-hidden="true">$</span>
+            <code translate="no">curl -fsSL https://raw.githubusercontent.com/alysnnix/vmx/main/scripts/install.sh | sh</code>
+          </div>
+          <button
+            class="copy-btn button-sm"
+            type="button"
+            data-copy="curl -fsSL https://raw.githubusercontent.com/alysnnix/vmx/main/scripts/install.sh | sh"
+            aria-label={t.hero.copy}
+          >
+            <span class="copy-label">{t.hero.copy}</span>
+          </button>
+        </div>
+
+        <div class="hero-actions">
+          <a class="btn-primary button-md" href="#install">{t.hero.ctaInstall}</a>
+          <a class="btn-secondary button-md" href="#quickstart">{t.hero.ctaQuickstart}</a>
+          <a class="btn-secondary button-md" href="https://github.com/alysnnix/vmx" target="_blank" rel="noopener noreferrer">{t.hero.ctaGithub}</a>
+        </div>
+
+        <div class="provider-strip" aria-label={t.hero.providers}>
+          <span class="provider-label caption-4">{t.hero.providers}</span>
+          <span class="provider-pill caption-4">GitHub</span>
+          <span class="provider-pill caption-4">GitLab</span>
+          <span class="provider-pill caption-4">Gitea / Forgejo</span>
+          <span class="provider-pill caption-4">Bitbucket</span>
+          <span class="provider-pill caption-4">Self-hosted Git</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats-section">
+      <div class="container">
+        <div class="stats-grid reveal-block">
+          {t.stats.map((s) => (
+            <article class="stat-card">
+              <div class="stat-value">{s.value}</div>
+              <h2 class="title-3 stat-label">{s.label}</h2>
+              <p class="body-6 stat-detail">{s.detail}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="tagline-section">
+      <div class="container">
+        <p class="heading-3 tagline-text" id="tagline-reveal">{t.tagline}</p>
+      </div>
+    </section>
+
+    <section id="install" class="section">
+      <div class="container">
+        <header class="section-header reveal-block">
+          <h2 class="heading-3 section-title">{t.install.title} v{VERSION}</h2>
+          <p class="body-3 section-desc">{t.install.desc}</p>
+        </header>
+
+        <div class="install-card reveal-block">
+          <div class="tabs-header">
+            <h3 class="title-2">{t.install.cardTitle}</h3>
+            <div class="tablist" role="tablist">
+              <button id="tab-install-linux" class="tab-btn button-sm" type="button" role="tab" aria-selected="true" aria-controls="panel-install-linux" tabindex="0">{t.install.tabLinux}</button>
+              <button id="tab-install-nix" class="tab-btn button-sm" type="button" role="tab" aria-selected="false" aria-controls="panel-install-nix" tabindex="-1">{t.install.tabNix}</button>
+            </div>
+          </div>
+
+          <div id="panel-install-linux" class="tab-panel" role="tabpanel" aria-labelledby="tab-install-linux">
+            <p class="body-6 step-desc">{t.install.linuxDesc}</p>
+            <div class="code-box">
+              <div class="code-box-head">
+                <span class="code-filename caption-4">universal linux installer</span>
+                <button class="copy-btn caption-4" type="button" data-copy="curl -fsSL https://raw.githubusercontent.com/alysnnix/vmx/main/scripts/install.sh | sh"><span class="copy-label">{t.hero.copy}</span></button>
+              </div>
+              <pre class="code-pre" translate="no"><span class="cmd-prompt">$ </span>curl -fsSL https://raw.githubusercontent.com/alysnnix/vmx/main/scripts/install.sh | sh
+
+<span class="code-muted"># Auto-install host dependencies (passt, nftables, xorriso, qemu-utils)</span>
+<span class="cmd-prompt">$ </span>curl -fsSL https://raw.githubusercontent.com/alysnnix/vmx/main/scripts/install.sh | sh -s -- --install-deps</pre>
+            </div>
+          </div>
+
+          <div id="panel-install-nix" class="tab-panel" role="tabpanel" aria-labelledby="tab-install-nix" hidden>
+            <p class="body-6 step-desc">{t.install.nixDesc}</p>
+            <div class="code-box">
+              <div class="code-box-head">
+                <span class="code-filename caption-4">nix flakes</span>
+                <button class="copy-btn caption-4" type="button" data-copy="nix profile install github:alysnnix/vmx"><span class="copy-label">{t.hero.copy}</span></button>
+              </div>
+              <pre class="code-pre" translate="no"><span class="cmd-prompt">$ </span>curl -fsSL https://raw.githubusercontent.com/alysnnix/vmx/main/scripts/install-nix.sh | sh
+
+<span class="cmd-prompt">$ </span>nix profile install github:alysnnix/vmx</pre>
+            </div>
+          </div>
+
+          <div class="download-divider" aria-hidden="true"></div>
+
+          <div class="download-header">
+            <h3 class="title-2">{t.install.directTitle} (v{VERSION})</h3>
+            <a class="checksum-link caption-4" href={`${relBase}/checksums.txt`} target="_blank" rel="noopener noreferrer"><span>SHA-256 checksums.txt</span></a>
+          </div>
+
+          <div class="download-grid">
+            {downloads.map((d) => (
+              <a class="download-card" href={`${relBase}/${d.file}`} target="_blank" rel="noopener noreferrer">
+                <div class="download-info">
+                  <span class="download-title title-4">{d.title}</span>
+                  <span class="download-file caption-5" translate="no">{d.file}</span>
+                </div>
+                <svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 15 17 10"/>
+                  <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="quickstart" class="section">
+      <div class="container">
+        <header class="section-header reveal-block">
+          <h2 class="heading-3 section-title">{t.quickstart.title}</h2>
+          <p class="body-3 section-desc">{t.quickstart.desc}</p>
+        </header>
+
+        <div class="steps-list">
+          <article class="step-card reveal-block">
+            <div class="step-head"><span class="step-num title-4">01</span><h3 class="title-2">{t.quickstart.s1Title}</h3></div>
+            <p class="body-6 step-desc">{t.quickstart.s1Desc}</p>
+            <div class="code-box">
+              <div class="code-box-head">
+                <span class="code-filename caption-4">shell</span>
+                <button class="copy-btn caption-4" type="button" data-copy="vmx setup https://github.com/owner/repo"><span class="copy-label">{t.hero.copy}</span></button>
+              </div>
+              <pre class="code-pre" translate="no"><span class="cmd-prompt">$ </span>vmx setup https://github.com/owner/repo</pre>
+            </div>
+          </article>
+
+          <article class="step-card reveal-block">
+            <div class="step-head"><span class="step-num title-4">02</span><h3 class="title-2">{t.quickstart.s2Title}</h3></div>
+            <p class="body-6 step-desc">{t.quickstart.s2Desc}</p>
+            <div class="code-box">
+              <div class="code-box-head">
+                <span class="code-filename caption-4">.github/workflows/ci.yml</span>
+                <button class="copy-btn caption-4" type="button" data-copy={runsOnExpr}><span class="copy-label">{t.hero.copy}</span></button>
+              </div>
+              <pre class="code-pre" translate="no">{runsOnExpr}
+<span class="code-muted">{soloExpr}</span></pre>
+            </div>
+          </article>
+
+          <article class="step-card reveal-block">
+            <div class="tabs-header">
+              <div class="step-head"><span class="step-num title-4">03</span><h3 class="title-2">{t.quickstart.s3Title}</h3></div>
+              <div class="tablist" role="tablist">
+                <button id="tab-serverless" class="tab-btn button-sm" type="button" role="tab" aria-selected="true" aria-controls="panel-serverless" tabindex="0">{t.quickstart.tabServerless}</button>
+                <button id="tab-control-plane" class="tab-btn button-sm" type="button" role="tab" aria-selected="false" aria-controls="panel-control-plane" tabindex="-1">{t.quickstart.tabControlPlane}</button>
+              </div>
+            </div>
+            <div id="panel-serverless" class="tab-panel" role="tabpanel" aria-labelledby="tab-serverless">
+              <p class="body-6 step-desc">{t.quickstart.serverlessDesc}</p>
+              <div class="code-box">
+                <div class="code-box-head">
+                  <span class="code-filename caption-4">shell</span>
+                  <button class="copy-btn caption-4" type="button" data-copy="vmx watch owner/repo"><span class="copy-label">{t.hero.copy}</span></button>
+                </div>
+                <pre class="code-pre" translate="no"><span class="cmd-prompt">$ </span>vmx watch owner/repo</pre>
+              </div>
+            </div>
+            <div id="panel-control-plane" class="tab-panel" role="tabpanel" aria-labelledby="tab-control-plane" hidden>
+              <p class="body-6 step-desc">{t.quickstart.cpDesc}</p>
+              <div class="code-box">
+                <div class="code-box-head">
+                  <span class="code-filename caption-4">vmx-server + vmx up</span>
+                  <button class="copy-btn caption-4" type="button" data-copy="vmx up --server https://vmx.example.com --token &quot;$VMX_AUTH_TOKEN&quot;"><span class="copy-label">{t.hero.copy}</span></button>
+                </div>
+                <pre class="code-pre" translate="no"><span class="cmd-prompt">$ </span>vmx-server --addr :8080 --public-url https://vmx.example.com --repos owner/repo
+<span class="cmd-prompt">$ </span>vmx up --server https://vmx.example.com --token "$VMX_AUTH_TOKEN"</pre>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="cli" class="section">
+      <div class="container">
+        <header class="section-header reveal-block">
+          <h2 class="heading-3 section-title">{t.cli.title}</h2>
+          <p class="body-3 section-desc">{t.cli.desc}</p>
+        </header>
+        <div class="table-wrap reveal-block">
+          <table class="cli-table">
+            <thead>
+              <tr>
+                <th class="title-4" scope="col">{t.cli.colCmd}</th>
+                <th class="title-4" scope="col">{t.cli.colDesc}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {t.cli.rows.map(([cmd, desc]) => (
+                <tr>
+                  <td class="cli-cmd" translate="no">{cmd}</td>
+                  <td class="body-6 cli-desc">{desc}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="security" class="section">
+      <div class="container">
+        <header class="section-header reveal-block">
+          <h2 class="heading-3 section-title">{t.security.title}</h2>
+          <p class="body-3 section-desc">{t.security.desc}</p>
+        </header>
+        <div class="security-grid reveal-block">
+          {t.security.pillars.map((p) => (
+            <article class="pillar-card">
+              <div class="pillar-head"><h3 class="title-2">{p.title}</h3></div>
+              <p class="body-6 pillar-desc">{p.desc}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section id="compare" class="section">
+      <div class="container">
+        <header class="section-header reveal-block">
+          <h2 class="heading-3 section-title">{t.compare.title}</h2>
+          <p class="body-3 section-desc">{t.compare.desc}</p>
+        </header>
+        <div class="table-wrap reveal-block">
+          <table class="cli-table">
+            <thead>
+              <tr>
+                <th class="title-4" scope="col">{t.compare.colAspect}</th>
+                <th class="title-4" scope="col" translate="no">nektos/act</th>
+                <th class="title-4" scope="col" translate="no">vmx</th>
+              </tr>
+            </thead>
+            <tbody>
+              {t.compare.rows.map(([aspect, act, vmxCol]) => (
+                <tr>
+                  <td class="cli-cmd">{aspect}</td>
+                  <td class="body-6 cli-desc">{act}</td>
+                  <td class="body-6 cli-desc" style="color: var(--text-primary);">{vmxCol}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer locale={locale} />
+</BaseLayout>

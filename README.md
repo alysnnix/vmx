@@ -2,9 +2,9 @@
 
 <a href="https://vmx.aly.run">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="site/assets/logo-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="site/assets/logo-light.svg" />
-    <img src="site/assets/logo-dark.svg" alt="vmx - Ephemeral local CI microVMs" width="420" />
+    <source media="(prefers-color-scheme: dark)" srcset="site/public/assets/logo-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="site/public/assets/logo-light.svg" />
+    <img src="site/public/assets/logo-dark.svg" alt="vmx - Ephemeral local CI microVMs" width="420" />
   </picture>
 </a>
 

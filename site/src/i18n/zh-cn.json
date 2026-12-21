@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "title": "vmx - 在隔离微虚拟机中运行的本地临时 CI Runner",
+    "description": "在自己的 Linux 机器上通过 Cloud Hypervisor 一次性微虚拟机运行 GitHub Actions、GitLab、Gitea 和 Bitbucket CI 任务。约 2 秒冷启动，100% 无 root，预装 Docker。"
+  },
+  "nav": {
+    "quickstart": "快速开始",
+    "docs": "文档",
+    "llms": "llms.txt",
+    "github": "GitHub",
+    "toggleTheme": "切换浅色或深色主题",
+    "selectLanguage": "选择语言"
+  },
+  "hero": {
+    "pill": "原生 Linux KVM 微虚拟机 + 通用 Linux 安装脚本",
+    "titleLine1": "在隔离的微虚拟机中",
+    "titleLine2": "运行本地临时 CI Runner。",
+    "subtitle": "在自己的 Linux 机器上通过一次性 Cloud Hypervisor 微虚拟机运行 GitHub Actions、GitLab、Gitea/Forgejo 和 Bitbucket 任务。约 2 秒冷启动，100% 无 root，预装 Docker Engine，无需安装 Nix。",
+    "copy": "复制",
+    "ctaInstall": "安装与下载",
+    "ctaQuickstart": "查看快速开始",
+    "ctaGithub": "访问 GitHub",
+    "providers": "支持平台"
+  },
+  "stats": [
+    { "value": "~2s", "label": "冷启动", "detail": "基于 KVM 和 Cloud Hypervisor 直接启动预构建的 Ubuntu 24.04 Runner 镜像。" },
+    { "value": "0 sudo", "label": "100% 无 root", "detail": "非特权 pasta 与 nftables 命名空间完全隔离宿主机、局域网与 Tailscale 内网。" },
+    { "value": "3 层防护", "label": "触发者强隔离", "detail": "仅执行由你本人账号触发的任务，默认拦截 Fork PR、pull_request_target 与 workflow_run。" },
+    { "value": "Docker", "label": "开箱即用", "detail": "镜像内置 Docker Engine 与官方 Actions Runner，直接支持 docker build 与 services。" }
+  ],
+  "tagline": "用你自己的 Linux 硬件在两秒内跑完 CI，并在下一次提交到来之前彻底销毁微虚拟机。",
+  "install": {
+    "title": "安装 vmx",
+    "desc": "无需 Nix 即可在任意 Linux 发行版上安装，也可通过 Nix Flakes 打包所有运行时依赖，或直接下载预编译二进制与 .deb/.rpm 安装包。",
+    "cardTitle": "包管理器与脚本安装",
+    "tabLinux": "Linux (通用)",
+    "tabNix": "Nix (Flakes)",
+    "linuxDesc": "支持 Ubuntu/Debian (apt)、Fedora (dnf)、Arch (pacman)、openSUSE (zypper) 与 Alpine (apk)。自动校验 SHA-256，添加 --install-deps 可自动安装宿主机依赖。",
+    "nixDesc": "自动将 vmx 与所有运行时工具 (cloud-hypervisor、pasta、nft、xorriso、qemu-img) 打包在一起。",
+    "directTitle": "直接下载二进制文件"
+  },
+  "quickstart": {
+    "title": "三步快速上手",
+    "desc": "使用 vmx doctor 检查 KVM 权限，为你的仓库构建专属镜像，并将本人提交路由到本地机器，离线时自动回退到 GitHub 云端 Runner。",
+    "s1Title": "为仓库构建专属镜像",
+    "s1Desc": "自动分析 GitHub、GitLab、Gitea/Forgejo、Bitbucket 或自建 Git 仓库，识别 Go、Node、pnpm、Bun、Yarn、Rust、Python、Docker 工具链并构建本地稀疏微虚拟机镜像。",
+    "s2Title": "在工作流中添加一行配置",
+    "s2Desc": "当你在线时自动将任务路由到 vmx-<actor>，停止 vmx 后无缝回退至 ubuntu-latest。",
+    "s3Title": "开始接收并执行任务",
+    "tabServerless": "无服务端模式",
+    "tabControlPlane": "控制平面模式",
+    "serverlessDesc": "无需部署服务器。自动同步你的登录名到 vars.VMX_ONLINE，轮询排队任务，签发一次性 JIT Runner 令牌，在全新微虚拟机中执行，按 Ctrl+C 自动清理。",
+    "cpDesc": "适合团队或多平台 Webhook 分发。vmx-server 校验 Webhook 签名、提供速率限制与 /metrics 监控，并通过 WebSocket 将 JIT 令牌分发给每位开发者的 vmx up 守护进程。"
+  },
+  "cli": {
+    "title": "CLI 命令参考",
+    "desc": "所有运行时依赖 (cloud-hypervisor、pasta、nft、xorriso、qemu-img) 在 Nix 包中已自动封装，也可通过 --install-deps 一键安装。",
+    "colCmd": "命令",
+    "colDesc": "说明",
+    "rows": [
+      ["vmx doctor", "检查 /dev/kvm 权限、用户命名空间以及全部必需的运行时工具。"],
+      ["vmx image build", "构建包含 Docker Engine、GitHub Actions Runner 与身份校验钩子的 Ubuntu 24.04 基础镜像。"],
+      ["vmx setup <repo>", "分析仓库 URL 与技术栈，为该仓库构建专属本地 CI 微虚拟机镜像。"],
+      ["vmx init [--solo]", "自动重写 .github/workflows/*.yml 中的 runs-on 为 vars.VMX_<LOGIN> 或 vars.VMX_RUNNER。"],
+      ["vmx watch <repo>", "无服务端模式。同步在线状态，默认拦截 Fork/pull_request_target/workflow_run 并在本地执行任务。"],
+      ["vmx service install <repo>", "生成并启用 systemd --user 后台服务，让 vmx watch 持久运行。"],
+      ["vmx gc [--all] [--dry-run]", "清理残留临时目录、过期串口日志，或通过 --all 清理已构建的仓库镜像。"],
+      ["vmx logs [name] [--tail N]", "列出或查看保存在 ~/.local/share/vmx/logs/ 中的微虚拟机串口日志。"],
+      ["vmx list / vmx rm <name>", "列出本地微虚拟机镜像及实际稀疏磁盘占用，或一键删除镜像。"],
+      ["vmx up", "启动本地守护进程，通过 WebSocket 连接到 vmx-server 控制平面。"]
+    ]
+  },
+  "security": {
+    "title": "安全模型",
+    "desc": "从架构层面确保外部代码绝不触及你的宿主机文件系统、局域网或 Tailscale 内网，且其他开发者的提交绝不会在你的机器上执行。",
+    "pillars": [
+      { "title": "仓库级一次性 JIT 令牌", "desc": "Runner 标签绝非全局。每个 JIT 令牌严格限定在你显式监听或安装应用的单个仓库，外部仓库无法向你的主机派发任务。" },
+      { "title": "三层身份校验与 Fork 拦截", "desc": "在签发 JIT 前、本地守护进程以及微虚拟机检出代码前层层验证触发者身份，并默认拦截 Fork PR、pull_request_target 与 workflow_run。" },
+      { "title": "无 root 的 KVM 微虚拟机", "desc": "每个任务都在 Cloud Hypervisor 下启动独立的 Linux 内核与一次性稀疏磁盘，退出即销毁，不共享任何宿主机目录或 Docker Socket。" },
+      { "title": "nftables 网络隔离", "desc": "在非特权 pasta 网络命名空间内通过 nftables 阻断宿主机端口、RFC1918 内网、回环地址、IPv6 及 Tailscale (100.64.0.0/10)，仅允许访问公网。" }
+    ]
+  },
+  "compare": {
+    "title": "vmx 对比 nektos/act",
+    "desc": "nektos/act 是在推送前离线测试工作流 YAML 的本地 Docker 模拟器；vmx 则是运行在隔离 KVM 微虚拟机中的真实 CI Runner，直连 Git 平台、上报官方 PR 状态检查并节省云端 CI 配额。",
+    "colAspect": "对比维度",
+    "rows": [
+      ["定位", "本地离线 YAML 模拟器", "直连 GitHub、GitLab、Gitea 与 Bitbucket 的真实 CI Runner"],
+      ["PR 状态检查与保护规则", "不支持 (仅终端输出)", "支持 (上报官方 Check，满足分支保护要求)"],
+      ["云端 CI 配额消耗", "无变化 (PR 仍在云端运行)", "本地在线时零云端分钟数消耗"],
+      ["Runner 运行时", "部分重新实现", "Ubuntu 24.04 上的官方 actions/runner"],
+      ["隔离级别", "Docker 容器 (共享宿主机内核)", "Cloud Hypervisor KVM 微虚拟机 (独立内核 + 一次性磁盘)"],
+      ["网络隔离", "标准 Docker 网络", "无 root pasta + nftables 阻断宿主机、内网、Tailscale 与 IPv6"],
+      ["任务内运行 Docker", "需挂载宿主机 docker.sock", "微虚拟机内原生 Docker Engine"],
+      ["仓库 Secrets", "需手动维护本地 .secrets 文件", "按任务由官方机制直接下发"],
+      ["云端自动回退", "不适用", "离线时自动回退至 ubuntu-latest"]
+    ]
+  },
+  "footer": {
+    "tagline": "在隔离微虚拟机中运行的本地临时 CI Runner。",
+    "docs": "文档",
+    "gettingStarted": "快速开始",
+    "commands": "命令参考",
+    "security": "安全模型",
+    "controlPlane": "控制平面"
+  }
+}

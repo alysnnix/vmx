@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "title": "vmx - Ephemeral local CI runners inside isolated microVMs",
+    "description": "Run GitHub Actions, GitLab, Gitea, and Bitbucket CI jobs on your own Linux machine inside disposable Cloud Hypervisor microVMs. Boots in ~2s, 100% rootless, Docker preinstalled."
+  },
+  "nav": {
+    "quickstart": "Quickstart",
+    "docs": "Docs",
+    "llms": "llms.txt",
+    "github": "GitHub",
+    "toggleTheme": "Toggle light or dark theme",
+    "selectLanguage": "Select language"
+  },
+  "hero": {
+    "pill": "Native Linux KVM microVMs + Universal Linux installer",
+    "titleLine1": "Ephemeral local CI runners",
+    "titleLine2": "inside isolated microVMs.",
+    "subtitle": "Run GitHub Actions, GitLab, Gitea/Forgejo, and Bitbucket jobs on your own Linux machine inside disposable Cloud Hypervisor microVMs. Boots in about two seconds, stays 100% rootless, ships Docker Engine preinstalled, and requires no Nix.",
+    "copy": "Copy",
+    "ctaInstall": "Install & Downloads",
+    "ctaQuickstart": "Read Quickstart",
+    "ctaGithub": "View on GitHub",
+    "providers": "Providers"
+  },
+  "stats": [
+    { "value": "~2s", "label": "Cold boot", "detail": "Prebaked Ubuntu 24.04 runner images launched directly on Cloud Hypervisor over KVM." },
+    { "value": "0 sudo", "label": "100% rootless", "detail": "Unprivileged pasta and nftables namespaces block your host, LAN, and Tailscale tailnet." },
+    { "value": "3 layers", "label": "Actor isolation", "detail": "Only jobs triggered by your login run on your machine, blocking forks and workflow_run by default." },
+    { "value": "Docker", "label": "MicroVM ready", "detail": "Docker Engine and GitHub Actions Runner preinstalled for docker build and services." }
+  ],
+  "tagline": "Your own Linux hardware executes your CI in two seconds, then destroys the microVM before the next commit arrives.",
+  "install": {
+    "title": "Install vmx",
+    "desc": "Install on any Linux distribution without Nix, bundle all runtime tools with Nix flakes, or download prebuilt Linux binaries and .deb/.rpm packages directly.",
+    "cardTitle": "Package & script installers",
+    "tabLinux": "Linux (Universal)",
+    "tabNix": "Nix (Flakes)",
+    "linuxDesc": "Works on Ubuntu/Debian (apt), Fedora (dnf), Arch (pacman), openSUSE (zypper), and Alpine (apk). Verifies SHA-256 checksums automatically. Pass --install-deps to auto-install host dependencies.",
+    "nixDesc": "Bundles vmx with all runtime tools (cloud-hypervisor, pasta, nft, xorriso, qemu-img) automatically.",
+    "directTitle": "Direct binary downloads"
+  },
+  "quickstart": {
+    "title": "Quickstart in three steps",
+    "desc": "Verify KVM access with vmx doctor, bake an image tailored to your repository, and route your own commits to your local machine with automatic fallback to GitHub hosted runners.",
+    "s1Title": "Bake a dedicated repository image",
+    "s1Desc": "Inspects any GitHub, GitLab, Gitea/Forgejo, Bitbucket, or self-hosted Git repository URL, detects toolchains (Go, Node, pnpm, Bun, Yarn, Rust, Python, Docker), and bakes a local sparse microVM image.",
+    "s2Title": "Add one line to your workflow",
+    "s2Desc": "Routes jobs to vmx-<actor> while your machine is online, and falls back to ubuntu-latest automatically when you stop vmx.",
+    "s3Title": "Start accepting jobs",
+    "tabServerless": "Serverless",
+    "tabControlPlane": "Control Plane",
+    "serverlessDesc": "Zero server required. Syncs your login to vars.VMX_ONLINE, polls queued jobs, mints ephemeral JIT runner tokens, executes each job in a fresh microVM, and cleans up on Ctrl+C.",
+    "cpDesc": "For teams or webhook-driven dispatch across providers. vmx-server verifies webhooks, enforces rate limits, exposes /metrics, and dispatches JIT tokens over WebSocket to each developer's vmx up daemon."
+  },
+  "cli": {
+    "title": "CLI command reference",
+    "desc": "Every runtime dependency (cloud-hypervisor, pasta, nft, xorriso, qemu-img) is wrapped automatically in the Nix package or installed via --install-deps.",
+    "colCmd": "Command",
+    "colDesc": "Description",
+    "rows": [
+      ["vmx doctor", "Verify /dev/kvm access, user namespaces, and all required runtime binaries."],
+      ["vmx image build", "Provision the base Ubuntu 24.04 runner image with Docker Engine, GitHub Actions Runner, and the actor hook."],
+      ["vmx setup <repo>", "Inspect a Git repository URL, detect its toolchains, and bake a dedicated local CI microVM image."],
+      ["vmx init [--solo]", "Rewrite runs-on: in .github/workflows/*.yml to vars.VMX_<LOGIN> or vars.VMX_RUNNER."],
+      ["vmx watch <repo>", "Serverless mode. Sync online presence, block forks/pull_request_target/workflow_run by default, and run jobs locally."],
+      ["vmx service install <repo>", "Generate and enable a systemd --user background service for vmx watch."],
+      ["vmx gc [--all] [--dry-run]", "Prune stale temp runs, expired serial logs, and optionally baked repo images."],
+      ["vmx logs [name] [--tail N]", "List or inspect saved microVM serial logs from ~/.local/share/vmx/logs/."],
+      ["vmx list / vmx rm <name>", "List local VM images with sparse disk usage or delete them cleanly."],
+      ["vmx up", "Start the persistent local daemon connected over WebSocket to a vmx-server control plane."]
+    ]
+  },
+  "security": {
+    "title": "Security model",
+    "desc": "Designed so untrusted or team code never reaches your host filesystem, local network, or Tailscale tailnet, and another developer's commits never run on your machine.",
+    "pillars": [
+      { "title": "Repo scoped JIT tokens", "desc": "Runner labels are never global. Every ephemeral JIT token is scoped strictly to a repository you explicitly watch or install your GitHub App on." },
+      { "title": "3 layer actor + fork guard", "desc": "Actor matching is enforced before JIT minting, rechecked by the daemon, and gated inside the microVM before checkout. Forks, pull_request_target, and workflow_run are blocked by default." },
+      { "title": "Rootless KVM microVM", "desc": "Each job boots a dedicated Linux kernel under Cloud Hypervisor with a disposable sparse disk destroyed on exit. Zero host folders or Docker sockets are shared." },
+      { "title": "nftables network isolation", "desc": "Launches an unprivileged pasta user and network namespace with nftables dropping host ports, RFC1918 LANs, loopback, IPv6, and Tailscale (100.64.0.0/10)." }
+    ]
+  },
+  "compare": {
+    "title": "vmx vs nektos/act",
+    "desc": "nektos/act is a local Docker emulator for testing workflow YAML offline before pushing. vmx is a real CI runner inside an isolated KVM microVM that connects to your Git provider, reports official PR checks, and replaces cloud CI minutes.",
+    "colAspect": "Aspect",
+    "rows": [
+      ["Role", "Local offline YAML emulator", "Real CI runner connected to GitHub, GitLab, Gitea & Bitbucket"],
+      ["PR checks & rulesets", "No (terminal output only)", "Yes (official checks that satisfy branch protection)"],
+      ["CI minutes cost", "Unchanged (PRs still run in the cloud)", "Zero cloud minutes while your machine is online"],
+      ["Runner runtime", "Partial reimplementation", "Official actions/runner on Ubuntu 24.04"],
+      ["Isolation", "Docker container (shared host kernel)", "Cloud Hypervisor KVM microVM (dedicated kernel + disposable disk)"],
+      ["Network isolation", "Standard Docker networking", "Rootless pasta + nftables blocking host, LAN, Tailscale & IPv6"],
+      ["Docker in jobs", "Mounts host docker.sock", "Native Docker Engine inside the microVM"],
+      ["Repo secrets", "Manual local .secrets files", "Official secrets delivered directly per job"],
+      ["Cloud fallback", "Not applicable", "Automatic fallback to ubuntu-latest when offline"]
+    ]
+  },
+  "footer": {
+    "tagline": "Ephemeral local CI runners inside isolated microVMs.",
+    "docs": "Docs",
+    "gettingStarted": "Getting Started",
+    "commands": "Commands",
+    "security": "Security",
+    "controlPlane": "Control Plane"
+  }
+}

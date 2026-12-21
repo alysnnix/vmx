@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "title": "vmx - 隔離されたマイクロVMで動くローカルCIランナー",
+    "description": "自分のLinuxマシン上でCloud Hypervisorの使い捨てマイクロVMを使い、GitHub Actions・GitLab・Gitea・BitbucketのCIジョブを実行。約2秒起動、完全ルートレス、Docker標準搭載。"
+  },
+  "nav": {
+    "quickstart": "クイックスタート",
+    "docs": "ドキュメント",
+    "llms": "llms.txt",
+    "github": "GitHub",
+    "toggleTheme": "ライト・ダークテーマ切替",
+    "selectLanguage": "言語を選択"
+  },
+  "hero": {
+    "pill": "ネイティブ Linux KVM マイクロVM + 汎用 Linux インストーラー",
+    "titleLine1": "隔離されたマイクロVMで",
+    "titleLine2": "動くローカルCIランナー。",
+    "subtitle": "GitHub Actions、GitLab、Gitea/Forgejo、Bitbucketのジョブを自分のLinuxマシン上の使い捨てCloud HypervisorマイクロVMで実行します。約2秒でコールドブートし、完全ルートレス、Docker Engine標準搭載、Nix不要です。",
+    "copy": "コピー",
+    "ctaInstall": "インストールとダウンロード",
+    "ctaQuickstart": "クイックスタート",
+    "ctaGithub": "GitHubで見る",
+    "providers": "対応プロバイダ"
+  },
+  "stats": [
+    { "value": "~2s", "label": "コールドブート", "detail": "KVM上のCloud Hypervisorで事前構築済みUbuntu 24.04ランナーイメージを高速起動。" },
+    { "value": "0 sudo", "label": "完全ルートレス", "detail": "非特権pastaとnftables名前空間によりホスト、LAN、Tailscaleへの通信を遮断。" },
+    { "value": "3層防御", "label": "実行者アイソレーション", "detail": "自分のログインがトリガーしたジョブのみ実行。Fork PRとworkflow_runは既定でブロック。" },
+    { "value": "Docker", "label": "マイクロVM標準搭載", "detail": "Docker Engineと公式Actions Runnerを事前導入済み。docker buildやservicesに対応。" }
+  ],
+  "tagline": "自分のLinuxハードウェアで2秒以内にCIを実行し、次のコミットが来る前にマイクロVMを完全破棄します。",
+  "install": {
+    "title": "vmx をインストール",
+    "desc": "Nixなしで任意のLinuxディストリビューションに導入でき、Nix Flakesで全依存をまとめることも、ビルド済みバイナリや.deb/.rpmを直接取得することも可能です。",
+    "cardTitle": "パッケージ・スクリプト導入",
+    "tabLinux": "Linux (汎用)",
+    "tabNix": "Nix (Flakes)",
+    "linuxDesc": "Ubuntu/Debian (apt)、Fedora (dnf)、Arch (pacman)、openSUSE (zypper)、Alpine (apk) に対応。SHA-256を自動検証し、--install-depsでホスト依存も自動導入します。",
+    "nixDesc": "vmxとすべてのランタイムツール (cloud-hypervisor、pasta、nft、xorriso、qemu-img) を自動でバンドルします。",
+    "directTitle": "バイナリの直接ダウンロード"
+  },
+  "quickstart": {
+    "title": "3ステップでクイックスタート",
+    "desc": "vmx doctorでKVMアクセスを確認し、リポジトリ専用イメージを作成して自分のコミットをローカルにルーティング。オフライン時は自動でGitHubホストランナーへフォールバックします。",
+    "s1Title": "リポジトリ専用イメージを作成",
+    "s1Desc": "GitHub・GitLab・Gitea/Forgejo・Bitbucket・セルフホストGitのURLを解析し、Go・Node・pnpm・Bun・Yarn・Rust・Python・Docker環境を自動検出してスパースVMイメージを作成します。",
+    "s2Title": "ワークフローに1行追加",
+    "s2Desc": "マシンがオンラインの間はvmx-<actor>へルーティングし、vmxを停止すると自動的にubuntu-latestへフォールバックします。",
+    "s3Title": "ジョブの受付を開始",
+    "tabServerless": "サーバーレス",
+    "tabControlPlane": "コントロールプレーン",
+    "serverlessDesc": "サーバー不要。vars.VMX_ONLINEにログインを同期し、待機ジョブをポーリングして使い捨てJITトークンを発行、新規マイクロVMで実行しCtrl+Cで自動クリーンアップします。",
+    "cpDesc": "チーム運用や複数プロバイダのWebhook配信向け。vmx-serverはWebhook検証、レート制限、/metrics公開を行い、WebSocket経由で各開発者のvmx upデーモンへJITトークンを配信します。"
+  },
+  "cli": {
+    "title": "CLI コマンドリファレンス",
+    "desc": "すべてのランタイム依存 (cloud-hypervisor、pasta、nft、xorriso、qemu-img) はNixパッケージに同梱されるか--install-depsで導入されます。",
+    "colCmd": "コマンド",
+    "colDesc": "説明",
+    "rows": [
+      ["vmx doctor", "/dev/kvm権限、ユーザー名前空間、必須ランタイムバイナリを検証。"],
+      ["vmx image build", "Docker Engine・GitHub Actions Runner・アクター検証フック入りのUbuntu 24.04ベースイメージを構築。"],
+      ["vmx setup <repo>", "リポジトリURLを解析してツールチェーンを検出し、専用のローカルCIマイクロVMイメージを作成。"],
+      ["vmx init [--solo]", ".github/workflows/*.ymlのruns-onをvars.VMX_<LOGIN>またはvars.VMX_RUNNERへ自動書き換え。"],
+      ["vmx watch <repo>", "サーバーレスモード。オンライン状態を同期し、Fork・pull_request_target・workflow_runを既定でブロックしつつローカル実行。"],
+      ["vmx service install <repo>", "vmx watch用のsystemd --userバックグラウンドサービスを生成して有効化。"],
+      ["vmx gc [--all] [--dry-run]", "古い一時ディレクトリ、期限切れログ、および(--all時)リポジトリイメージを削除。"],
+      ["vmx logs [name] [--tail N]", "~/.local/share/vmx/logs/に保存されたマイクロVMのシリアルログを一覧・表示。"],
+      ["vmx list / vmx rm <name>", "ローカルVMイメージと実際のスパースディスク使用量を一覧表示・削除。"],
+      ["vmx up", "vmx-serverコントロールプレーンへWebSocket接続するローカルデーモンを起動。"]
+    ]
+  },
+  "security": {
+    "title": "セキュリティモデル",
+    "desc": "信頼できないコードがホストのファイルシステム・ローカルネットワーク・Tailscaleに到達せず、他人のコミットが自分のマシンで実行されない設計です。",
+    "pillars": [
+      { "title": "リポジトリ限定 JIT トークン", "desc": "ランナーラベルはグローバルではありません。すべてのJITトークンは明示的に監視またはインストールした単一リポジトリに厳格限定されます。" },
+      { "title": "3層アクター検証とFork遮断", "desc": "JIT発行前・ローカルデーモン・マイクロVM内のチェックアウト前の3層で実行者を検証。Fork PR、pull_request_target、workflow_runは既定で拒否します。" },
+      { "title": "ルートレス KVM マイクロVM", "desc": "各ジョブはCloud Hypervisor上の専用Linuxカーネルと使い捨てディスクで起動し終了時に破棄。ホストディレクトリやdocker.sockは一切共有しません。" },
+      { "title": "nftables ネットワーク隔離", "desc": "非特権pasta名前空間内でnftablesによりホストポート、RFC1918 LAN、ループバック、IPv6、Tailscale (100.64.0.0/10) を遮断します。" }
+    ]
+  },
+  "compare": {
+    "title": "vmx と nektos/act の比較",
+    "desc": "nektos/actはプッシュ前にローカルでYAMLをテストするDockerエミュレータです。vmxは隔離されたKVMマイクロVM上の本物のCIランナーで、Gitプロバイダに接続し公式PRチェックを報告してクラウドCI消費を置き換えます。",
+    "colAspect": "項目",
+    "rows": [
+      ["役割", "ローカルオフラインYAMLエミュレータ", "GitHub・GitLab・Gitea・Bitbucket接続の実CIランナー"],
+      ["PRチェック・保護ルール", "不可 (端末出力のみ)", "可 (ブランチ保護を満たす公式ステータスチェック)"],
+      ["クラウドCI分数消費", "変化なし (PRはクラウド実行)", "オンライン中はクラウド分数消費ゼロ"],
+      ["ランナーランタイム", "部分的な再実装", "Ubuntu 24.04上の公式actions/runner"],
+      ["隔離方式", "Dockerコンテナ (ホストカーネル共有)", "Cloud Hypervisor KVMマイクロVM (専用カーネル+使い捨てディスク)"],
+      ["ネットワーク隔離", "標準Dockerネットワーク", "ルートレスpasta + nftablesでホスト・LAN・Tailscale・IPv6を遮断"],
+      ["ジョブ内Docker", "ホストのdocker.sockをマウント", "マイクロVM内でネイティブDocker Engineを実行"],
+      ["リポジトリSecrets", "ローカル.secretsファイルを手動管理", "ジョブごとに公式Secretsを直接配信"],
+      ["クラウドフォールバック", "対象外", "オフライン時は自動でubuntu-latestへフォールバック"]
+    ]
+  },
+  "footer": {
+    "tagline": "隔離されたマイクロVMで動くローカルCIランナー。",
+    "docs": "ドキュメント",
+    "gettingStarted": "クイックスタート",
+    "commands": "コマンド",
+    "security": "セキュリティ",
+    "controlPlane": "コントロールプレーン"
+  }
+}

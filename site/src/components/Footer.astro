@@ -1,0 +1,36 @@
+---
+import { VERSION, getDict, getLocaleMeta, type Locale } from '../i18n/config';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDict(locale);
+const meta = getLocaleMeta(locale);
+---
+<footer class="footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a class="nav-brand" href={meta.path}>
+          <span class="nav-dot" aria-hidden="true"></span>
+          <span>vmx</span>
+        </a>
+        <p class="caption-5" style="color: var(--text-muted);">
+          vmx v{VERSION} - {t.footer.tagline}
+        </p>
+      </div>
+
+      <ul class="footer-links">
+        <li><a class="footer-link caption-2" href="/docs/">{t.footer.docs}</a></li>
+        <li><a class="footer-link caption-2" href="/docs/#getting-started">{t.footer.gettingStarted}</a></li>
+        <li><a class="footer-link caption-2" href="/docs/#commands">{t.footer.commands}</a></li>
+        <li><a class="footer-link caption-2" href="/docs/#security">{t.footer.security}</a></li>
+        <li><a class="footer-link caption-2" href="/docs/#control-plane">{t.footer.controlPlane}</a></li>
+        <li><a class="footer-link caption-2" href="/llms.txt">llms.txt</a></li>
+        <li><a class="footer-link caption-2" href="https://github.com/alysnnix/vmx" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
