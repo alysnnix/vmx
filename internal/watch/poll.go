@@ -15,11 +15,14 @@ type ghRunsResp struct {
 }
 
 type ghRun struct {
-	ID         int64  `json:"id"`
-	Event      string `json:"event"`
-	HeadBranch string `json:"head_branch"`
-	HeadSHA    string `json:"head_sha"`
-	Actor      struct {
+	ID             int64  `json:"id"`
+	Event          string `json:"event"`
+	HeadBranch     string `json:"head_branch"`
+	HeadSHA        string `json:"head_sha"`
+	HeadRepository struct {
+		FullName string `json:"full_name"`
+	} `json:"head_repository"`
+	Actor struct {
 		Login string `json:"login"`
 	} `json:"actor"`
 	TriggeringActor struct {
@@ -75,10 +78,11 @@ func findQueuedJobs(ctx context.Context, token, fullRepo, login, targetLabel str
 		for _, r := range runs.WorkflowRuns {
 			meta := policy.RunMeta{
 				ID: r.ID, Event: r.Event, HeadBranch: r.HeadBranch, HeadSHA: r.HeadSHA,
-				Actor: r.Actor.Login, TriggeringActor: r.TriggeringActor.Login,
+				HeadRepo: r.HeadRepository.FullName, Actor: r.Actor.Login, TriggeringActor: r.TriggeringActor.Login,
 			}
 			rules := policy.Rules{
-				RequireSigned: cfg.RequireSigned, AllowPRTarget: cfg.AllowPRTarget, DenyBranches: cfg.DenyBranches,
+				RequireSigned: cfg.RequireSigned, AllowPRTarget: cfg.AllowPRTarget,
+				AllowForks: cfg.AllowForks, DenyBranches: cfg.DenyBranches,
 			}
 			if seenRuns[r.ID] || !policy.Allowed(ctx, "", token, fullRepo, meta, login, rules, log) {
 				continue
@@ -101,12 +105,7 @@ func findQueuedJobs(ctx context.Context, token, fullRepo, login, targetLabel str
 }
 
 func runMatchesActor(r ghRun, login string) bool {
-	actor := strings.ToLower(strings.TrimSpace(r.Actor.Login))
-	trig := strings.ToLower(strings.TrimSpace(r.TriggeringActor.Login))
-	if trig != "" && trig != login {
-		return false
-	}
-	return actor == login
+	return policy.MatchActor(r.Actor.Login, r.TriggeringActor.Login, login)
 }
 
 func hasLabel(labels []string, target string) bool {

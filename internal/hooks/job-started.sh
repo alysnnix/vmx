@@ -23,6 +23,11 @@ if [[ "${EVENT_NAME}" == "pull_request_target" && "${VMX_ALLOW_PR_TARGET:-0}" !=
   exit 1
 fi
 
+if [[ "${EVENT_NAME}" == "workflow_run" && "${VMX_ALLOW_WORKFLOW_RUN:-0}" != "1" ]]; then
+  echo "[vmx-hook] BLOCKED: workflow_run events are disabled by default to prevent fork artifact execution." >&2
+  exit 1
+fi
+
 if [[ -n "${DENY_BRANCHES}" && -n "${REF_NAME}" ]]; then
   IFS=',' read -ra _DENIED <<< "${DENY_BRANCHES,,}"
   for b in "${_DENIED[@]}"; do

@@ -13,16 +13,16 @@ import (
 	"github.com/alysnnix/vmx/internal/doctor"
 	"github.com/alysnnix/vmx/internal/setup"
 	"github.com/alysnnix/vmx/internal/vm"
+	"github.com/alysnnix/vmx/internal/watch/policy"
 )
 
 // Config configures serverless local watching (`vmx watch <repo>`).
 type Config struct {
-	RepoInput, Login, Token      string
-	Interval                     time.Duration
-	MaxJobs, VCPUs, MemMB        int
-	DiskGB                       int
-	RequireSigned, AllowPRTarget bool
-	DenyBranches                 []string
+	RepoInput, Login, Token                  string
+	Interval                                 time.Duration
+	MaxJobs, VCPUs, MemMB, DiskGB            int
+	RequireSigned, AllowPRTarget, AllowForks bool
+	DenyBranches                             []string
 }
 
 type watcher struct {
@@ -48,6 +48,7 @@ func Run(ctx context.Context, paths config.Paths, tools doctor.ToolPaths, cfg Co
 	}
 	w.setPresence(ctx, true)
 	defer w.clearPresence()
+	policy.WarnBroadToken(w.token, log)
 	fmt.Fprintf(log, "[vmx-watch] watching %s as %s (label=%s, interval=%s, max_jobs=%d)\n",
 		w.fullRepo, w.login, w.targetLabel, w.cfg.Interval, w.cfg.MaxJobs)
 	w.poll(ctx)

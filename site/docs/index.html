@@ -6,8 +6,8 @@
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFFFFF">
   <script>(function(){try{var s=localStorage.getItem("vmx-theme");if(s==="light"||s==="dark")document.documentElement.setAttribute("data-theme",s);}catch(_){}})();</script>
-  <title>Documentation - vmx v1.0.0</title>
-  <meta name="description" content="Complete v1.0.0 documentation for vmx: universal Linux, Nix, and Home Manager installation, direct binary downloads, vmx init, multi-provider CI support (GitHub, GitLab, Gitea/Forgejo, Bitbucket), CLI reference, 3-layer security model, and control plane mode.">
+  <title>Documentation - vmx v1.0.1</title>
+  <meta name="description" content="Complete v1.0.1 documentation for vmx: universal Linux, Nix, and Home Manager installation, direct binary downloads, vmx init, multi-provider CI support (GitHub, GitLab, Gitea/Forgejo, Bitbucket), CLI reference, 3-layer security model, and control plane mode.">
   <meta name="keywords" content="vmx docs, local CI runner documentation, vmx init, vmx watch, Home Manager vmx, Cloud Hypervisor microVM, rootless KVM CI">
   <meta name="author" content="Alysson Alcantara (alysnnix)">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
@@ -15,8 +15,8 @@
   <link rel="manifest" href="/site.webmanifest">
   <meta property="og:site_name" content="vmx">
   <meta property="og:locale" content="en_US">
-  <meta property="og:title" content="Documentation - vmx v1.0.0">
-  <meta property="og:description" content="Install vmx v1.0.0 on any Linux distro, Nix, or Home Manager, configure workflows with vmx init, use GitHub/GitLab/Gitea/Bitbucket providers, and run vmx-server for teams.">
+  <meta property="og:title" content="Documentation - vmx v1.0.1">
+  <meta property="og:description" content="Install vmx v1.0.1 on any Linux distro, Nix, or Home Manager, configure workflows with vmx init, use GitHub/GitLab/Gitea/Bitbucket providers, and run vmx-server for teams.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://vmx.aly.run/docs/">
   <meta property="og:image" content="https://vmx.aly.run/assets/og.png">
@@ -25,8 +25,8 @@
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:alt" content="vmx Documentation - Ephemeral local CI runners inside isolated microVMs">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Documentation - vmx v1.0.0">
-  <meta name="twitter:description" content="Complete documentation for vmx v1.0.0: universal Linux and Home Manager install, vmx init, CLI reference, security model, and multi-provider control plane.">
+  <meta name="twitter:title" content="Documentation - vmx v1.0.1">
+  <meta name="twitter:description" content="Complete documentation for vmx v1.0.1: universal Linux and Home Manager install, vmx init, CLI reference, security model, and multi-provider control plane.">
   <meta name="twitter:image" content="https://vmx.aly.run/assets/og.png">
   <meta name="twitter:image:alt" content="vmx Documentation">
   <script type="application/ld+json">
@@ -35,7 +35,7 @@
       "@graph": [
         {
           "@type": "TechArticle",
-          "headline": "vmx v1.0.0 Documentation",
+          "headline": "vmx v1.0.1 Documentation",
           "description": "Complete documentation for vmx: universal Linux, Nix, and Home Manager installation, vmx init, multi-provider CI support, CLI command reference, 3-layer security model, and control plane mode.",
           "url": "https://vmx.aly.run/docs/",
           "image": "https://vmx.aly.run/assets/og.png",
@@ -157,7 +157,7 @@
         <div class="toc-divider" aria-hidden="true"></div>
         <ul class="toc-list">
           <li><a class="toc-link caption-2" href="/llms.txt">Raw llms.txt</a></li>
-          <li><a class="toc-link caption-2" href="https://github.com/alysnnix/vmx/releases/tag/v1.0.0" target="_blank" rel="noopener noreferrer">Release v1.0.0</a></li>
+          <li><a class="toc-link caption-2" href="https://github.com/alysnnix/vmx/releases/tag/v1.0.1" target="_blank" rel="noopener noreferrer">Release v1.0.1</a></li>
         </ul>
       </aside>
 
@@ -168,7 +168,7 @@
             Run CI workflows from GitHub, GitLab, Gitea/Forgejo, and Bitbucket on your own Linux machine inside disposable Cloud Hypervisor microVMs with ~2s cold boot, 100% rootless networking, Docker Engine preinstalled, and 3-layer actor enforcement.
           </p>
           <div class="docs-meta">
-            <span class="meta-pill">v1.0.0</span>
+            <span class="meta-pill">v1.0.1</span>
             <span class="meta-pill">GitHub / GitLab / Gitea / Bitbucket</span>
             <span class="meta-pill">Linux x86_64 &amp; arm64 + KVM</span>
             <span class="meta-pill">0 sudo at runtime</span>
@@ -199,7 +199,7 @@
         <section id="install" class="doc-section">
           <h2 class="heading-4 doc-section-title">Install</h2>
           <p class="body-3 doc-section-lead">
-            Install on any Linux distribution without Nix, bundle all runtime dependencies with Nix flakes, or download prebuilt <code class="inline-code" translate="no">v1.0.0</code> binaries directly.
+            Install on any Linux distribution without Nix, bundle all runtime dependencies with Nix flakes, or download prebuilt <code class="inline-code" translate="no">v1.0.1</code> binaries directly.
           </p>
 
           <div class="surface-card">
@@ -310,12 +310,12 @@ programs.vmx = {
           </div>
 
           <div class="download-header">
-            <h3 id="direct-downloads" class="heading-6">Direct v1.0.0 binary downloads</h3>
-            <a class="checksum-link caption-4" href="https://github.com/alysnnix/vmx/releases/download/v1.0.0/checksums.txt" target="_blank" rel="noopener noreferrer">SHA-256 checksums.txt</a>
+            <h3 id="direct-downloads" class="heading-6">Direct v1.0.1 binary downloads</h3>
+            <a class="checksum-link caption-4" href="https://github.com/alysnnix/vmx/releases/download/v1.0.1/checksums.txt" target="_blank" rel="noopener noreferrer">SHA-256 checksums.txt</a>
           </div>
 
           <div class="download-grid">
-            <a class="download-card" href="https://github.com/alysnnix/vmx/releases/download/v1.0.0/vmx-linux-amd64" target="_blank" rel="noopener noreferrer">
+            <a class="download-card" href="https://github.com/alysnnix/vmx/releases/download/v1.0.1/vmx-linux-amd64" target="_blank" rel="noopener noreferrer">
               <div class="download-info">
                 <span class="download-title title-4">Linux x86_64</span>
                 <span class="download-file caption-5">vmx-linux-amd64</span>
@@ -327,7 +327,7 @@ programs.vmx = {
               </svg>
             </a>
 
-            <a class="download-card" href="https://github.com/alysnnix/vmx/releases/download/v1.0.0/vmx-linux-arm64" target="_blank" rel="noopener noreferrer">
+            <a class="download-card" href="https://github.com/alysnnix/vmx/releases/download/v1.0.1/vmx-linux-arm64" target="_blank" rel="noopener noreferrer">
               <div class="download-info">
                 <span class="download-title title-4">Linux arm64</span>
                 <span class="download-file caption-5">vmx-linux-arm64</span>
@@ -339,7 +339,7 @@ programs.vmx = {
               </svg>
             </a>
 
-            <a class="download-card" href="https://github.com/alysnnix/vmx/releases/download/v1.0.0/vmx-server-linux-amd64" target="_blank" rel="noopener noreferrer">
+            <a class="download-card" href="https://github.com/alysnnix/vmx/releases/download/v1.0.1/vmx-server-linux-amd64" target="_blank" rel="noopener noreferrer">
               <div class="download-info">
                 <span class="download-title title-4">Linux Server (Control Plane)</span>
                 <span class="download-file caption-5">vmx-server-linux-amd64</span>
@@ -351,7 +351,7 @@ programs.vmx = {
               </svg>
             </a>
 
-            <a class="download-card" href="https://github.com/alysnnix/vmx/releases/download/v1.0.0/vmx-server-linux-arm64" target="_blank" rel="noopener noreferrer">
+            <a class="download-card" href="https://github.com/alysnnix/vmx/releases/download/v1.0.1/vmx-server-linux-arm64" target="_blank" rel="noopener noreferrer">
               <div class="download-info">
                 <span class="download-title title-4">Linux Server arm64</span>
                 <span class="download-file caption-5">vmx-server-linux-arm64</span>
@@ -963,7 +963,7 @@ programs.vmx = {
             <span>vmx</span>
           </a>
           <p class="caption-5" style="color: var(--text-muted);">
-            vmx v1.0.0 - Ephemeral local CI runners inside isolated microVMs.
+            vmx v1.0.1 - Ephemeral local CI runners inside isolated microVMs.
           </p>
         </div>
 
