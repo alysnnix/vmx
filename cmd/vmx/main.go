@@ -10,7 +10,7 @@ import (
 	"github.com/alysnnix/vmx/internal/doctor"
 )
 
-var version = "0.5.0"
+var version = "1.0.0"
 
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)

@@ -1,12 +1,12 @@
-# vmx (v0.5.0)
+# vmx (v1.0.0)
 
 > Platform-agnostic ephemeral local CI runners inside isolated, 100% rootless Linux microVMs (~2s cold boot, Cloud Hypervisor + pasta + nftables, Docker preinstalled, 3-layer per-developer actor enforcement). Supports GitHub, GitLab, Gitea / Forgejo (and self-hosted Git servers), and Bitbucket.
 
-- Version: v0.5.0
+- Version: v1.0.0
 - Website: https://vmx.aly.run
 - Docs: https://vmx.aly.run/docs/
 - Repository: https://github.com/alysnnix/vmx
-- Release v0.5.0: https://github.com/alysnnix/vmx/releases/tag/v0.5.0
+- Release v1.0.0: https://github.com/alysnnix/vmx/releases/tag/v1.0.0
 
 ## Prerequisites
 
@@ -54,13 +54,13 @@ programs.vmx = {
 };
 ```
 
-### Direct v0.5.0 Binary Downloads
+### Direct v1.0.0 Binary Downloads
 
-- Linux x86_64: https://github.com/alysnnix/vmx/releases/download/v0.5.0/vmx-linux-amd64
-- Linux arm64: https://github.com/alysnnix/vmx/releases/download/v0.5.0/vmx-linux-arm64
-- Linux Server (Control Plane) x86_64: https://github.com/alysnnix/vmx/releases/download/v0.5.0/vmx-server-linux-amd64
-- Linux Server (Control Plane) arm64: https://github.com/alysnnix/vmx/releases/download/v0.5.0/vmx-server-linux-arm64
-- SHA-256 Checksums: https://github.com/alysnnix/vmx/releases/download/v0.5.0/checksums.txt
+- Linux x86_64: https://github.com/alysnnix/vmx/releases/download/v1.0.0/vmx-linux-amd64
+- Linux arm64: https://github.com/alysnnix/vmx/releases/download/v1.0.0/vmx-linux-arm64
+- Linux Server (Control Plane) x86_64: https://github.com/alysnnix/vmx/releases/download/v1.0.0/vmx-server-linux-amd64
+- Linux Server (Control Plane) arm64: https://github.com/alysnnix/vmx/releases/download/v1.0.0/vmx-server-linux-arm64
+- SHA-256 Checksums: https://github.com/alysnnix/vmx/releases/download/v1.0.0/checksums.txt
 
 Verify installation:
 
@@ -68,7 +68,7 @@ Verify installation:
 vmx doctor
 ```
 
-## Platform-Agnostic CI Providers (v0.5.0)
+## Platform-Agnostic CI Providers (v1.0.0)
 
 `vmx` uses the `internal/provider` architecture to support multiple Git and CI platforms:
 
@@ -109,12 +109,15 @@ vmx watch OWNER/REPO
 - `vmx image build [--runner-version 2.339.1] [--disk 10] [--force]`: Provision `vmx-runner-ubuntu-24.04.raw` with Docker Engine, `docker-buildx`, runner agent, and `/opt/vmx/job-started.sh`.
 - `vmx setup [--force] [--disk 10] [--token <tok>] <repo-url | owner/repo>`: Multi-host repository inspection (GitHub, GitLab, Gitea/Forgejo, Bitbucket, or self-hosted Git) and local image baking (`repo-<owner>-<repo>.raw`).
 - `vmx init [--solo] [--dry-run] [--dir .]`: Rewrite eligible Linux `runs-on:` lines in `.github/workflows/*.yml` to `${{ vars[format('VMX_{0}', github.actor)] || 'ubuntu-latest' }}` (or `${{ vars.VMX_RUNNER || 'ubuntu-latest' }}` with `--solo`).
-- `vmx watch [--interval 5s] [--max-jobs 1] [--cpus 4] [--mem 2048] [--disk 10] [--login <user>] <owner/repo>`: Serverless local watcher syncing `vars.VMX_<LOGIN>`, `vars.VMX_RUNNER`, and `vars.VMX_ONLINE`.
+- `vmx watch [--interval 5s] [--max-jobs 1] [--cpus 4] [--mem 2048] [--disk 10] [--login <user>] [--require-signed] [--deny-branches main] <owner/repo>`: Serverless local watcher syncing `vars.VMX_<LOGIN>`, `vars.VMX_RUNNER`, and `vars.VMX_ONLINE`. Blocks `pull_request_target` by default.
+- `vmx gc [--all] [--dry-run] [--max-age 168h]`: Prune stale `vmx-run-*` temp dirs, expired serial logs, and optionally baked repo images.
+- `vmx logs [name] [--list] [--tail 80]`: List or inspect saved microVM serial logs from `~/.local/share/vmx/logs/`.
+- `vmx service <install|uninstall|status> [repo] [watch flags...]`: Generate and manage `systemd --user` units for background `vmx watch`.
 - `vmx list` (alias `ls`): List local VM images (`repo`, `runner`, `base`) and actual sparse disk usage.
 - `vmx rm <name | owner/repo | --all>` (alias `delete`): Delete local VM images.
 - `vmx run [--cmd <shell> | --jit-config <b64> --expected-actor <login>] [--repo owner/repo] [--cpus 4] [--mem 2048] [--disk 10] [--timeout 15m] [--verbose]`: Run one disposable microVM.
 - `vmx up --server <url> [--token <tok>] [--login <user>] [--max-jobs 1]`: Persistent WebSocket daemon for Control Plane mode.
-- `vmx version`: Print installed version (`v0.5.0`).
+- `vmx version`: Print installed version (`v1.0.0`).
 
 ## Control Plane Mode (Multi-Provider / Multi-Developer)
 
@@ -131,10 +134,11 @@ vmx-server \
 ```
 
 Endpoints:
-- `GET /healthz`: returns `{"ok":true}`
+- `GET /healthz`: typed JSON health status (`503` while draining active jobs on shutdown)
+- `GET /metrics`: Prometheus-compatible counters and gauges (`vmx_daemons_online`, `vmx_jobs_active`, `vmx_webhooks_total`, `vmx_webhooks_rate_limited_total`)
 - `GET /status`: lists online daemons and managed repos
 - `GET /ws`: WebSocket endpoint (`Authorization: Bearer <token>`, `X-VMX-Login: <login>`)
-- `POST /webhooks/{provider}`: Provider-agnostic webhook handler (`github`, `gitlab`, `gitea`, `bitbucket`) with signature verification via `internal/provider`
+- `POST /webhooks/{provider}`: Rate-limited, provider-agnostic webhook handler (`github`, `gitlab`, `gitea`, `bitbucket`) with signature verification via `internal/provider`
 - `GET /setup/manifest`: 1-click GitHub App creation page with required permissions (`actions: read`, `administration: write`, `variables: write`, `organization_self_hosted_runners: write`, event `workflow_job`)
 - `GET /setup/callback`: converts manifest code into App credentials
 

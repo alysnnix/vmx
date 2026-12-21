@@ -6,14 +6,14 @@ Every `vmx` release is built reproducibly from tagged commits via `.github/workf
 
 ### Debian / Ubuntu (`.deb`)
 ```bash
-curl -fsSLO https://github.com/alysnnix/vmx/releases/latest/download/vmx_0.5.0_linux_amd64.deb
-sudo apt install ./vmx_0.5.0_linux_amd64.deb
+curl -fsSLO https://github.com/alysnnix/vmx/releases/latest/download/vmx_1.0.0_linux_amd64.deb
+sudo apt install ./vmx_1.0.0_linux_amd64.deb
 ```
 
 ### Fedora / RHEL / openSUSE (`.rpm`)
 ```bash
-curl -fsSLO https://github.com/alysnnix/vmx/releases/latest/download/vmx_0.5.0_linux_amd64.rpm
-sudo dnf install ./vmx_0.5.0_linux_amd64.rpm
+curl -fsSLO https://github.com/alysnnix/vmx/releases/latest/download/vmx_1.0.0_linux_amd64.rpm
+sudo dnf install ./vmx_1.0.0_linux_amd64.rpm
 ```
 
 ### Arch Linux (AUR `PKGBUILD`)
