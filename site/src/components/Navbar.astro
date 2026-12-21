@@ -82,3 +82,26 @@ const quickstartHref = isDocs ? `${homeHref}#quickstart` : '#quickstart';
     </li>
   </ul>
 </div>
+
+<script>
+  const syncLangHashes = () => {
+    const hash = window.location.hash;
+    document.querySelectorAll<HTMLAnchorElement>('[data-lang-switch]').forEach((link) => {
+      const base = link.dataset.baseHref || link.getAttribute('href') || '/';
+      link.dataset.baseHref = base;
+      link.setAttribute('href', hash && hash.length > 1 ? base + hash : base);
+    });
+  };
+  syncLangHashes();
+  window.addEventListener('hashchange', syncLangHashes);
+  document.addEventListener('click', (e) => {
+    const target = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>('[data-lang-switch]');
+    if (!target) return;
+    const hash = window.location.hash;
+    if (hash && hash.length > 1) {
+      e.preventDefault();
+      const base = target.dataset.baseHref || target.getAttribute('href')?.split('#')[0] || '/';
+      window.location.assign(base + hash);
+    }
+  });
+</script>
