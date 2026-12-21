@@ -24,8 +24,8 @@ const downloads = [
 const runsOnExpr = "runs-on: ${{ vars[format('VMX_{0}', github.actor)] || 'ubuntu-latest' }}";
 const soloExpr = "# Solo: runs-on: ${{ vars.VMX_RUNNER || 'ubuntu-latest' }}";
 ---
-<BaseLayout locale={locale} title={t.meta.title} description={t.meta.description} canonicalPath={meta.path}>
-  <Navbar locale={locale} />
+<BaseLayout locale={locale} route="home" title={t.meta.title} description={t.meta.description}>
+  <Navbar locale={locale} route="home" />
 
   <main id="main">
     <section id="top" class="hero">

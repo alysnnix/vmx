@@ -1,35 +1,27 @@
 ---
 import '../styles/tokens.css';
 import '../styles/theme.css';
-import { LOCALES, VERSION, getLocaleMeta, type Locale } from '../i18n/config';
+import { LOCALES, VERSION, getLocaleMeta, localizedPath, type Locale, type PageRoute } from '../i18n/config';
 
 interface Props {
   locale: Locale;
+  route: PageRoute;
   title: string;
   description: string;
-  canonicalPath: string;
-  ogImageLocale?: Locale;
-  isDocs?: boolean;
 }
 
-const {
-  locale,
-  title,
-  description,
-  canonicalPath,
-  ogImageLocale = locale,
-  isDocs = false,
-} = Astro.props;
-
+const { locale, route, title, description } = Astro.props;
 const meta = getLocaleMeta(locale);
 const origin = 'https://vmx.aly.run';
+const canonicalPath = localizedPath(locale, route);
 const canonicalURL = `${origin}${canonicalPath}`;
-const ogImage = `${origin}/assets/og/${ogImageLocale}.png`;
+const ogImage = `${origin}/assets/og/${locale}.png`;
 
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'SoftwareApplication',
+  '@type': route === 'docs' ? 'TechArticle' : 'SoftwareApplication',
   name: 'vmx',
+  headline: title,
   inLanguage: meta.htmlLang,
   applicationCategory: 'DeveloperApplication',
   operatingSystem: 'Linux',
@@ -51,18 +43,18 @@ const jsonLd = {
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
   <link rel="canonical" href={canonicalURL}>
-  {!isDocs && LOCALES.map((l) => (
-    <link rel="alternate" hreflang={l.htmlLang} href={`${origin}${l.path}`} />
+  {LOCALES.map((l) => (
+    <link rel="alternate" hreflang={l.htmlLang} href={`${origin}${localizedPath(l.code, route)}`} />
   ))}
-  {!isDocs && <link rel="alternate" hreflang="x-default" href={`${origin}/`} />}
+  <link rel="alternate" hreflang="x-default" href={`${origin}${localizedPath('en', route)}`} />
 
-  <meta property="og:type" content="website">
+  <meta property="og:type" content={route === 'docs' ? 'article' : 'website'}>
   <meta property="og:site_name" content="vmx">
   <meta property="og:title" content={title}>
   <meta property="og:description" content={description}>
   <meta property="og:url" content={canonicalURL}>
   <meta property="og:locale" content={meta.ogLocale}>
-  {!isDocs && LOCALES.filter((l) => l.code !== locale).map((l) => (
+  {LOCALES.filter((l) => l.code !== locale).map((l) => (
     <meta property="og:locale:alternate" content={l.ogLocale} />
   ))}
   <meta property="og:image" content={ogImage}>

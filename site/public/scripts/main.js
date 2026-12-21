@@ -164,3 +164,17 @@
     updateWords();
   }
 })();
+
+// Preserve current #section hash when switching language across any route
+(function () {
+  var links = document.querySelectorAll('[data-lang-switch]');
+  links.forEach(function (link) {
+    link.addEventListener('click', function (e) {
+      var hash = window.location.hash;
+      if (hash && hash.length > 1) {
+        e.preventDefault();
+        window.location.href = link.getAttribute('href') + hash;
+      }
+    });
+  });
+})();

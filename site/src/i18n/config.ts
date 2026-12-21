@@ -6,6 +6,7 @@ import ja from './ja.json';
 export const VERSION = '1.0.1';
 
 export type Locale = 'en' | 'zh-cn' | 'pt-br' | 'ja';
+export type PageRoute = 'home' | 'docs';
 
 export interface LocaleMeta {
   code: Locale;
@@ -38,4 +39,12 @@ export function getDict(locale: Locale): Dict {
 
 export function getLocaleMeta(locale: Locale): LocaleMeta {
   return LOCALES.find((l) => l.code === locale) ?? LOCALES[0];
+}
+
+export function localizedPath(locale: Locale, route: PageRoute): string {
+  const base = getLocaleMeta(locale).path;
+  if (route === 'docs') {
+    return `${base}docs/`;
+  }
+  return base;
 }

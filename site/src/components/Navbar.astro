@@ -1,15 +1,16 @@
 ---
-import { LOCALES, getDict, getLocaleMeta, type Locale } from '../i18n/config';
+import { LOCALES, getDict, localizedPath, type Locale, type PageRoute } from '../i18n/config';
 
 interface Props {
   locale: Locale;
-  isDocs?: boolean;
+  route: PageRoute;
 }
 
-const { locale, isDocs = false } = Astro.props;
+const { locale, route } = Astro.props;
 const t = getDict(locale);
-const meta = getLocaleMeta(locale);
-const homeHref = meta.path;
+const isDocs = route === 'docs';
+const homeHref = localizedPath(locale, 'home');
+const docsHref = localizedPath(locale, 'docs');
 const installHref = isDocs ? `${homeHref}#install` : '#install';
 const quickstartHref = isDocs ? `${homeHref}#quickstart` : '#quickstart';
 ---
@@ -23,7 +24,7 @@ const quickstartHref = isDocs ? `${homeHref}#quickstart` : '#quickstart';
     <ul class="nav-links">
       <li><a class="nav-link title-4" href={installHref}>Install</a></li>
       <li><a class="nav-link title-4" href={quickstartHref}>{t.nav.quickstart}</a></li>
-      <li><a class="nav-link title-4" href="/docs/" aria-current={isDocs ? 'page' : undefined}>{t.nav.docs}</a></li>
+      <li><a class="nav-link title-4" href={docsHref} aria-current={isDocs ? 'page' : undefined}>{t.nav.docs}</a></li>
       <li><a class="nav-link title-4" href="/llms.txt">{t.nav.llms}</a></li>
     </ul>
 
@@ -31,10 +32,11 @@ const quickstartHref = isDocs ? `${homeHref}#quickstart` : '#quickstart';
       <div class="lang-switch" role="navigation" aria-label={t.nav.selectLanguage}>
         {LOCALES.map((l) => (
           <a
-            href={l.path}
-            class:list={['lang-btn caption-5', { active: l.code === locale && !isDocs }]}
+            href={localizedPath(l.code, route)}
+            class:list={['lang-btn caption-5', { active: l.code === locale }]}
             hreflang={l.htmlLang}
             title={l.label}
+            data-lang-switch={l.code}
           >{l.shortLabel}</a>
         ))}
       </div>
@@ -70,12 +72,12 @@ const quickstartHref = isDocs ? `${homeHref}#quickstart` : '#quickstart';
   <ul class="mobile-menu-list">
     <li class="mobile-menu-item"><a class="mobile-menu-link heading-3" href={installHref}>Install</a></li>
     <li class="mobile-menu-item"><a class="mobile-menu-link heading-3" href={quickstartHref}>{t.nav.quickstart}</a></li>
-    <li class="mobile-menu-item"><a class="mobile-menu-link heading-3" href="/docs/">{t.nav.docs}</a></li>
+    <li class="mobile-menu-item"><a class="mobile-menu-link heading-3" href={docsHref}>{t.nav.docs}</a></li>
     <li class="mobile-menu-item"><a class="mobile-menu-link heading-3" href="/llms.txt">{t.nav.llms}</a></li>
     <li class="mobile-menu-item"><a class="mobile-menu-link heading-3" href="https://github.com/alysnnix/vmx" target="_blank" rel="noopener noreferrer">{t.nav.github}</a></li>
     <li class="mobile-menu-item mobile-langs">
       {LOCALES.map((l) => (
-        <a href={l.path} class:list={['lang-btn button-sm', { active: l.code === locale && !isDocs }]} hreflang={l.htmlLang}>{l.shortLabel}</a>
+        <a href={localizedPath(l.code, route)} class:list={['lang-btn button-sm', { active: l.code === locale }]} hreflang={l.htmlLang} data-lang-switch={l.code}>{l.shortLabel}</a>
       ))}
     </li>
   </ul>
