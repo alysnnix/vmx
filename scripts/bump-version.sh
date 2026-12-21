@@ -41,8 +41,6 @@ PY
 TARGETS=(
   cmd/vmx/main.go
   flake.nix
-  site/assets/logo-dark.svg
-  site/assets/logo-light.svg
   site/index.html
   site/docs/index.html
   site/llms.txt
