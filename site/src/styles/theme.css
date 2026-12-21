@@ -189,3 +189,28 @@ body,
     display: none;
   }
 }
+
+/* Support CTA card */
+.support-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.support-copy {
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.support-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.support-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}

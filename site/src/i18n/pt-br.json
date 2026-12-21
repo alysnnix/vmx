@@ -96,6 +96,12 @@
       ["Fallback para nuvem", "Nao aplicavel", "Fallback automatico para ubuntu-latest quando offline"]
     ]
   },
+  "support": {
+    "title": "Curtiu o vmx? Apoie o projeto",
+    "desc": "O vmx e 100% gratuito e open source (MIT). Se ele te ajudou a economizar minutos de CI, me pague um cafe no GitHub Sponsors ou deixe uma estrela no repositorio.",
+    "sponsor": "Me pague um cafe",
+    "star": "Dar estrela no GitHub"
+  },
   "footer": {
     "tagline": "Runners de CI locais e efemeros em microVMs isoladas.",
     "docs": "Docs",

@@ -96,6 +96,12 @@
       ["云端自动回退", "不适用", "离线时自动回退至 ubuntu-latest"]
     ]
   },
+  "support": {
+    "title": "喜欢 vmx？支持开源开发",
+    "desc": "vmx 完全免费且采用 MIT 协议开源。如果它为你节省了 CI 分钟数，欢迎请我喝杯咖啡或在 GitHub 上点个 Star。",
+    "sponsor": "请我喝杯咖啡",
+    "star": "在 GitHub 点 Star"
+  },
   "footer": {
     "tagline": "在隔离微虚拟机中运行的本地临时 CI Runner。",
     "docs": "文档",

@@ -96,6 +96,12 @@
       ["Cloud fallback", "Not applicable", "Automatic fallback to ubuntu-latest when offline"]
     ]
   },
+  "support": {
+    "title": "Like vmx? Support the project",
+    "desc": "vmx is 100% free and MIT open source. If it saves you CI minutes, buy me a coffee on GitHub Sponsors or leave a star on the repository.",
+    "sponsor": "Buy me a coffee",
+    "star": "Star on GitHub"
+  },
   "footer": {
     "tagline": "Ephemeral local CI runners inside isolated microVMs.",
     "docs": "Docs",
