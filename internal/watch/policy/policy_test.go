@@ -36,6 +36,9 @@ func TestAllowedPolicies(t *testing.T) {
 	if Allowed(ctx, srv.URL, "t", "o/r", RunMeta{ID: 9, Event: "pull_request_target", HeadRepo: "attacker/r", Actor: "alysnnix"}, "alysnnix", optIn, &buf) {
 		t.Fatal("opt-in must not let a fork through")
 	}
+	if Allowed(ctx, srv.URL, "t", "o/r", RunMeta{ID: 10, Event: "pull_request_target", Actor: "alysnnix"}, "alysnnix", optIn, &buf) {
+		t.Fatal("a pull request with no head repository must count as a fork")
+	}
 	if Allowed(ctx, srv.URL, "t", "o/r", RunMeta{ID: 2, Event: "workflow_run", HeadSHA: "signed-by-aly", Actor: "alysnnix"}, "alysnnix", Rules{}, &buf) {
 		t.Fatal("workflow_run must be blocked by default")
 	}
