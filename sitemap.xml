@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://vmx.aly.run/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vmx.aly.run/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://vmx.aly.run/zh-cn/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://vmx.aly.run/pt-br/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://vmx.aly.run/ja/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vmx.aly.run/"/>
+  </url>
+  <url>
+    <loc>https://vmx.aly.run/zh-cn/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vmx.aly.run/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://vmx.aly.run/zh-cn/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://vmx.aly.run/pt-br/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://vmx.aly.run/ja/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vmx.aly.run/"/>
+  </url>
+  <url>
+    <loc>https://vmx.aly.run/pt-br/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vmx.aly.run/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://vmx.aly.run/zh-cn/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://vmx.aly.run/pt-br/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://vmx.aly.run/ja/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vmx.aly.run/"/>
+  </url>
+  <url>
+    <loc>https://vmx.aly.run/ja/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vmx.aly.run/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://vmx.aly.run/zh-cn/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://vmx.aly.run/pt-br/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://vmx.aly.run/ja/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vmx.aly.run/"/>
+  </url>
+  <url>
+    <loc>https://vmx.aly.run/docs/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vmx.aly.run/docs/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://vmx.aly.run/zh-cn/docs/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://vmx.aly.run/pt-br/docs/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://vmx.aly.run/ja/docs/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vmx.aly.run/docs/"/>
+  </url>
+  <url>
+    <loc>https://vmx.aly.run/zh-cn/docs/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vmx.aly.run/docs/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://vmx.aly.run/zh-cn/docs/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://vmx.aly.run/pt-br/docs/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://vmx.aly.run/ja/docs/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vmx.aly.run/docs/"/>
+  </url>
+  <url>
+    <loc>https://vmx.aly.run/pt-br/docs/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vmx.aly.run/docs/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://vmx.aly.run/zh-cn/docs/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://vmx.aly.run/pt-br/docs/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://vmx.aly.run/ja/docs/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vmx.aly.run/docs/"/>
+  </url>
+  <url>
+    <loc>https://vmx.aly.run/ja/docs/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vmx.aly.run/docs/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://vmx.aly.run/zh-cn/docs/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://vmx.aly.run/pt-br/docs/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://vmx.aly.run/ja/docs/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vmx.aly.run/docs/"/>
+  </url>
+  <url>
+    <loc>https://vmx.aly.run/llms.txt</loc>
+  </url>
+</urlset>

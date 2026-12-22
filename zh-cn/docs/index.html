@@ -1,0 +1,758 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>文档 - vmx v1.1.0</title><meta name="description" content="vmx 完整技术文档：通用 Linux 与 Home Manager 安装、vmx init、CLI 命令参考、安全隔离模型与多平台控制平面。"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><link rel="canonical" href="https://vmx.aly.run/zh-cn/docs/"><link rel="alternate" hreflang="en" href="https://vmx.aly.run/docs/"><link rel="alternate" hreflang="zh-CN" href="https://vmx.aly.run/zh-cn/docs/"><link rel="alternate" hreflang="pt-BR" href="https://vmx.aly.run/pt-br/docs/"><link rel="alternate" hreflang="ja" href="https://vmx.aly.run/ja/docs/"><link rel="alternate" hreflang="x-default" href="https://vmx.aly.run/docs/"><meta property="og:type" content="article"><meta property="og:site_name" content="vmx"><meta property="og:title" content="文档 - vmx v1.1.0"><meta property="og:description" content="vmx 完整技术文档：通用 Linux 与 Home Manager 安装、vmx init、CLI 命令参考、安全隔离模型与多平台控制平面。"><meta property="og:url" content="https://vmx.aly.run/zh-cn/docs/"><meta property="og:locale" content="zh_CN"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:image" content="https://vmx.aly.run/assets/og/zh-cn.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="文档 - vmx v1.1.0"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="文档 - vmx v1.1.0"><meta name="twitter:description" content="vmx 完整技术文档：通用 Linux 与 Home Manager 安装、vmx init、CLI 命令参考、安全隔离模型与多平台控制平面。"><meta name="twitter:image" content="https://vmx.aly.run/assets/og/zh-cn.png"><link rel="manifest" href="/site.webmanifest"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23000000' stroke='%23313131' stroke-width='2'/%3E%3Cpath d='M7 11l4.5 10h2L18 11m3 10l4-5-4-5m4 5l4 5m-4-5l4-5' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600&display=swap" rel="stylesheet"><script>
+    (function(){try{var s=localStorage.getItem('vmx-theme');var t=(s==='light'||s==='dark')?s:(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;}catch(e){}})();
+  </script><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"vmx","headline":"文档 - vmx v1.1.0","inLanguage":"zh-CN","applicationCategory":"DeveloperApplication","operatingSystem":"Linux","softwareVersion":"1.1.0","license":"https://opensource.org/licenses/MIT","url":"https://vmx.aly.run/zh-cn/docs/","downloadUrl":"https://github.com/alysnnix/vmx/releases/tag/v1.1.0","description":"vmx 完整技术文档：通用 Linux 与 Home Manager 安装、vmx init、CLI 命令参考、安全隔离模型与多平台控制平面。","image":"https://vmx.aly.run/assets/og/zh-cn.png"}</script><link rel="stylesheet" href="/_astro/DocsPage.B3Y00t_s.css"><link rel="stylesheet" href="/_astro/Footer.DnGFxCrI.css"></head><body><a class="skip-link button-sm" href="#main">Skip to content</a><div class="nav-wrap"><nav class="nav-bar" aria-label="Primary"><a class="nav-brand" href="/zh-cn/"><span class="nav-dot" aria-hidden="true"></span><span>vmx</span></a><ul class="nav-links"><li><a class="nav-link title-4" href="/zh-cn/#install">Install</a></li><li><a class="nav-link title-4" href="/zh-cn/#quickstart">快速开始</a></li><li><a class="nav-link title-4" href="/zh-cn/docs/" aria-current="page">文档</a></li><li><a class="nav-link title-4" href="/llms.txt">llms.txt</a></li></ul><div class="nav-actions"><div class="lang-switch" role="navigation" aria-label="选择语言"><a href="/docs/" class="lang-btn caption-5" hreflang="en" title="English" data-lang-switch="en">EN</a><a href="/zh-cn/docs/" class="lang-btn caption-5 active" hreflang="zh-CN" title="简体中文" data-lang-switch="zh-cn">中文</a><a href="/pt-br/docs/" class="lang-btn caption-5" hreflang="pt-BR" title="Portugues" data-lang-switch="pt-br">PT</a><a href="/ja/docs/" class="lang-btn caption-5" hreflang="ja" title="日本語" data-lang-switch="ja">日本語</a></div><button class="theme-toggle" type="button" aria-label="切换浅色或深色主题" title="切换浅色或深色主题"><svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg><svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button><a class="nav-github button-sm" href="https://github.com/alysnnix/vmx" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.59 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.3 9.3 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.27 10.27 0 0 0 22 12.25C22 6.59 17.52 2 12 2Z"></path></svg><span>GitHub</span></a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Toggle navigation menu"><span class="menu-lines" aria-hidden="true"><span class="menu-line"></span><span class="menu-line"></span></span></button></div></nav></div><div id="mobile-menu" class="mobile-menu" aria-hidden="true"><ul class="mobile-menu-list"><li class="mobile-menu-item"><a class="mobile-menu-link heading-3" href="/zh-cn/#install">Install</a></li><li class="mobile-menu-item"><a class="mobile-menu-link heading-3" href="/zh-cn/#quickstart">快速开始</a></li><li class="mobile-menu-item"><a class="mobile-menu-link heading-3" href="/zh-cn/docs/">文档</a></li><li class="mobile-menu-item"><a class="mobile-menu-link heading-3" href="/llms.txt">llms.txt</a></li><li class="mobile-menu-item"><a class="mobile-menu-link heading-3" href="https://github.com/alysnnix/vmx" target="_blank" rel="noopener noreferrer">GitHub</a></li><li class="mobile-menu-item mobile-langs"><a href="/docs/" class="lang-btn button-sm" hreflang="en" data-lang-switch="en">EN</a><a href="/zh-cn/docs/" class="lang-btn button-sm active" hreflang="zh-CN" data-lang-switch="zh-cn">中文</a><a href="/pt-br/docs/" class="lang-btn button-sm" hreflang="pt-BR" data-lang-switch="pt-br">PT</a><a href="/ja/docs/" class="lang-btn button-sm" hreflang="ja" data-lang-switch="ja">日本語</a></li></ul></div><script type="module">var e=()=>{let e=window.location.hash;document.querySelectorAll(`[data-lang-switch]`).forEach(t=>{let n=t.dataset.baseHref||t.getAttribute(`href`)||`/`;t.dataset.baseHref=n,t.setAttribute(`href`,e&&e.length>1?n+e:n)})};e(),window.addEventListener(`hashchange`,e),document.addEventListener(`click`,e=>{let t=e.target?.closest(`[data-lang-switch]`);if(!t)return;let n=window.location.hash;if(n&&n.length>1){e.preventDefault();let r=t.dataset.baseHref||t.getAttribute(`href`)?.split(`#`)[0]||`/`;window.location.assign(r+n)}});</script><div class="container"><div class="docs-shell"><aside class="docs-sidebar" aria-label="Documentation table of contents"><p class="toc-heading caption-4">本页目录</p><ul class="toc-list"><li><a class="toc-link title-4" href="#install">安装指南</a></li><li><a class="toc-link title-4" href="#getting-started">快速开始</a></li><li><a class="toc-link title-4" href="#commands">CLI 命令参考</a><ul class="toc-sublist"><li><a class="toc-sublink" href="#cmd-doctor">vmx doctor</a></li><li><a class="toc-sublink" href="#cmd-image-pull">vmx image pull</a></li><li><a class="toc-sublink" href="#cmd-image-build">vmx image build</a></li><li><a class="toc-sublink" href="#cmd-setup">vmx setup</a></li><li><a class="toc-sublink" href="#cmd-watch">vmx watch</a></li><li><a class="toc-sublink" href="#cmd-list">vmx list</a></li><li><a class="toc-sublink" href="#cmd-rm">vmx rm</a></li><li><a class="toc-sublink" href="#cmd-run">vmx run</a></li><li><a class="toc-sublink" href="#cmd-up">vmx up</a></li><li><a class="toc-sublink" href="#cmd-version">vmx version</a></li></ul></li><li><a class="toc-link title-4" href="#security">安全与隔离模型</a></li><li><a class="toc-link title-4" href="#control-plane">控制平面与团队模式</a></li><li><a class="toc-link title-4" href="#ai-agents">AI Agent 指南 (llms.txt)</a></li></ul><div class="toc-divider" aria-hidden="true"></div><ul class="toc-list"><li><a class="toc-link caption-2" href="/llms.txt">原始 llms.txt</a></li><li><a class="toc-link caption-2" href="https://github.com/alysnnix/vmx/releases/tag/v1.1.0" target="_blank" rel="noopener noreferrer">发布版本 v1.1.0</a></li></ul></aside><main id="main" class="docs-main"><header class="docs-header"><h1 class="heading-1 docs-title">技术文档</h1><p class="body-3 docs-lead">在自己的 Linux 机器上通过一次性 Cloud Hypervisor 微虚拟机运行 GitHub、GitLab、Gitea/Forgejo 与 Bitbucket CI 任务：约 2 秒冷启动、100% 无 root 网络隔离、预装 Docker Engine 与三层身份校验。</p><div class="docs-meta"><span class="meta-pill">v1.1.0</span><span class="meta-pill">GitHub / GitLab / Gitea / Bitbucket</span><span class="meta-pill">Linux x86_64 &amp; arm64 + KVM</span><span class="meta-pill">0 sudo at runtime</span><a class="meta-pill" href="/llms.txt">llms.txt</a></div><p class="body-6" style="margin-top: 16px; color: var(--text-muted);">导航与概览已本地化为简体中文；详细 CLI 参数与技术参考保持英文原文以保证与最新版本严格一致。</p></header><details class="mobile-toc"><summary class="mobile-toc-summary title-4"><span>本页目录</span><svg class="mobile-toc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></summary><div class="mobile-toc-body"><ul class="toc-list"><li><a class="toc-link title-4" href="#install">安装指南</a></li><li><a class="toc-link title-4" href="#getting-started">快速开始</a></li><li><a class="toc-link title-4" href="#commands">CLI 命令参考</a></li><li><a class="toc-link title-4" href="#security">安全与隔离模型</a></li><li><a class="toc-link title-4" href="#control-plane">控制平面与团队模式</a></li><li><a class="toc-link title-4" href="#ai-agents">AI Agent 指南 (llms.txt)</a></li></ul></div></details><!-- 1. INSTALL -->
+        <section id="install" class="doc-section">
+          <h2 class="heading-4 doc-section-title">Install</h2>
+          <p class="body-3 doc-section-lead">
+            Install on any Linux distribution without Nix, bundle all runtime dependencies with Nix flakes, or download prebuilt <code class="inline-code" translate="no">v1.0.1</code> binaries directly.
+          </p>
+
+          <div class="surface-card">
+            <div class="tabs-header">
+              <h3 class="title-3">Choose installation method</h3>
+              <div class="tablist" role="tablist" aria-label="Installation method">
+                <button
+                  id="tab-linux"
+                  class="tab-btn button-sm"
+                  type="button"
+                  role="tab"
+                  aria-selected="true"
+                  aria-controls="panel-linux"
+                  tabindex="0"
+                >Linux (Universal)</button>
+                <button
+                  id="tab-nix"
+                  class="tab-btn button-sm"
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  aria-controls="panel-nix"
+                  tabindex="-1"
+                >Nix (Flakes)</button>
+              </div>
+            </div>
+
+            <div id="panel-linux" class="tab-panel" role="tabpanel" aria-labelledby="tab-linux">
+              <p class="body-6" style="color: var(--text-secondary);">
+                Works on Ubuntu/Debian (<code class="inline-code" translate="no">apt</code>), Fedora (<code class="inline-code" translate="no">dnf</code>), Arch (<code class="inline-code" translate="no">pacman</code>), openSUSE (<code class="inline-code" translate="no">zypper</code>), and Alpine (<code class="inline-code" translate="no">apk</code>). Verifies SHA-256 checksums automatically. Pass <code class="inline-code" translate="no">--install-deps</code> to auto-install host dependencies (<code class="inline-code" translate="no">passt</code>, <code class="inline-code" translate="no">nftables</code>, <code class="inline-code" translate="no">xorriso</code>, <code class="inline-code" translate="no">qemu-utils</code>).
+              </p>
+              <div class="code-box">
+                <div class="code-box-head">
+                  <span class="code-filename caption-4">universal linux installer</span>
+                  <button class="copy-btn caption-4" type="button" data-copy="curl -fsSL https://raw.githubusercontent.com/alysnnix/vmx/main/scripts/install.sh | sh" aria-label="Copy Linux install command">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="9" width="13" height="13" rx="2"/>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                    </svg>
+                    <span class="copy-label">Copy</span>
+                  </button>
+                </div>
+                <pre class="code-pre" translate="no"><span class="cmd-prompt">$ </span>curl -fsSL https://raw.githubusercontent.com/alysnnix/vmx/main/scripts/install.sh | sh
+
+<span class="code-muted"># Auto-install host dependencies across apt, dnf, pacman, zypper, apk</span>
+<span class="cmd-prompt">$ </span>curl -fsSL https://raw.githubusercontent.com/alysnnix/vmx/main/scripts/install.sh | sh -s -- --install-deps</pre>
+              </div>
+            </div>
+
+            <div id="panel-nix" class="tab-panel" role="tabpanel" aria-labelledby="tab-nix" hidden>
+              <p class="body-6" style="color: var(--text-secondary);">
+                Recommended on Nix and NixOS. Wraps <code class="inline-code" translate="no">vmx</code> with all runtime dependencies (<code class="inline-code" translate="no">cloud-hypervisor</code>, <code class="inline-code" translate="no">pasta</code>, <code class="inline-code" translate="no">nft</code>, <code class="inline-code" translate="no">xorriso</code>, <code class="inline-code" translate="no">qemu-img</code>) prebundled.
+              </p>
+              <div class="code-box">
+                <div class="code-box-head">
+                  <span class="code-filename caption-4">shell (Nix installer script)</span>
+                  <button class="copy-btn caption-4" type="button" data-copy="curl -fsSL https://raw.githubusercontent.com/alysnnix/vmx/main/scripts/install-nix.sh | sh" aria-label="Copy Nix installer script command">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="9" width="13" height="13" rx="2"/>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                    </svg>
+                    <span class="copy-label">Copy</span>
+                  </button>
+                </div>
+                <pre class="code-pre" translate="no"><span class="cmd-prompt">$ </span>curl -fsSL https://raw.githubusercontent.com/alysnnix/vmx/main/scripts/install-nix.sh | sh</pre>
+              </div>
+
+              <div class="code-box">
+                <div class="code-box-head">
+                  <span class="code-filename caption-4">nix profile</span>
+                  <button class="copy-btn caption-4" type="button" data-copy="nix profile install github:alysnnix/vmx" aria-label="Copy nix profile install command">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="9" width="13" height="13" rx="2"/>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                    </svg>
+                    <span class="copy-label">Copy</span>
+                  </button>
+                </div>
+                <pre class="code-pre" translate="no"><span class="code-muted"># Install into your profile</span>
+<span class="cmd-prompt">$ </span>nix profile install github:alysnnix/vmx
+
+<span class="code-muted"># Or run without installing</span>
+<span class="cmd-prompt">$ </span>nix run github:alysnnix/vmx -- doctor</pre>
+              </div>
+
+              <div class="code-box">
+                <div class="code-box-head">
+                  <span class="code-filename caption-4">home-manager (home.nix)</span>
+                  <button class="copy-btn caption-4" type="button" data-copy="imports = [ inputs.vmx.homeManagerModules.default ];&#10;programs.vmx.enable = true;" aria-label="Copy Home Manager snippet">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="9" width="13" height="13" rx="2"/>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                    </svg>
+                    <span class="copy-label">Copy</span>
+                  </button>
+                </div>
+                <pre class="code-pre" translate="no"><span class="code-muted"># flake.nix: inputs.vmx.url = "github:alysnnix/vmx";</span>
+imports = [ inputs.vmx.homeManagerModules.default ];
+
+programs.vmx = {
+  enable = true;
+  <span class="code-muted"># Optional systemd user services (Linux):</span>
+  <span class="code-muted"># watch = { enable = true; repo = "owner/repo"; };</span>
+  <span class="code-muted"># daemon = { enable = true; server = "https://vmx.example.com"; tokenFile = /run/secrets/vmx-token; };</span>
+};</pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="download-header">
+            <h3 id="direct-downloads" class="heading-6">Direct v1.0.1 binary downloads</h3>
+            <a class="checksum-link caption-4" href="https://github.com/alysnnix/vmx/releases/download/v1.0.1/checksums.txt" target="_blank" rel="noopener noreferrer">SHA-256 checksums.txt</a>
+          </div>
+
+          <div class="download-grid">
+            <a class="download-card" href="https://github.com/alysnnix/vmx/releases/download/v1.0.1/vmx-linux-amd64" target="_blank" rel="noopener noreferrer">
+              <div class="download-info">
+                <span class="download-title title-4">Linux x86_64</span>
+                <span class="download-file caption-5">vmx-linux-amd64</span>
+              </div>
+              <svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+            </a>
+
+            <a class="download-card" href="https://github.com/alysnnix/vmx/releases/download/v1.0.1/vmx-linux-arm64" target="_blank" rel="noopener noreferrer">
+              <div class="download-info">
+                <span class="download-title title-4">Linux arm64</span>
+                <span class="download-file caption-5">vmx-linux-arm64</span>
+              </div>
+              <svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+            </a>
+
+            <a class="download-card" href="https://github.com/alysnnix/vmx/releases/download/v1.0.1/vmx-server-linux-amd64" target="_blank" rel="noopener noreferrer">
+              <div class="download-info">
+                <span class="download-title title-4">Linux Server (Control Plane)</span>
+                <span class="download-file caption-5">vmx-server-linux-amd64</span>
+              </div>
+              <svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+            </a>
+
+            <a class="download-card" href="https://github.com/alysnnix/vmx/releases/download/v1.0.1/vmx-server-linux-arm64" target="_blank" rel="noopener noreferrer">
+              <div class="download-info">
+                <span class="download-title title-4">Linux Server arm64</span>
+                <span class="download-file caption-5">vmx-server-linux-arm64</span>
+              </div>
+              <svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+            </a>
+          </div>
+
+          <h3 id="prerequisites" class="heading-6 doc-h3">Prerequisites &amp; KVM verification</h3>
+          <ul class="doc-list body-6">
+            <li><strong>Host OS:</strong> Linux <code class="inline-code" translate="no">x86_64</code> with KVM enabled (<code class="inline-code" translate="no">/dev/kvm</code> readable and writable by your user; zero <code class="inline-code" translate="no">sudo</code> required at runtime).</li>
+            <li><strong>GitHub CLI (<code class="inline-code" translate="no">gh</code>):</strong> authenticated with <code class="inline-code" translate="no">gh auth login</code> (scopes: <code class="inline-code" translate="no">repo</code>, <code class="inline-code" translate="no">workflow</code>), or <code class="inline-code" translate="no">GITHUB_TOKEN</code> / <code class="inline-code" translate="no">GH_TOKEN</code> exported in your environment.</li>
+          </ul>
+
+          <p class="body-6 doc-p">
+            Check <code class="inline-code" translate="no">/dev/kvm</code> permissions. If your user cannot read and write it, add yourself to the <code class="inline-code" translate="no">kvm</code> group and start a new login session.
+          </p>
+
+          <div class="code-box">
+            <div class="code-box-head">
+              <span class="code-filename caption-4">verify KVM &amp; runtime binaries</span>
+              <button class="copy-btn caption-4" type="button" data-copy="ls -la /dev/kvm && vmx doctor" aria-label="Copy KVM and doctor verification command">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <span class="copy-label">Copy</span>
+              </button>
+            </div>
+            <pre class="code-pre" translate="no"><span class="cmd-prompt">$ </span>ls -la /dev/kvm
+<span class="cmd-prompt">$ </span>vmx doctor</pre>
+          </div>
+
+          <div class="code-box">
+            <div class="code-box-head">
+              <span class="code-filename caption-4">expected vmx doctor output</span>
+              <button class="copy-btn caption-4" type="button" data-copy="[OK     ] /dev/kvm           accessible read-write
+[OK     ] cloud-hypervisor   /nix/store/.../bin/cloud-hypervisor
+[OK     ] pasta              /nix/store/.../bin/pasta
+[OK     ] nft                /nix/store/.../bin/nft
+[OK     ] xorriso            /nix/store/.../bin/xorriso
+[OK     ] qemu-img           /nix/store/.../bin/qemu-img" aria-label="Copy expected vmx doctor output">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <span class="copy-label">Copy</span>
+              </button>
+            </div>
+            <pre class="code-pre" translate="no"><span class="code-ok">[OK     ]</span> /dev/kvm           accessible read-write
+<span class="code-ok">[OK     ]</span> cloud-hypervisor   /nix/store/.../bin/cloud-hypervisor
+<span class="code-ok">[OK     ]</span> pasta              /nix/store/.../bin/pasta
+<span class="code-ok">[OK     ]</span> nft                /nix/store/.../bin/nft
+<span class="code-ok">[OK     ]</span> xorriso            /nix/store/.../bin/xorriso
+<span class="code-ok">[OK     ]</span> qemu-img           /nix/store/.../bin/qemu-img</pre>
+          </div>
+        </section>
+
+        <!-- 2. GETTING STARTED -->
+        <section id="getting-started" class="doc-section">
+          <h2 class="heading-4 doc-section-title">Getting Started</h2>
+          <p class="body-3 doc-section-lead">
+            Go from a fresh install to running live GitHub Actions jobs locally in three steps, with no server required.
+          </p>
+
+          <h3 class="heading-6 doc-h3">1. Bake a dedicated repository image</h3>
+          <p class="body-6 doc-p">
+            Run <code class="inline-code" translate="no">vmx setup</code> against your repository URL or <code class="inline-code" translate="no">owner/repo</code> slug:
+          </p>
+          <div class="code-box">
+            <div class="code-box-head">
+              <span class="code-filename caption-4">shell</span>
+              <button class="copy-btn caption-4" type="button" data-copy="vmx setup https://github.com/owner/repo" aria-label="Copy vmx setup command">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <span class="copy-label">Copy</span>
+              </button>
+            </div>
+            <pre class="code-pre" translate="no"><span class="cmd-prompt">$ </span>vmx setup https://github.com/owner/repo</pre>
+          </div>
+
+          <ol class="doc-ol body-6">
+            <li><span>Downloads <code class="inline-code" translate="no">hypervisor-fw</code> and the Ubuntu 24.04 minimal cloud image (cached in <code class="inline-code" translate="no">~/.local/share/vmx/images/</code>).</span></li>
+            <li><span>Builds the base runner image (<code class="inline-code" translate="no">vmx-runner-ubuntu-24.04.raw</code>) containing Docker Engine, <code class="inline-code" translate="no">docker-buildx</code>, GitHub Actions Runner, and the <code class="inline-code" translate="no">job-started.sh</code> actor hook.</span></li>
+            <li><span>Inspects <code class="inline-code" translate="no">owner/repo</code> root files and <code class="inline-code" translate="no">.github/workflows/*.yml</code>, detects toolchains (Go, Node, pnpm, Bun, Yarn, Rust, Python, Docker), and bakes <code class="inline-code" translate="no">repo-owner-repo.raw</code>.</span></li>
+          </ol>
+
+          <p class="body-6 doc-p">
+            Inspect all local images and their actual sparse disk usage at any time with <code class="inline-code" translate="no">vmx list</code>:
+          </p>
+          <div class="code-box">
+            <div class="code-box-head">
+              <span class="code-filename caption-4">shell</span>
+              <button class="copy-btn caption-4" type="button" data-copy="vmx list" aria-label="Copy vmx list command">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <span class="copy-label">Copy</span>
+              </button>
+            </div>
+            <pre class="code-pre" translate="no"><span class="cmd-prompt">$ </span>vmx list</pre>
+          </div>
+
+          <h3 class="heading-6 doc-h3">2. Update runs-on in your workflow</h3>
+          <p class="body-6 doc-p">
+            Replace <code class="inline-code" translate="no">runs-on: ubuntu-latest</code> in <code class="inline-code" translate="no">.github/workflows/*.yml</code> with this single line. While your machine is online, jobs route to <code class="inline-code" translate="no">vmx-&lt;your-login&gt;</code>. When you stop <code class="inline-code" translate="no">vmx</code>, jobs automatically fall back to <code class="inline-code" translate="no">ubuntu-latest</code>.
+          </p>
+          <div class="code-box">
+            <div class="code-box-head">
+              <span class="code-filename caption-4">.github/workflows/ci.yml</span>
+              <button
+                class="copy-btn caption-4"
+                type="button"
+                data-copy="jobs:
+  ci:
+    runs-on: ${{ vars[format('VMX_{0}', github.actor)] || 'ubuntu-latest' }}"
+                aria-label="Copy workflow runs-on snippet"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <span class="copy-label">Copy</span>
+              </button>
+            </div>
+            <pre class="code-pre" translate="no"><span class="code-muted"># Or run `vmx init` (or `vmx init --solo`) in your repo</span>
+<span class="code-key">jobs:</span>
+  <span class="code-key">ci:</span>
+    <span class="code-key">runs-on:</span> ${{ vars[format('VMX_{0}', github.actor)] || 'ubuntu-latest' }}
+    <span class="code-muted"># Solo shorthand: runs-on: ${{ vars.VMX_RUNNER || 'ubuntu-latest' }}</span></pre>
+          </div>
+
+          <h3 class="heading-6 doc-h3">3. Watch your repository</h3>
+          <p class="body-6 doc-p">
+            Start watching locally. <code class="inline-code" translate="no">vmx watch</code> adds your GitHub login to <code class="inline-code" translate="no">vars.VMX_ONLINE</code>, polls for queued jobs triggered by your account, generates ephemeral JIT runner tokens, executes each job in a fresh microVM (~2s cold boot, actor verified via <code class="inline-code" translate="no">ACTIONS_RUNNER_HOOK_JOB_STARTED</code>, disk deleted on exit), and removes your login cleanly on <code class="inline-code" translate="no">Ctrl+C</code>.
+          </p>
+          <div class="code-box">
+            <div class="code-box-head">
+              <span class="code-filename caption-4">shell</span>
+              <button class="copy-btn caption-4" type="button" data-copy="vmx watch owner/repo" aria-label="Copy vmx watch command">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <span class="copy-label">Copy</span>
+              </button>
+            </div>
+            <pre class="code-pre" translate="no"><span class="cmd-prompt">$ </span>vmx watch owner/repo</pre>
+          </div>
+
+          <h3 class="heading-6 doc-h3">Cleaning up disk space</h3>
+          <p class="body-6 doc-p">
+            Every repository image is self-contained. If you do not need to bake new repository images right away, delete the base and runner images to reclaim ~2.3 GiB, or delete specific repo images with <code class="inline-code" translate="no">vmx rm</code>.
+          </p>
+          <div class="code-box">
+            <div class="code-box-head">
+              <span class="code-filename caption-4">shell</span>
+              <button class="copy-btn caption-4" type="button" data-copy="vmx rm ubuntu-24.04-base vmx-runner-ubuntu-24.04" aria-label="Copy base image cleanup command">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <span class="copy-label">Copy</span>
+              </button>
+            </div>
+            <pre class="code-pre" translate="no"><span class="code-muted"># Reclaim ~2.3 GiB while keeping baked repo images</span>
+<span class="cmd-prompt">$ </span>vmx rm ubuntu-24.04-base vmx-runner-ubuntu-24.04
+
+<span class="code-muted"># Remove one repository image or clear all images</span>
+<span class="cmd-prompt">$ </span>vmx rm owner/repo
+<span class="cmd-prompt">$ </span>vmx rm --all</pre>
+          </div>
+        </section>
+
+        <!-- 3. CLI COMMAND REFERENCE -->
+        <section id="commands" class="doc-section">
+          <h2 class="heading-4 doc-section-title">CLI Command Reference</h2>
+          <p class="body-3 doc-section-lead">
+            Every <code class="inline-code" translate="no">vmx</code> subcommand, flag, default value, alias, and environment variable override.
+          </p>
+
+          <div class="cmd-list">
+            <article id="cmd-doctor" class="cmd-card">
+              <div class="cmd-card-head">
+                <h3 class="cmd-sig" translate="no">vmx doctor</h3>
+              </div>
+              <p class="body-6" style="color: var(--text-secondary);">
+                Checks <code class="inline-code" translate="no">/dev/kvm</code> read/write access and verifies that <code class="inline-code" translate="no">cloud-hypervisor</code>, <code class="inline-code" translate="no">pasta</code>, <code class="inline-code" translate="no">nft</code>, <code class="inline-code" translate="no">xorriso</code>, and <code class="inline-code" translate="no">qemu-img</code> are available.
+              </p>
+              <ul class="flag-list body-6">
+                <li><code class="flag-name" translate="no">VMX_CH_BIN</code><span>Override path to the <code class="inline-code" translate="no">cloud-hypervisor</code> binary.</span></li>
+                <li><code class="flag-name" translate="no">VMX_PASTA_BIN</code><span>Override path to the <code class="inline-code" translate="no">pasta</code> binary.</span></li>
+                <li><code class="flag-name" translate="no">VMX_NFT_BIN</code><span>Override path to the <code class="inline-code" translate="no">nft</code> binary.</span></li>
+                <li><code class="flag-name" translate="no">VMX_XORRISO_BIN</code><span>Override path to the <code class="inline-code" translate="no">xorriso</code> binary.</span></li>
+                <li><code class="flag-name" translate="no">VMX_QEMU_IMG_BIN</code><span>Override path to the <code class="inline-code" translate="no">qemu-img</code> binary.</span></li>
+              </ul>
+            </article>
+
+            <article id="cmd-image-pull" class="cmd-card">
+              <div class="cmd-card-head">
+                <h3 class="cmd-sig" translate="no">vmx image pull <span class="cmd-arg">[--force]</span></h3>
+              </div>
+              <p class="body-6" style="color: var(--text-secondary);">
+                Downloads <code class="inline-code" translate="no">hypervisor-fw</code> and the stock Ubuntu 24.04 minimal cloud image into <code class="inline-code" translate="no">~/.local/share/vmx/images/</code>.
+              </p>
+              <ul class="flag-list body-6">
+                <li><code class="flag-name" translate="no">--force</code><span>Re-download firmware and base image even if already cached.</span></li>
+              </ul>
+            </article>
+
+            <article id="cmd-image-build" class="cmd-card">
+              <div class="cmd-card-head">
+                <h3 class="cmd-sig" translate="no">vmx image build <span class="cmd-arg">[flags]</span></h3>
+              </div>
+              <p class="body-6" style="color: var(--text-secondary);">
+                Provisions <code class="inline-code" translate="no">~/.local/share/vmx/images/vmx-runner-ubuntu-24.04.raw</code> inside a rootless Cloud Hypervisor microVM with Docker Engine, <code class="inline-code" translate="no">docker-buildx</code>, GitHub Actions Runner, common build tools, and <code class="inline-code" translate="no">/opt/vmx/job-started.sh</code>.
+              </p>
+              <ul class="flag-list body-6">
+                <li><code class="flag-name" translate="no">--runner-version &lt;ver&gt;</code><span>GitHub Actions Runner version (default <code class="inline-code" translate="no">2.339.1</code>).</span></li>
+                <li><code class="flag-name" translate="no">--disk &lt;GiB&gt;</code><span>Disk size in GiB (default <code class="inline-code" translate="no">10</code>).</span></li>
+                <li><code class="flag-name" translate="no">--force</code><span>Rebuild even if the runner image already exists.</span></li>
+              </ul>
+            </article>
+
+            <article id="cmd-init" class="cmd-card">
+              <div class="cmd-card-head">
+                <h3 class="cmd-sig" translate="no">vmx init <span class="cmd-arg">[--solo] [--dry-run] [--dir &lt;path&gt;]</span></h3>
+              </div>
+              <p class="body-6" style="color: var(--text-secondary);">
+                Scans <code class="inline-code" translate="no">.github/workflows/*.yml</code> and rewrites eligible Linux <code class="inline-code" translate="no">runs-on:</code> lines to the concise <code class="inline-code" translate="no">vars[format('VMX_{0}', github.actor)] || 'ubuntu-latest'</code> expression (or <code class="inline-code" translate="no">vars.VMX_RUNNER || 'ubuntu-latest'</code> with <code class="inline-code" translate="no">--solo</code>). Leaves macOS and Windows jobs untouched.
+              </p>
+              <ul class="flag-list body-6">
+                <li><code class="flag-name" translate="no">--solo</code><span>Use the 50-character solo shorthand (<code class="inline-code" translate="no">vars.VMX_RUNNER</code>).</span></li>
+                <li><code class="flag-name" translate="no">--dry-run</code><span>Preview which files would be updated without writing.</span></li>
+                <li><code class="flag-name" translate="no">--dir &lt;path&gt;</code><span>Repository root directory (default <code class="inline-code" translate="no">.</code>).</span></li>
+              </ul>
+            </article>
+
+            <article id="cmd-setup" class="cmd-card">
+              <div class="cmd-card-head">
+                <h3 class="cmd-sig" translate="no">vmx setup <span class="cmd-arg">[flags] &lt;repo-url | owner/repo&gt;</span></h3>
+              </div>
+              <p class="body-6" style="color: var(--text-secondary);">
+                Inspects any GitHub, GitLab, Gitea/Forgejo, Bitbucket, or self-hosted Git repository URL, detects its build and test stack, and bakes a dedicated image at <code class="inline-code" translate="no">~/.local/share/vmx/images/repo-&lt;owner&gt;-&lt;repo&gt;.raw</code>.
+              </p>
+              <ul class="flag-list body-6">
+                <li><code class="flag-name" translate="no">--force</code><span>Rebuild even if the repository image already exists.</span></li>
+                <li><code class="flag-name" translate="no">--disk &lt;GiB&gt;</code><span>Disk size in GiB (default <code class="inline-code" translate="no">10</code>).</span></li>
+                <li><code class="flag-name" translate="no">--token &lt;tok&gt;</code><span>GitHub token (defaults to <code class="inline-code" translate="no">GITHUB_TOKEN</code>, <code class="inline-code" translate="no">GH_TOKEN</code>, or <code class="inline-code" translate="no">gh auth token</code>).</span></li>
+              </ul>
+            </article>
+
+            <article id="cmd-watch" class="cmd-card">
+              <div class="cmd-card-head">
+                <h3 class="cmd-sig" translate="no">vmx watch <span class="cmd-arg">[flags] &lt;repo-url | owner/repo&gt;</span></h3>
+              </div>
+              <p class="body-6" style="color: var(--text-secondary);">
+                Serverless local mode. Adds your GitHub login to <code class="inline-code" translate="no">vars.VMX_ONLINE</code>, polls queued jobs labeled <code class="inline-code" translate="no">vmx-&lt;login&gt;</code> triggered by your account, generates ephemeral JIT runner configs, and runs each job inside a fresh microVM. Removes your login from <code class="inline-code" translate="no">vars.VMX_ONLINE</code> on <code class="inline-code" translate="no">SIGINT</code>/<code class="inline-code" translate="no">SIGTERM</code>.
+              </p>
+              <ul class="flag-list body-6">
+                <li><code class="flag-name" translate="no">--interval &lt;duration&gt;</code><span>Poll interval (default <code class="inline-code" translate="no">5s</code>).</span></li>
+                <li><code class="flag-name" translate="no">--max-jobs &lt;n&gt;</code><span>Maximum concurrent microVMs (default <code class="inline-code" translate="no">1</code>).</span></li>
+                <li><code class="flag-name" translate="no">--login &lt;user&gt;</code><span>GitHub login (auto-detected if omitted).</span></li>
+                <li><code class="flag-name" translate="no">--cpus &lt;n&gt;</code><span>Per-VM vCPU cap (default <code class="inline-code" translate="no">4</code>).</span></li>
+                <li><code class="flag-name" translate="no">--mem &lt;MiB&gt;</code><span>Per-VM RAM cap in MiB (default <code class="inline-code" translate="no">2048</code>).</span></li>
+                <li><code class="flag-name" translate="no">--disk &lt;GiB&gt;</code><span>Per-VM disk size in GiB (default <code class="inline-code" translate="no">10</code>).</span></li>
+              </ul>
+            </article>
+
+            <article id="cmd-list" class="cmd-card">
+              <div class="cmd-card-head">
+                <h3 class="cmd-sig" translate="no">vmx list</h3>
+                <span class="cmd-alias" translate="no">alias: vmx ls</span>
+              </div>
+              <p class="body-6" style="color: var(--text-secondary);">
+                Lists all local VM images (<code class="inline-code" translate="no">repo</code>, <code class="inline-code" translate="no">runner</code>, <code class="inline-code" translate="no">base</code>) with their associated repository, detected stacks, actual on-disk sparse usage, and modification time.
+              </p>
+            </article>
+
+            <article id="cmd-rm" class="cmd-card">
+              <div class="cmd-card-head">
+                <h3 class="cmd-sig" translate="no">vmx rm <span class="cmd-arg">&lt;name | owner/repo | --all&gt;</span></h3>
+                <span class="cmd-alias" translate="no">alias: vmx delete</span>
+              </div>
+              <p class="body-6" style="color: var(--text-secondary);">
+                Deletes one or more local VM images by image name, <code class="inline-code" translate="no">owner/repo</code>, or <code class="inline-code" translate="no">--all</code>.
+              </p>
+            </article>
+
+            <article id="cmd-run" class="cmd-card">
+              <div class="cmd-card-head">
+                <h3 class="cmd-sig" translate="no">vmx run <span class="cmd-arg">[flags]</span></h3>
+              </div>
+              <p class="body-6" style="color: var(--text-secondary);">
+                Boots a single disposable microVM for either an ad-hoc shell command or a GitHub Actions JIT runner job.
+              </p>
+              <ul class="flag-list body-6">
+                <li><code class="flag-name" translate="no">--cmd &lt;shell&gt;</code><span>Run a shell command inside an isolated microVM.</span></li>
+                <li><code class="flag-name" translate="no">--jit-config &lt;base64&gt;</code><span>Run a GitHub Actions JIT runner job.</span></li>
+                <li><code class="flag-name" translate="no">--expected-actor &lt;login&gt;</code><span>Required when <code class="inline-code" translate="no">--jit-config</code> is set; enforced inside the microVM.</span></li>
+                <li><code class="flag-name" translate="no">--repo &lt;owner/repo&gt;</code><span>Prefer the repo-specific image if built via <code class="inline-code" translate="no">vmx setup</code>.</span></li>
+                <li><code class="flag-name" translate="no">--cpus &lt;n&gt;, --mem &lt;MiB&gt;, --disk &lt;GiB&gt;</code><span>Resource caps (defaults: <code class="inline-code" translate="no">4</code> vCPUs, <code class="inline-code" translate="no">2048</code> MiB RAM, <code class="inline-code" translate="no">10</code> GiB disk).</span></li>
+                <li><code class="flag-name" translate="no">--timeout &lt;duration&gt;</code><span>Hard execution timeout (default <code class="inline-code" translate="no">15m</code>).</span></li>
+                <li><code class="flag-name" translate="no">--verbose</code><span>Print full serial console output.</span></li>
+              </ul>
+            </article>
+
+            <article id="cmd-up" class="cmd-card">
+              <div class="cmd-card-head">
+                <h3 class="cmd-sig" translate="no">vmx up <span class="cmd-arg">[flags]</span></h3>
+              </div>
+              <p class="body-6" style="color: var(--text-secondary);">
+                Starts the persistent local daemon connected to a <code class="inline-code" translate="no">vmx-server</code> control plane over WebSocket (<code class="inline-code" translate="no">ws://</code> or <code class="inline-code" translate="no">wss://</code>).
+              </p>
+              <ul class="flag-list body-6">
+                <li><code class="flag-name" translate="no">--server &lt;url&gt;</code><span>Control plane base URL (env override: <code class="inline-code" translate="no">VMX_SERVER_URL</code>).</span></li>
+                <li><code class="flag-name" translate="no">--token &lt;tok&gt;</code><span>Bearer auth token (env override: <code class="inline-code" translate="no">VMX_AUTH_TOKEN</code>).</span></li>
+                <li><code class="flag-name" translate="no">--login &lt;user&gt;</code><span>Your GitHub login (auto-detected via <code class="inline-code" translate="no">gh</code> if omitted).</span></li>
+                <li><code class="flag-name" translate="no">--max-jobs &lt;n&gt;</code><span>Concurrent microVM slots (default <code class="inline-code" translate="no">1</code>).</span></li>
+              </ul>
+            </article>
+
+            <article id="cmd-version" class="cmd-card">
+              <div class="cmd-card-head">
+                <h3 class="cmd-sig" translate="no">vmx version</h3>
+              </div>
+              <p class="body-6" style="color: var(--text-secondary);">
+                Prints the installed <code class="inline-code" translate="no">vmx</code> CLI version.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <!-- 4. SECURITY & ISOLATION -->
+        <section id="security" class="doc-section">
+          <h2 class="heading-4 doc-section-title">Security &amp; Isolation</h2>
+          <p class="body-3 doc-section-lead">
+            Designed so untrusted or team code never touches your host filesystem, local network, or Tailscale tailnet, and another developer's commits never execute on your machine.
+          </p>
+
+          <h3 class="heading-6 doc-h3">Repo-scoped JIT tokens</h3>
+          <p class="body-6 doc-p">
+            GitHub self-hosted runner labels (such as <code class="inline-code" translate="no">vmx-alysnnix</code>) are not global. Every ephemeral JIT runner token is scoped to a single <code class="inline-code" translate="no">owner/repo</code> that you explicitly watch via <code class="inline-code" translate="no">vmx watch owner/repo</code> or authorize by installing your GitHub App on that repository. If someone puts <code class="inline-code" translate="no">runs-on: vmx-alysnnix</code> in another repository, your machine never hears about it and never issues a runner for it.
+          </p>
+
+          <h3 class="heading-6 doc-h3">3-layer actor enforcement</h3>
+          <p class="body-6 doc-p">
+            Even inside a shared private repository with teammates, <code class="inline-code" translate="no">vmx</code> enforces that only jobs triggered by your own GitHub login execute on your machine:
+          </p>
+
+          <div class="layers-grid">
+            <article class="layer-card">
+              <div class="layer-head">
+                <span class="layer-num">01</span>
+                <h4 class="title-3">Control plane / watcher check</h4>
+              </div>
+              <p class="body-6" style="color: var(--text-secondary);">
+                <code class="inline-code" translate="no">vmx-server</code> and <code class="inline-code" translate="no">vmx watch</code> verify that the webhook <code class="inline-code" translate="no">sender</code> or workflow <code class="inline-code" translate="no">actor</code> / <code class="inline-code" translate="no">triggering_actor</code> matches the <code class="inline-code" translate="no">vmx-&lt;actor&gt;</code> label before ever generating a JIT runner token.
+              </p>
+            </article>
+
+            <article class="layer-card">
+              <div class="layer-head">
+                <span class="layer-num">02</span>
+                <h4 class="title-3">Local daemon check</h4>
+              </div>
+              <p class="body-6" style="color: var(--text-secondary);">
+                <code class="inline-code" translate="no">vmx up</code> rejects any dispatched <code class="inline-code" translate="no">run_job</code> whose <code class="inline-code" translate="no">expected_actor</code> does not match the local user's configured GitHub login.
+              </p>
+            </article>
+
+            <article class="layer-card">
+              <div class="layer-head">
+                <span class="layer-num">03</span>
+                <h4 class="title-3">In-VM hook (<code class="inline-code" translate="no">ACTIONS_RUNNER_HOOK_JOB_STARTED</code>)</h4>
+              </div>
+              <p class="body-6" style="color: var(--text-secondary);">
+                <code class="inline-code" translate="no">/opt/vmx/job-started.sh</code> runs inside the microVM before <code class="inline-code" translate="no">git checkout</code> or any workflow step. If <code class="inline-code" translate="no">GITHUB_ACTOR</code> or <code class="inline-code" translate="no">GITHUB_TRIGGERING_ACTOR</code> does not match <code class="inline-code" translate="no">VMX_EXPECTED_ACTOR</code>, the runner aborts immediately with exit code <code class="inline-code" translate="no">1</code>.
+              </p>
+            </article>
+          </div>
+
+          <h3 class="heading-6 doc-h3">Cloud Hypervisor KVM microVM</h3>
+          <ul class="doc-list body-6">
+            <li><strong>Dedicated Linux kernel per job:</strong> hardware virtualization isolation over KVM, the same security boundary used by AWS Lambda and Firecracker.</li>
+            <li><strong>Disposable sparse disk:</strong> cloned per job into a temporary directory and deleted immediately on exit. Zero host folders (<code class="inline-code" translate="no">virtiofs</code>) or Docker sockets are shared.</li>
+            <li><strong>Resource caps:</strong> vCPU count, RAM, disk size, and hard execution timeouts are enforced per job.</li>
+          </ul>
+
+          <h3 class="heading-6 doc-h3">100% rootless pasta + nftables network isolation</h3>
+          <p class="body-6 doc-p">
+            <code class="inline-code" translate="no">vmx</code> launches an unprivileged user and network namespace via <code class="inline-code" translate="no">pasta --config-net --no-map-gw</code>, creates an isolated <code class="inline-code" translate="no">vm0</code> TAP (<code class="inline-code" translate="no">10.200.0.0/30</code>), and loads an <code class="inline-code" translate="no">nftables</code> policy inside the namespace without touching host interfaces or requiring <code class="inline-code" translate="no">sudo</code>.
+          </p>
+          <p class="body-6 doc-p">
+            The <code class="inline-code" translate="no">input</code> chain drops all packets arriving from <code class="inline-code" translate="no">vm0</code> (blocking host and namespace ports). The <code class="inline-code" translate="no">forward</code> chain drops all private, local, and tailnet ranges below, allowing only public internet egress (NAT) to reach GitHub and package registries:
+          </p>
+
+          <div class="table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th class="title-4" scope="col">Scope</th>
+                  <th class="title-4" scope="col">Blocked CIDRs (nftables forward chain)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="body-5">RFC1918 LAN (IPv4)</td>
+                  <td class="table-mono" translate="no">10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16</td>
+                </tr>
+                <tr>
+                  <td class="body-5">Link-local (IPv4)</td>
+                  <td class="table-mono" translate="no">169.254.0.0/16</td>
+                </tr>
+                <tr>
+                  <td class="body-5">CGNAT / Tailscale (IPv4)</td>
+                  <td class="table-mono" translate="no">100.64.0.0/10</td>
+                </tr>
+                <tr>
+                  <td class="body-5">Loopback (IPv4 / IPv6)</td>
+                  <td class="table-mono" translate="no">127.0.0.0/8, ::1/128</td>
+                </tr>
+                <tr>
+                  <td class="body-5">ULA / Link-local / Tailscale (IPv6)</td>
+                  <td class="table-mono" translate="no">fc00::/7, fe80::/10, fd7a:115c:a1e0::/48</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="heading-6 doc-h3">Honest scope &amp; residual risks</h3>
+          <ul class="doc-list body-6">
+            <li><strong>Public repositories with fork PRs:</strong> avoid running <code class="inline-code" translate="no">vmx</code> on public repos where external contributors can trigger workflows unless you understand the risks; actor checks still block non-owner triggers.</li>
+            <li><strong>Merged PRs:</strong> once you merge a teammate's PR into <code class="inline-code" translate="no">main</code>, the resulting push is authored by you (<code class="inline-code" translate="no">github.actor</code>), so the code runs inside your isolated microVM with access to repo secrets, identical to GitHub-hosted runners.</li>
+            <li><strong>Hypervisor escape:</strong> the remaining isolation boundary is KVM + Cloud Hypervisor.</li>
+          </ul>
+        </section>
+
+        <!-- 5. CONTROL PLANE & TEAM MODE -->
+        <section id="control-plane" class="doc-section">
+          <h2 class="heading-4 doc-section-title">Control Plane &amp; Team Mode</h2>
+          <p class="body-3 doc-section-lead">
+            For multi-developer teams or zero-polling webhook dispatch, run the stateless <code class="inline-code" translate="no">vmx-server</code> control plane and connect each developer's Linux machine with <code class="inline-code" translate="no">vmx up</code>.
+          </p>
+
+          <ul class="doc-list body-6">
+            <li><strong>Stateless multi-provider hub (<code class="inline-code" translate="no">vmx-server</code>):</strong> powered by <code class="inline-code" translate="no">internal/provider</code>, receives verified webhooks for GitHub, GitLab, Gitea/Forgejo, and Bitbucket, enforces actor matching, syncs <code class="inline-code" translate="no">vars.VMX_ONLINE</code>, generates one-time JIT runner tokens, and dispatches <code class="inline-code" translate="no">run_job</code> over WebSocket.</li>
+            <li><strong>Zero access to secrets or source code:</strong> code, secrets, logs, and artifacts travel directly between the developer's microVM and GitHub. The control plane handles only metadata and short-lived JIT tokens.</li>
+          </ul>
+
+          <h3 class="heading-6 doc-h3">1. Start vmx-server</h3>
+          <div class="code-box">
+            <div class="code-box-head">
+              <span class="code-filename caption-4">vmx-server</span>
+              <button
+                class="copy-btn caption-4"
+                type="button"
+                data-copy='vmx-server \
+  --addr :8080 \
+  --public-url https://vmx.example.com \
+  --webhook-secret "$VMX_WEBHOOK_SECRET" \
+  --auth-token "$VMX_AUTH_TOKEN" \
+  --github-token "$GITHUB_TOKEN" \
+  --repos owner/repo-a,owner/repo-b'
+                aria-label="Copy vmx-server startup command"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <span class="copy-label">Copy</span>
+              </button>
+            </div>
+            <pre class="code-pre" translate="no"><span class="cmd-prompt">$ </span>vmx-server \
+  --addr :8080 \
+  --public-url https://vmx.example.com \
+  --webhook-secret "$VMX_WEBHOOK_SECRET" \
+  --auth-token "$VMX_AUTH_TOKEN" \
+  --github-token "$GITHUB_TOKEN" \
+  --repos owner/repo-a,owner/repo-b</pre>
+          </div>
+
+          <h3 class="heading-6 doc-h3">HTTP &amp; WebSocket endpoints</h3>
+          <div class="table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th class="title-4" scope="col">Endpoint</th>
+                  <th class="title-4" scope="col">Purpose</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="table-mono" translate="no"><span class="table-method">GET</span> /healthz</td>
+                  <td class="body-6 table-desc">Health check (<code class="inline-code" translate="no">{"ok":true}</code>).</td>
+                </tr>
+                <tr>
+                  <td class="table-mono" translate="no"><span class="table-method">GET</span> /status</td>
+                  <td class="body-6 table-desc">Lists connected daemons and managed repositories.</td>
+                </tr>
+                <tr>
+                  <td class="table-mono" translate="no"><span class="table-method">GET</span> /ws</td>
+                  <td class="body-6 table-desc">Authenticated WebSocket endpoint for <code class="inline-code" translate="no">vmx up</code> daemons (<code class="inline-code" translate="no">Authorization: Bearer &lt;token&gt;</code>, <code class="inline-code" translate="no">X-VMX-Login: &lt;login&gt;</code>).</td>
+                </tr>
+                <tr>
+                  <td class="table-mono" translate="no"><span class="table-method">POST</span> /webhooks/{provider}</td>
+                  <td class="body-6 table-desc">Provider-agnostic webhook receiver (GitHub, GitLab, Gitea/Forgejo, Bitbucket) powered by <code class="inline-code" translate="no">internal/provider</code> with signature verification.</td>
+                </tr>
+                <tr>
+                  <td class="table-mono" translate="no"><span class="table-method">GET</span> /setup/manifest</td>
+                  <td class="body-6 table-desc">1-click GitHub App Manifest creation page.</td>
+                </tr>
+                <tr>
+                  <td class="table-mono" translate="no"><span class="table-method">GET</span> /setup/callback</td>
+                  <td class="body-6 table-desc">Exchanges manifest code for GitHub App credentials.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="heading-6 doc-h3">2. Create your GitHub App (1 click)</h3>
+          <p class="body-6 doc-p">
+            Open <code class="inline-code" translate="no">https://vmx.example.com/setup/manifest</code> in a browser and click <strong>Create GitHub App</strong>. GitHub pre-fills the exact required permissions:
+          </p>
+          <ul class="doc-list body-6">
+            <li><strong>Repository permissions:</strong> <code class="inline-code" translate="no">Actions (Read)</code>, <code class="inline-code" translate="no">Administration (Read &amp; Write)</code>, <code class="inline-code" translate="no">Variables (Read &amp; Write)</code></li>
+            <li><strong>Organization permissions:</strong> <code class="inline-code" translate="no">Self-hosted runners (Read &amp; Write)</code></li>
+            <li><strong>Webhook event:</strong> <code class="inline-code" translate="no">workflow_job</code></li>
+          </ul>
+
+          <h3 class="heading-6 doc-h3">3. Connect developer machines</h3>
+          <p class="body-6 doc-p">
+            Each developer installs <code class="inline-code" translate="no">vmx</code> and starts their persistent local daemon. When a developer connects, <code class="inline-code" translate="no">vmx-server</code> adds their GitHub login to <code class="inline-code" translate="no">vars.VMX_ONLINE</code>; when they disconnect, it removes their login so jobs automatically fall back to <code class="inline-code" translate="no">ubuntu-latest</code>.
+          </p>
+          <div class="code-box">
+            <div class="code-box-head">
+              <span class="code-filename caption-4">vmx up</span>
+              <button
+                class="copy-btn caption-4"
+                type="button"
+                data-copy='vmx up \
+  --server https://vmx.example.com \
+  --token "$VMX_AUTH_TOKEN" \
+  --max-jobs 2'
+                aria-label="Copy vmx up command"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <span class="copy-label">Copy</span>
+              </button>
+            </div>
+            <pre class="code-pre" translate="no"><span class="cmd-prompt">$ </span>vmx up \
+  --server https://vmx.example.com \
+  --token "$VMX_AUTH_TOKEN" \
+  --max-jobs 2</pre>
+          </div>
+          <p class="body-6 doc-p">
+            Supported flags: <code class="inline-code" translate="no">--server &lt;url&gt;</code> (or <code class="inline-code" translate="no">VMX_SERVER_URL</code>), <code class="inline-code" translate="no">--token &lt;tok&gt;</code> (or <code class="inline-code" translate="no">VMX_AUTH_TOKEN</code>), <code class="inline-code" translate="no">--login &lt;user&gt;</code> (auto-detected via <code class="inline-code" translate="no">gh</code> if omitted), and <code class="inline-code" translate="no">--max-jobs &lt;n&gt;</code> (default <code class="inline-code" translate="no">1</code>).
+          </p>
+        </section>
+
+        <!-- 6. FOR AI AGENTS -->
+        <section id="ai-agents" class="doc-section">
+          <div class="callout-box callout-agent">
+            <div class="callout-head">
+              <h2 class="heading-5">For AI Agents</h2>
+              <span class="callout-badge" translate="no">/llms.txt</span>
+            </div>
+            <p class="body-6" style="color: var(--text-secondary);">
+              Point coding agents, CLI assistants, or LLM workflows directly to <a class="doc-link" href="/llms.txt"><code class="inline-code" translate="no">/llms.txt</code></a> for a concise, single-file Markdown reference covering install commands, every CLI flag, the workflow <code class="inline-code" translate="no">runs-on</code> snippet, control plane endpoints, and security architecture.
+            </p>
+            <div class="code-box" style="background: var(--bg-base); border-radius: var(--radius-lg); margin-bottom: 0;">
+              <div class="code-box-head">
+                <span class="code-filename caption-4">fetch llms.txt</span>
+                <button class="copy-btn caption-4" type="button" data-copy="curl -fsSL https://vmx.aly.run/llms.txt" aria-label="Copy curl command for llms.txt">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2"/>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                  </svg>
+                  <span class="copy-label">Copy</span>
+                </button>
+              </div>
+              <pre class="code-pre" translate="no"><span class="cmd-prompt">$ </span>curl -fsSL https://vmx.aly.run/llms.txt</pre>
+            </div>
+            <div class="callout-actions">
+              <a class="btn-primary button-sm" href="/llms.txt">Open /llms.txt</a>
+            </div>
+          </div>
+        </section>
+      </main></div></div><footer class="footer"><div class="container"><div class="footer-inner"><div class="footer-brand"><a class="nav-brand" href="/zh-cn/"><span class="nav-dot" aria-hidden="true"></span><span>vmx</span></a><p class="caption-5" style="color: var(--text-muted);">vmx v1.1.0 - 在隔离微虚拟机中运行的本地临时 CI Runner。</p></div><ul class="footer-links"><li><a class="footer-link caption-2" href="/zh-cn/docs/">文档</a></li><li><a class="footer-link caption-2" href="/zh-cn/docs/#getting-started">快速开始</a></li><li><a class="footer-link caption-2" href="/zh-cn/docs/#commands">命令参考</a></li><li><a class="footer-link caption-2" href="/zh-cn/docs/#security">安全模型</a></li><li><a class="footer-link caption-2" href="/zh-cn/docs/#control-plane">控制平面</a></li><li><a class="footer-link caption-2" href="/llms.txt">llms.txt</a></li><li><a class="footer-link caption-2" href="https://github.com/sponsors/alysnnix" target="_blank" rel="noopener noreferrer">Sponsor</a></li><li><a class="footer-link caption-2" href="https://github.com/alysnnix/vmx" target="_blank" rel="noopener noreferrer">GitHub</a></li></ul></div></div></footer><div id="live-status" class="sr-only" aria-live="polite" aria-atomic="true"></div><script src="/scripts/main.js" defer></script></body></html>
