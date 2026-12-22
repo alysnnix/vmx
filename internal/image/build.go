@@ -75,7 +75,7 @@ func runnerProvisionScript(ver string) string {
 	return fmt.Sprintf(`set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
-apt-get install -y -qq docker.io docker-buildx git curl jq unzip tar zstd ca-certificates build-essential libicu-dev >/dev/null
+apt-get install -y -qq docker.io docker-buildx git gh curl jq unzip tar zstd ca-certificates build-essential libicu-dev >/dev/null
 systemctl enable docker
 systemctl mask systemd-networkd-wait-online.service
 mkdir -p /opt/actions-runner /opt/vmx

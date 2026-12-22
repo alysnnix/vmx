@@ -29,7 +29,7 @@ Downloads `hypervisor-fw` and the stock Ubuntu 24.04 minimal cloud image into `~
 
 ## `vmx image build [flags]`
 
-Provisions `~/.local/share/vmx/images/vmx-runner-ubuntu-24.04.raw` inside a rootless Cloud Hypervisor microVM with Docker Engine, `docker-buildx`, GitHub Actions Runner, common build tools, and `/opt/vmx/job-started.sh`.
+Provisions `~/.local/share/vmx/images/vmx-runner-ubuntu-24.04.raw` inside a rootless Cloud Hypervisor microVM with Docker Engine, `docker-buildx`, GitHub Actions Runner, the GitHub CLI (`gh`), common build tools, and `/opt/vmx/job-started.sh`.
 
 - `--runner-version <ver>`: GitHub Actions Runner version (default `2.339.1`)
 - `--disk <GiB>`: disk size in GiB (default `10`)
