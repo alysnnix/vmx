@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"time"
 
+	"github.com/alysnnix/vmx/internal/cache"
 	"github.com/alysnnix/vmx/internal/cidata"
 	"github.com/alysnnix/vmx/internal/config"
 	"github.com/alysnnix/vmx/internal/doctor"
@@ -28,6 +29,7 @@ type Options struct {
 	HookScript       string
 	StreamSerial     bool
 	DiskPathOverride string
+	Cache            cache.Disk
 }
 
 // Result reports the outcome of a microVM execution.
@@ -36,6 +38,7 @@ type Result struct {
 	Duration   time.Duration
 	BootMarker string
 	SerialLog  string
+	CacheClean bool // the guest unmounted a writable cache
 }
 
 // Run boots a microVM inside a rootless pasta + nftables network namespace,
@@ -99,6 +102,7 @@ func buildRunAssets(ctx context.Context, tools doctor.ToolPaths, fw, disk, iso, 
 	spec := cidata.Spec{
 		InstanceID: fmt.Sprintf("vmx-%d", time.Now().UnixNano()), Hostname: "vmx-guest",
 		Command: opts.Command, JITConfig: opts.JITConfig, ExpectedActor: opts.ExpectedActor, HookScript: hookScript,
+		CacheMode: cacheMode(opts.Cache),
 	}
 	if err := cidata.BuildISO(ctx, tools.Xorriso, iso, spec); err != nil {
 		return fmt.Errorf("build cidata iso: %w", err)

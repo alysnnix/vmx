@@ -85,3 +85,24 @@ func TestRenderUserDataEnablesOvercommitBeforeJob(t *testing.T) {
 		}
 	}
 }
+
+func TestRenderUserDataCache(t *testing.T) {
+	for mode, want := range map[string]string{"": "", CacheRead: "VMX_CACHE_MODE=ro", CacheWrite: "VMX_CACHE_MODE=rw"} {
+		out, err := RenderUserData(Spec{Command: "true", CacheMode: mode})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if (want == "") == strings.Contains(out, "VMX_CACHE") || !strings.Contains(out, want) {
+			t.Errorf("mode %q: unexpected cache setup:\n%s", mode, out)
+		}
+		job, clean := strings.Index(out, "bash /tmp/vmx-cmd.sh"), strings.Index(out, CacheCleanMarker)
+		if (mode == CacheWrite) != (clean > job) {
+			t.Errorf("mode %q: clean marker at %d, job at %d", mode, clean, job)
+		}
+		for _, line := range strings.Split(strings.SplitN(out, "  - |\n", 2)[1], "\n") {
+			if line != "" && !strings.HasPrefix(line, "    ") {
+				t.Errorf("mode %q: line leaves the YAML block: %q", mode, line)
+			}
+		}
+	}
+}

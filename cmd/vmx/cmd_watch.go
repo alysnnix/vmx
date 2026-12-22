@@ -25,6 +25,8 @@ func cmdWatch(ctx context.Context, args []string) int {
 	requireSigned := fs.Bool("require-signed", false, "only run jobs for cryptographically verified signed commits by your login")
 	allowForks := fs.Bool("allow-forks", false, "allow running pull requests originating from fork repositories (disabled by default)")
 	denyBranches := fs.String("deny-branches", "", "comma-separated branches to refuse running locally (e.g. main,release)")
+	cacheJob := fs.String("cache-job", "", "keep a dependency cache, filled by this job on the default branch and read-only for every other job")
+	cacheGB := fs.Int("cache-size", config.DefaultCacheGB, "maximum size of the dependency cache in GiB")
 	_ = fs.Parse(args)
 
 	if fs.NArg() < 1 {
@@ -49,6 +51,7 @@ func cmdWatch(ctx context.Context, args []string) int {
 		RepoInput: fs.Arg(0), Login: *login, Token: *token, Interval: *interval,
 		MaxJobs: *maxJobs, VCPUs: *vcpus, MemMB: *memMB, DiskGB: *diskGB,
 		RequireSigned: *requireSigned, AllowForks: *allowForks, DenyBranches: denied,
+		CacheJob: *cacheJob, CacheGB: *cacheGB,
 	}, os.Stdout)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "vmx watch: %v\n", err)

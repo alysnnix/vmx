@@ -14,6 +14,7 @@ const (
 	DefaultVCPUs   = 4
 	DefaultMemMB   = 2048
 	DefaultDiskGB  = 10
+	DefaultCacheGB = 20
 	DefaultTimeout = 15 * time.Minute
 
 	GuestMAC     = "52:54:00:12:34:56"
@@ -30,6 +31,7 @@ type Paths struct {
 	ImagesDir    string
 	LogsDir      string
 	RunsDir      string
+	CacheDir     string
 	FirmwarePath string
 	BaseImage    string
 	RunnerImage  string
@@ -73,6 +75,7 @@ func pathsIn(dataDir, runsDir string) Paths {
 		ImagesDir:    imagesDir,
 		LogsDir:      filepath.Join(dataDir, "logs"),
 		RunsDir:      runsDir,
+		CacheDir:     filepath.Join(dataDir, "cache"),
 		FirmwarePath: filepath.Join(imagesDir, "hypervisor-fw"),
 		BaseImage:    filepath.Join(imagesDir, "ubuntu-24.04-base.raw"),
 		RunnerImage:  filepath.Join(imagesDir, "vmx-runner-ubuntu-24.04.raw"),

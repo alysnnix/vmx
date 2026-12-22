@@ -15,14 +15,14 @@ import (
 func RunGC(paths config.Paths, tmpDir string, args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("gc", flag.ContinueOnError)
 	fs.SetOutput(stderr)
-	all := fs.Bool("all", false, "also remove all logs, temp dirs, and baked repo images")
+	all := fs.Bool("all", false, "also remove all logs, temp dirs, baked repo images, and dependency caches")
 	dryRun := fs.Bool("dry-run", false, "show what would be removed without deleting")
 	maxAge := fs.Duration("max-age", 7*24*time.Hour, "delete logs older than this duration")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
 	res, err := ux.RunGC(ux.GCOptions{
-		TmpDir: tmpDir, LogsDir: paths.LogsDir, ImagesDir: paths.ImagesDir,
+		TmpDir: tmpDir, LogsDir: paths.LogsDir, ImagesDir: paths.ImagesDir, CacheDir: paths.CacheDir,
 		MaxAge: *maxAge, All: *all, DryRun: *dryRun,
 	})
 	if err != nil {

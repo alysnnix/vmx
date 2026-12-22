@@ -34,6 +34,22 @@ func ghGetBytes(ctx context.Context, url, token string) ([]byte, error) {
 	return b, nil
 }
 
+// onDefaultBranch reports whether the default branch already holds a commit.
+// Any error counts as no.
+func (w *watcher) onDefaultBranch(ctx context.Context, sha string) bool {
+	if sha == "" || w.cfg.defaultBranch == "" {
+		return false
+	}
+	var diff struct {
+		Status string `json:"status"`
+	}
+	raw, err := ghGetBytes(ctx, fmt.Sprintf("https://api.github.com/repos/%s/compare/%s...refs/heads/%s?per_page=1", w.fullRepo, sha, w.cfg.defaultBranch), w.token)
+	if err != nil || json.Unmarshal(raw, &diff) != nil {
+		return false
+	}
+	return diff.Status == "ahead" || diff.Status == "identical"
+}
+
 func detectToken(ctx context.Context) string {
 	if tok := os.Getenv("GITHUB_TOKEN"); tok != "" {
 		return tok

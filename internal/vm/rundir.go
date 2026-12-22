@@ -10,6 +10,8 @@ import (
 	"strconv"
 	"sync"
 
+	"github.com/alysnnix/vmx/internal/cache"
+	"github.com/alysnnix/vmx/internal/cidata"
 	"github.com/alysnnix/vmx/internal/config"
 	"github.com/alysnnix/vmx/internal/ux"
 )
@@ -42,4 +44,27 @@ func newRunDir(runsDir string, out io.Writer) (string, error) {
 // niced builds a command that yields CPU and disk to interactive work.
 func niced(ctx context.Context, nice int, name string, args ...string) *exec.Cmd {
 	return exec.CommandContext(ctx, "nice", append([]string{"-n", strconv.Itoa(nice), name}, args...)...)
+}
+
+func cacheMode(d cache.Disk) string {
+	switch {
+	case d.Path == "":
+		return ""
+	case d.Writable:
+		return cidata.CacheWrite
+	}
+	return cidata.CacheRead
+}
+
+// cacheDiskArg attaches the cache. Read-only is enforced by the hypervisor, so
+// a job with root in the guest cannot change what other jobs read.
+func cacheDiskArg(d cache.Disk) string {
+	if d.Path == "" {
+		return ""
+	}
+	access := "readonly=on"
+	if d.Writable {
+		access = "readonly=off"
+	}
+	return fmt.Sprintf(" %q", fmt.Sprintf("path=%s,image_type=raw,%s,serial=%s", d.Path, access, cidata.CacheDiskSerial))
 }

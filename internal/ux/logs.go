@@ -105,3 +105,14 @@ func ReadLog(logsDir, name string, tailLines int) (string, string, error) {
 	}
 	return filepath.Base(target), text, nil
 }
+
+func pathSize(root string) int64 {
+	var total int64
+	_ = filepath.Walk(root, func(_ string, info os.FileInfo, err error) error {
+		if err == nil && !info.IsDir() {
+			total += info.Size()
+		}
+		return nil
+	})
+	return total
+}

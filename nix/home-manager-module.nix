@@ -71,6 +71,22 @@ in
         description = "Memory in MiB per microVM.";
       };
 
+      cacheJob = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        example = "test";
+        description = ''
+          Job that fills the dependency cache of the repository on pushes to
+          the default branch. Every other job reads it. Null keeps no cache.
+        '';
+      };
+
+      cacheSize = lib.mkOption {
+        type = lib.types.ints.positive;
+        default = 20;
+        description = "Maximum size of the dependency cache in GiB.";
+      };
+
       extraArgs = lib.mkOption {
         type = lib.types.listOf lib.types.str;
         default = [ ];
@@ -139,6 +155,12 @@ in
             (toString cfg.watch.cpus)
             "--mem"
             (toString cfg.watch.mem)
+          ]
+          ++ lib.optionals (cfg.watch.cacheJob != null) [
+            "--cache-job"
+            cfg.watch.cacheJob
+            "--cache-size"
+            (toString cfg.watch.cacheSize)
           ]
           ++ cfg.watch.extraArgs
           ++ [ cfg.watch.repo ]

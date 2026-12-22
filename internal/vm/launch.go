@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/alysnnix/vmx/internal/cidata"
 	"github.com/alysnnix/vmx/internal/config"
 	"github.com/alysnnix/vmx/internal/doctor"
 	"github.com/alysnnix/vmx/internal/netns"
@@ -76,6 +77,7 @@ func parseSerialResult(serialPath string, elapsed time.Duration) Result {
 		if strings.Contains(line, "=== VMX_GUEST_READY") {
 			res.BootMarker = strings.TrimSpace(line)
 		}
+		res.CacheClean = res.CacheClean || strings.Contains(line, cidata.CacheCleanMarker)
 		if m := exitCodeRe.FindStringSubmatch(line); len(m) == 2 {
 			if code, err := strconv.Atoi(m[1]); err == nil {
 				res.ExitCode = code
@@ -100,7 +102,7 @@ echo 1 > /proc/sys/net/ipv4/ip_forward
 
 exec %q \
   --kernel %q \
-  --disk "path=%s,image_type=raw" "path=%s,image_type=raw,readonly=on" \
+  --disk "path=%s,image_type=raw" "path=%s,image_type=raw,readonly=on"%s \
   --net "tap=%s,mac=%s" \
   --cpus "boot=%d" \
   --memory "size=%dM" \
@@ -109,7 +111,7 @@ exec %q \
 `,
 		config.TapInterface, config.HostTapIP, config.TapInterface, config.TapInterface,
 		tools.Nft, strings.ReplaceAll(nftTemplate, `"__UPLINK__"`, `"${UPLINK}"`),
-		tools.CloudHypervisor, fwPath, diskPath, isoPath,
+		tools.CloudHypervisor, fwPath, diskPath, isoPath, cacheDiskArg(opts.Cache),
 		config.TapInterface, config.GuestMAC, opts.VCPUs, opts.MemMB, serialPath,
 	)
 }

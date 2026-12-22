@@ -51,6 +51,29 @@ Serverless local mode. Adds your GitHub login to `vars.VMX_ONLINE`, polls queued
 - `--max-jobs <n>`: maximum concurrent microVMs (default `1`)
 - `--login <user>`: GitHub login (auto-detected if omitted)
 - `--cpus <n>`, `--mem <MiB>`, `--disk <GiB>`: per-VM resource limits
+- `--cache-job <name>`: keep a dependency cache for this repository, filled by the job with this name (off by default)
+- `--cache-size <GiB>`: maximum size of that cache (default `20`)
+
+### Dependency cache
+
+Every job starts from the same image, so it downloads and builds its dependencies again. With `--cache-job`, `vmx` keeps one cache disk per repository at `cache/<owner>@<repo>.raw`, next to `images/`, and mounts it in each job at `/opt/vmx/cache`:
+
+| Job | `VMX_CACHE_MODE` | Access |
+| --- | --- | --- |
+| The `--cache-job` of a push to the default branch | `rw` | A private copy. It replaces the cache only if the job succeeds |
+| Every other job, pull requests included | `ro` | Read-only, enforced by the hypervisor |
+| Any job before the first successful fill | unset | No cache |
+
+`vmx` does not decide what goes in the cache: point your tools at `$VMX_CACHE_DIR` when it is set. For example, with Nix:
+
+```sh
+nix build --extra-substituters "file://$VMX_CACHE_DIR/nix?trusted=1" .#app
+if [ "$VMX_CACHE_MODE" = rw ]; then
+  nix copy --to "file://$VMX_CACHE_DIR/nix?compression=zstd" .#app
+fi
+```
+
+The job that fills the cache first copies it, so pick one job and expect that copy in its start time. A cache more than 85% full starts over on the next fill. When the disk has less free space than `--cache-size`, the cache is not updated. `vmx gc --all` deletes it.
 
 ## `vmx list` (alias: `vmx ls`)
 

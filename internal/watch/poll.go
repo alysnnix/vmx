@@ -35,10 +35,14 @@ type ghJobsResp struct {
 }
 
 type ghJob struct {
-	ID     int64    `json:"id"`
-	Name   string   `json:"name"`
-	Status string   `json:"status"`
-	Labels []string `json:"labels"`
+	ID         int64    `json:"id"`
+	Name       string   `json:"name"`
+	Status     string   `json:"status"`
+	Labels     []string `json:"labels"`
+	Conclusion string   `json:"conclusion"`
+	RunnerName string   `json:"runner_name"`
+	HeadSHA    string   `json:"head_sha"`
+	trusted    bool     // see trustedRun
 }
 
 func (w *watcher) poll(ctx context.Context) {
@@ -96,16 +100,13 @@ func findQueuedJobs(ctx context.Context, token, fullRepo, login, targetLabel str
 			}
 			for _, j := range jr.Jobs {
 				if j.Status == "queued" && hasLabel(j.Labels, targetLabel) {
+					j.trusted = trustedRun(r, fullRepo, cfg.defaultBranch)
 					matched = append(matched, j)
 				}
 			}
 		}
 	}
 	return matched, nil
-}
-
-func runMatchesActor(r ghRun, login string) bool {
-	return policy.MatchActor(r.Actor.Login, r.TriggeringActor.Login, login)
 }
 
 func hasLabel(labels []string, target string) bool {

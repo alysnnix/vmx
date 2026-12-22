@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/alysnnix/vmx/internal/cache"
 	"github.com/alysnnix/vmx/internal/config"
 	"github.com/alysnnix/vmx/internal/doctor"
 )
@@ -75,5 +76,16 @@ func TestBuildInnerScriptAndRunValidation(t *testing.T) {
 	var out bytes.Buffer
 	if _, err := Run(context.Background(), config.Paths{}, doctor.ToolPaths{}, Options{}, &out); err == nil {
 		t.Fatal("expected error for missing firmware/base image")
+	}
+}
+
+func TestCacheDiskAccess(t *testing.T) {
+	for want, d := range map[string]cache.Disk{
+		"": {}, "readonly=on": {Path: "/c/a@b.raw"}, "readonly=off": {Path: "/c/draft", Writable: true},
+	} {
+		script := buildInnerScript(doctor.ToolPaths{}, "/fw", "/disk", "/iso", "/serial", Options{Cache: d})
+		if strings.Contains(script, "serial=vmxcache") != (want != "") || (want != "" && !strings.Contains(script, d.Path+",image_type=raw,"+want)) {
+			t.Errorf("cache %+v attached wrongly:\n%s", d, script)
+		}
 	}
 }
