@@ -14,6 +14,7 @@ import (
 	"github.com/alysnnix/vmx/internal/setup"
 	"github.com/alysnnix/vmx/internal/ux"
 	"github.com/alysnnix/vmx/internal/watch/policy"
+	"github.com/alysnnix/vmx/internal/watch/requeue"
 )
 
 // Config configures serverless local watching (`vmx watch <repo>`).
@@ -38,7 +39,7 @@ type watcher struct {
 	log                                 io.Writer
 	sem                                 chan struct{}
 	mu                                  sync.Mutex
-	seen                                map[int64]bool
+	seen                                requeue.Tracker // guarded by mu
 	wg                                  sync.WaitGroup
 }
 
@@ -101,5 +102,5 @@ func newWatcher(ctx context.Context, paths config.Paths, tools doctor.ToolPaths,
 	if cfg.MaxJobs <= 0 {
 		cfg.MaxJobs = 1
 	}
-	return &watcher{paths: paths, tools: tools, cfg: cfg, fullRepo: owner + "/" + repo, login: login, token: token, targetLabel: "vmx-" + login, gh: &controlplane.RESTGitHubClient{Token: token}, log: log, sem: make(chan struct{}, cfg.MaxJobs), seen: make(map[int64]bool)}, nil
+	return &watcher{paths: paths, tools: tools, cfg: cfg, fullRepo: owner + "/" + repo, login: login, token: token, targetLabel: "vmx-" + login, gh: &controlplane.RESTGitHubClient{Token: token}, log: log, sem: make(chan struct{}, cfg.MaxJobs)}, nil
 }

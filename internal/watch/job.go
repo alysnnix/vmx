@@ -12,10 +12,7 @@ import (
 	"github.com/alysnnix/vmx/internal/watch/policy"
 )
 
-func (w *watcher) dispatch(ctx context.Context, j ghJob) {
-	defer w.wg.Done()
-	w.sem <- struct{}{}
-	defer func() { <-w.sem }()
+func (w *watcher) dispatch(ctx context.Context, j ghJob) bool {
 	fmt.Fprintf(w.log, "[vmx-watch] claimed job=%d (%s) on %s\n", j.ID, j.Name, w.fullRepo)
 	disk := w.cacheFor(ctx, j)
 	defer disk.Discard()
@@ -23,17 +20,18 @@ func (w *watcher) dispatch(ctx context.Context, j ghJob) {
 	jit, err := w.gh.GenerateJITConfig(ctx, w.fullRepo, runnerName, []string{"self-hosted", w.targetLabel})
 	if err != nil {
 		fmt.Fprintf(w.log, "[vmx-watch] generate-jitconfig failed for job=%d: %v\n", j.ID, err)
-		return
+		return false
 	}
 	res, runErr := vm.Run(ctx, w.paths, w.tools, vm.Options{VCPUs: w.cfg.VCPUs, MemMB: w.cfg.MemMB, DiskGB: w.cfg.DiskGB, Repo: w.fullRepo, JITConfig: jit, ExpectedActor: w.login, Cache: disk}, w.log)
 	if runErr != nil {
 		fmt.Fprintf(w.log, "[vmx-watch] job=%d failed: %v (duration=%s)\n", j.ID, runErr, res.Duration.Round(time.Millisecond))
-		return
+		return false
 	}
 	fmt.Fprintf(w.log, "[vmx-watch] job=%d completed exit=%d duration=%s\n", j.ID, res.ExitCode, res.Duration.Round(time.Millisecond))
 	if disk.Writable && res.CacheClean {
 		w.publishCache(ctx, j.ID, runnerName, disk)
 	}
+	return true
 }
 
 func (w *watcher) initCache(ctx context.Context) error {

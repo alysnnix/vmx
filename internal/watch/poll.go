@@ -55,14 +55,13 @@ func (w *watcher) poll(ctx context.Context) {
 	}
 	for _, job := range jobs {
 		w.mu.Lock()
-		if w.seen[job.ID] {
+		if !w.seen.Claim(job.ID, w.log) {
 			w.mu.Unlock()
 			continue
 		}
-		w.seen[job.ID] = true
 		w.mu.Unlock()
 		w.wg.Add(1)
-		go w.dispatch(ctx, job)
+		go w.handle(ctx, job)
 	}
 }
 

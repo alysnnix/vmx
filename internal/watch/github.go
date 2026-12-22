@@ -10,6 +10,8 @@ import (
 	"os"
 	"os/exec"
 	"strings"
+
+	"github.com/alysnnix/vmx/internal/watch/requeue"
 )
 
 func ghGetBytes(ctx context.Context, url, token string) ([]byte, error) {
@@ -79,4 +81,25 @@ func detectLogin(ctx context.Context, token string) (string, error) {
 		return "", fmt.Errorf("empty login from /user")
 	}
 	return u.Login, nil
+}
+
+// handle runs a claimed job once a microVM slot is free, unless another runner
+// took it meanwhile, and tells the tracker how it ended.
+func (w *watcher) handle(ctx context.Context, j ghJob) {
+	defer w.wg.Done()
+	ok := false
+	defer func() {
+		w.mu.Lock()
+		defer w.mu.Unlock()
+		w.seen.Finish(j.ID, ok)
+	}()
+	w.sem <- struct{}{}
+	defer func() { <-w.sem }()
+	url := fmt.Sprintf("https://api.github.com/repos/%s/actions/jobs/%d", w.fullRepo, j.ID)
+	if status, left := requeue.Left(ghGetBytes(ctx, url, w.token)); left {
+		fmt.Fprintf(w.log, "[vmx-watch] skipping job=%d: no longer queued (status=%s)\n", j.ID, status)
+		ok = true
+		return
+	}
+	ok = w.dispatch(ctx, j)
 }
