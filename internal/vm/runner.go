@@ -27,6 +27,7 @@ type Options struct {
 	Command          string
 	JITConfig        string
 	ExpectedActor    string
+	AllowPRTarget    bool
 	HookScript       string
 	StreamSerial     bool
 	DiskPathOverride string
@@ -98,7 +99,7 @@ func buildRunAssets(ctx context.Context, tools doctor.ToolPaths, fw, disk, iso, 
 	}
 	spec := cidata.Spec{
 		InstanceID: fmt.Sprintf("vmx-%d", time.Now().UnixNano()), Hostname: "vmx-guest",
-		Command: opts.Command, JITConfig: opts.JITConfig, ExpectedActor: opts.ExpectedActor, HookScript: hookScript,
+		Command: opts.Command, JITConfig: opts.JITConfig, ExpectedActor: opts.ExpectedActor, AllowPRTarget: opts.AllowPRTarget, HookScript: hookScript,
 	}
 	if err := cidata.BuildISO(ctx, tools.Xorriso, iso, spec); err != nil {
 		return fmt.Errorf("build cidata iso: %w", err)

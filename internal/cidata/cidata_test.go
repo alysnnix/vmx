@@ -44,6 +44,18 @@ func TestRenderUserDataJITRequiresActor(t *testing.T) {
 	}
 }
 
+func TestRenderUserDataAllowsPRTargetOnlyOnOptIn(t *testing.T) {
+	for _, allow := range []bool{false, true} {
+		out, err := RenderUserData(Spec{JITConfig: "abc123", ExpectedActor: "alysnnix", AllowPRTarget: allow})
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if got := strings.Contains(out, "export VMX_ALLOW_PR_TARGET=1"); got != allow {
+			t.Errorf("AllowPRTarget=%v: export present=%v", allow, got)
+		}
+	}
+}
+
 func TestRenderUserDataPreventsShellAndYAMLInjection(t *testing.T) {
 	if _, err := RenderUserData(Spec{JITConfig: "ok", ExpectedActor: "aly$(id)"}); err == nil {
 		t.Fatal("expected error for shell metacharacters in ExpectedActor")

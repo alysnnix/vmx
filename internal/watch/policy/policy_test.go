@@ -29,6 +29,13 @@ func TestAllowedPolicies(t *testing.T) {
 	if Allowed(ctx, srv.URL, "t", "o/r", RunMeta{ID: 1, Event: "pull_request_target", HeadSHA: "signed-by-aly", Actor: "alysnnix"}, "alysnnix", Rules{}, &buf) {
 		t.Fatal("pull_request_target must be blocked by default")
 	}
+	optIn := Rules{AllowPRTarget: true}
+	if !Allowed(ctx, srv.URL, "t", "o/r", RunMeta{ID: 8, Event: "pull_request_target", HeadRepo: "o/r", Actor: "alysnnix"}, "alysnnix", optIn, &buf) {
+		t.Fatal("pull_request_target must pass on opt-in")
+	}
+	if Allowed(ctx, srv.URL, "t", "o/r", RunMeta{ID: 9, Event: "pull_request_target", HeadRepo: "attacker/r", Actor: "alysnnix"}, "alysnnix", optIn, &buf) {
+		t.Fatal("opt-in must not let a fork through")
+	}
 	if Allowed(ctx, srv.URL, "t", "o/r", RunMeta{ID: 2, Event: "workflow_run", HeadSHA: "signed-by-aly", Actor: "alysnnix"}, "alysnnix", Rules{}, &buf) {
 		t.Fatal("workflow_run must be blocked by default")
 	}

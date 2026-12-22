@@ -109,7 +109,7 @@ vmx watch OWNER/REPO
 - `vmx image build [--runner-version 2.339.1] [--disk 10] [--force]`: Provision `vmx-runner-ubuntu-24.04.raw` with Docker Engine, `docker-buildx`, runner agent, and `/opt/vmx/job-started.sh`.
 - `vmx setup [--force] [--disk 10] [--token <tok>] <repo-url | owner/repo>`: Multi-host repository inspection (GitHub, GitLab, Gitea/Forgejo, Bitbucket, or self-hosted Git) and local image baking (`repo-<owner>-<repo>.raw`).
 - `vmx init [--solo] [--dry-run] [--dir .]`: Rewrite eligible Linux `runs-on:` lines in `.github/workflows/*.yml` to `${{ vars[format('VMX_{0}', github.actor)] || 'ubuntu-latest' }}` (or `${{ vars.VMX_RUNNER || 'ubuntu-latest' }}` with `--solo`).
-- `vmx watch [--interval 5s] [--max-jobs 1] [--cpus 4] [--mem 2048] [--disk 10] [--login <user>] [--require-signed] [--deny-branches main] <owner/repo>`: Serverless local watcher syncing `vars.VMX_<LOGIN>`, `vars.VMX_RUNNER`, and `vars.VMX_ONLINE`. Blocks `pull_request_target` by default.
+- `vmx watch [--interval 5s] [--max-jobs 1] [--cpus 4] [--mem 2048] [--disk 10] [--login <user>] [--require-signed] [--allow-pr-target] [--deny-branches main] <owner/repo>`: Serverless local watcher syncing `vars.VMX_<LOGIN>`, `vars.VMX_RUNNER`, and `vars.VMX_ONLINE`. Blocks `pull_request_target` unless `--allow-pr-target` is set; the fork rule still applies.
 - `vmx gc [--all] [--dry-run] [--max-age 168h]`: Prune stale `vmx-run-*` temp dirs, expired serial logs, and optionally baked repo images.
 - `vmx logs [name] [--list] [--tail 80]`: List or inspect saved microVM serial logs from `~/.local/share/vmx/logs/`.
 - `vmx service <install|uninstall|status> [repo] [watch flags...]`: Generate and manage `systemd --user` units for background `vmx watch`.
