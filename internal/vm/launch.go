@@ -2,10 +2,9 @@ package vm
 
 import (
 	"bufio"
-	"context"
 	"fmt"
+	"io"
 	"os"
-	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -15,7 +14,6 @@ import (
 	"github.com/alysnnix/vmx/internal/config"
 	"github.com/alysnnix/vmx/internal/doctor"
 	"github.com/alysnnix/vmx/internal/netns"
-	"github.com/alysnnix/vmx/internal/store"
 )
 
 var exitCodeRe = regexp.MustCompile(`=== VMX_GUEST_EXIT code=(\d+)`)
@@ -36,36 +34,19 @@ func normalizeOptions(opts Options) Options {
 	return opts
 }
 
-func prepareDisk(ctx context.Context, paths config.Paths, opts Options, runDir string, nice int) (string, error) {
-	if opts.DiskPathOverride != "" {
-		return opts.DiskPathOverride, nil
-	}
-	srcImage := ""
-	if opts.Repo != "" {
-		srcImage = store.LookupRepoImage(paths, opts.Repo)
-	}
-	if srcImage == "" {
-		srcImage = paths.EffectiveImage()
-	}
-	if _, err := os.Stat(srcImage); err != nil {
-		return "", fmt.Errorf("base image missing at %s (run 'vmx image pull' first)", srcImage)
-	}
-	diskPath := filepath.Join(runDir, "ephemeral.raw")
-	cpCmd := niced(ctx, nice, "cp", "--sparse=always", srcImage, diskPath)
-	if outBytes, err := cpCmd.CombinedOutput(); err != nil {
-		return "", fmt.Errorf("clone base image: %w: %s", err, strings.TrimSpace(string(outBytes)))
-	}
-	info, err := os.Stat(diskPath)
+const maxSerialReadBytes = 2 << 20 // 2 MiB tail cap to prevent guest OOM DoS
+
+func readBoundedTail(path string, maxBytes int64) []byte {
+	f, err := os.Open(path)
 	if err != nil {
-		return "", fmt.Errorf("stat cloned disk: %w", err)
+		return nil
 	}
-	wantBytes := int64(opts.DiskGB) * 1024 * 1024 * 1024
-	if wantBytes > info.Size() {
-		if err := os.Truncate(diskPath, wantBytes); err != nil {
-			return "", fmt.Errorf("resize ephemeral disk: %w", err)
-		}
+	defer f.Close()
+	if info, err := f.Stat(); err == nil && info.Size() > maxBytes {
+		_, _ = f.Seek(info.Size()-maxBytes, io.SeekStart)
 	}
-	return diskPath, nil
+	b, _ := io.ReadAll(io.LimitReader(f, maxBytes))
+	return b
 }
 
 func parseSerialResult(serialPath string, elapsed time.Duration) Result {
@@ -102,7 +83,7 @@ echo 1 > /proc/sys/net/ipv4/ip_forward
 
 exec %q \
   --kernel %q \
-  --disk "path=%s,image_type=raw" "path=%s,image_type=raw,readonly=on"%s \
+  --disk "%s" "path=%s,image_type=raw,readonly=on"%s \
   --net "tap=%s,mac=%s" \
   --cpus "boot=%d" \
   --memory "size=%dM" \
@@ -111,7 +92,7 @@ exec %q \
 `,
 		config.TapInterface, config.HostTapIP, config.TapInterface, config.TapInterface,
 		tools.Nft, strings.ReplaceAll(nftTemplate, `"__UPLINK__"`, `"${UPLINK}"`),
-		tools.CloudHypervisor, fwPath, diskPath, isoPath, cacheDiskArg(opts.Cache),
+		tools.CloudHypervisor, fwPath, rootDiskArg(diskPath), isoPath, cacheDiskArg(opts.Cache),
 		config.TapInterface, config.GuestMAC, opts.VCPUs, opts.MemMB, serialPath,
 	)
 }

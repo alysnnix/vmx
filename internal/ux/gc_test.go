@@ -93,7 +93,7 @@ func TestPruneOrphanRunsKeepsLiveAndDeletesDead(t *testing.T) {
 	_ = os.MkdirAll(dead, 0o755)
 	_ = os.WriteFile(filepath.Join(live, "vmx.pid"), []byte(strconv.Itoa(os.Getpid())+"\n"), 0o644)
 	_ = os.WriteFile(filepath.Join(dead, "vmx.pid"), []byte("99999999\n"), 0o644)
-	_ = os.WriteFile(filepath.Join(dead, "ephemeral.raw"), []byte("12345"), 0o644)
+	_ = os.WriteFile(filepath.Join(dead, "ephemeral.qcow2"), []byte("12345"), 0o644)
 
 	res := PruneOrphanRuns(tmp)
 	if len(res.Removed) != 1 || res.Removed[0] != dead {

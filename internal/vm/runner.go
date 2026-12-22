@@ -58,7 +58,7 @@ func Run(ctx context.Context, paths config.Paths, tools doctor.ToolPaths, opts O
 	}
 	defer os.RemoveAll(runDir)
 
-	diskPath, err := prepareDisk(ctx, paths, opts, runDir, nice)
+	diskPath, err := prepareDisk(ctx, paths, tools.QemuImg, opts, runDir, nice)
 	if err != nil {
 		return Result{}, err
 	}
