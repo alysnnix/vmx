@@ -65,3 +65,23 @@ func TestRenderUserDataPreventsShellAndYAMLInjection(t *testing.T) {
 		t.Fatalf("YAML injection leaked into meta-data:\n%s", meta)
 	}
 }
+
+func TestRenderUserDataEnablesOvercommitBeforeJob(t *testing.T) {
+	for name, tc := range map[string]struct {
+		spec Spec
+		job  string
+	}{
+		"command": {Spec{Command: "echo hello"}, "bash /tmp/vmx-cmd.sh"},
+		"jit":     {Spec{JITConfig: "abc123", ExpectedActor: "alysnnix"}, "/opt/actions-runner/run.sh"},
+	} {
+		out, err := RenderUserData(tc.spec)
+		if err != nil {
+			t.Fatalf("%s: unexpected error: %v", name, err)
+		}
+		set := strings.Index(out, "sysctl -qw vm.overcommit_memory=1 || true")
+		job := strings.Index(out, tc.job)
+		if set < 0 || job < 0 || set > job {
+			t.Errorf("%s: overcommit must be set before the job starts:\n%s", name, out)
+		}
+	}
+}

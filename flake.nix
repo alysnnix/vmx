@@ -31,7 +31,7 @@
         in
         pkgs.buildGoModule {
           pname = "vmx";
-          version = "1.0.1";
+          version = "1.0.2";
           src = ./.;
           vendorHash = "sha256-99HNwyCfdXwFOczWtV2CQccXyF1+gILC0f1rJZby3os=";
           subPackages = [

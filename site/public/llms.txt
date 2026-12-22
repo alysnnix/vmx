@@ -1,12 +1,12 @@
-# vmx (v1.0.1)
+# vmx (v1.0.2)
 
 > Platform-agnostic ephemeral local CI runners inside isolated, 100% rootless Linux microVMs (~2s cold boot, Cloud Hypervisor + pasta + nftables, Docker preinstalled, 3-layer per-developer actor enforcement). Supports GitHub, GitLab, Gitea / Forgejo (and self-hosted Git servers), and Bitbucket.
 
-- Version: v1.0.1
+- Version: v1.0.2
 - Website: https://vmx.aly.run
 - Docs: https://vmx.aly.run/docs/
 - Repository: https://github.com/alysnnix/vmx
-- Release v1.0.1: https://github.com/alysnnix/vmx/releases/tag/v1.0.1
+- Release v1.0.2: https://github.com/alysnnix/vmx/releases/tag/v1.0.2
 
 ## Prerequisites
 
@@ -54,13 +54,13 @@ programs.vmx = {
 };
 ```
 
-### Direct v1.0.1 Binary Downloads
+### Direct v1.0.2 Binary Downloads
 
-- Linux x86_64: https://github.com/alysnnix/vmx/releases/download/v1.0.1/vmx-linux-amd64
-- Linux arm64: https://github.com/alysnnix/vmx/releases/download/v1.0.1/vmx-linux-arm64
-- Linux Server (Control Plane) x86_64: https://github.com/alysnnix/vmx/releases/download/v1.0.1/vmx-server-linux-amd64
-- Linux Server (Control Plane) arm64: https://github.com/alysnnix/vmx/releases/download/v1.0.1/vmx-server-linux-arm64
-- SHA-256 Checksums: https://github.com/alysnnix/vmx/releases/download/v1.0.1/checksums.txt
+- Linux x86_64: https://github.com/alysnnix/vmx/releases/download/v1.0.2/vmx-linux-amd64
+- Linux arm64: https://github.com/alysnnix/vmx/releases/download/v1.0.2/vmx-linux-arm64
+- Linux Server (Control Plane) x86_64: https://github.com/alysnnix/vmx/releases/download/v1.0.2/vmx-server-linux-amd64
+- Linux Server (Control Plane) arm64: https://github.com/alysnnix/vmx/releases/download/v1.0.2/vmx-server-linux-arm64
+- SHA-256 Checksums: https://github.com/alysnnix/vmx/releases/download/v1.0.2/checksums.txt
 
 Verify installation:
 
@@ -68,7 +68,7 @@ Verify installation:
 vmx doctor
 ```
 
-## Platform-Agnostic CI Providers (v1.0.1)
+## Platform-Agnostic CI Providers (v1.0.2)
 
 `vmx` uses the `internal/provider` architecture to support multiple Git and CI platforms:
 
@@ -117,7 +117,7 @@ vmx watch OWNER/REPO
 - `vmx rm <name | owner/repo | --all>` (alias `delete`): Delete local VM images.
 - `vmx run [--cmd <shell> | --jit-config <b64> --expected-actor <login>] [--repo owner/repo] [--cpus 4] [--mem 2048] [--disk 10] [--timeout 15m] [--verbose]`: Run one disposable microVM.
 - `vmx up --server <url> [--token <tok>] [--login <user>] [--max-jobs 1]`: Persistent WebSocket daemon for Control Plane mode.
-- `vmx version`: Print installed version (`v1.0.1`).
+- `vmx version`: Print installed version (`v1.0.2`).
 
 ## Control Plane Mode (Multi-Provider / Multi-Developer)
 

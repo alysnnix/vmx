@@ -3,7 +3,7 @@ import zhCN from './zh-cn.json';
 import ptBR from './pt-br.json';
 import ja from './ja.json';
 
-export const VERSION = '1.0.1';
+export const VERSION = '1.0.2';
 
 export type Locale = 'en' | 'zh-cn' | 'pt-br' | 'ja';
 export type PageRoute = 'home' | 'docs';
