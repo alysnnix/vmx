@@ -14,6 +14,7 @@ const (
 	DefaultVCPUs   = 4
 	DefaultMemMB   = 2048
 	DefaultDiskGB  = 10
+	DefaultCacheGB = 20
 	DefaultTimeout = 15 * time.Minute
 
 	GuestMAC     = "52:54:00:12:34:56"
@@ -29,6 +30,8 @@ type Paths struct {
 	DataDir      string
 	ImagesDir    string
 	LogsDir      string
+	RunsDir      string
+	CacheDir     string
 	FirmwarePath string
 	BaseImage    string
 	RunnerImage  string
@@ -43,8 +46,17 @@ func (p Paths) EffectiveImage() string {
 	return p.BaseImage
 }
 
-// DefaultPaths returns XDG-compliant directories for vmx assets.
+// DefaultPaths returns where vmx keeps its files: all of them inside
+// VMX_STATE_DIR when it is set, else the XDG data folder for images and logs
+// and the temp folder for running jobs.
 func DefaultPaths() (Paths, error) {
+	state, err := stateDir()
+	if err != nil {
+		return Paths{}, err
+	}
+	if state != "" {
+		return pathsIn(state, filepath.Join(state, "runs")), nil
+	}
 	base := os.Getenv("XDG_DATA_HOME")
 	if base == "" {
 		home, err := os.UserHomeDir()
@@ -53,14 +65,19 @@ func DefaultPaths() (Paths, error) {
 		}
 		base = filepath.Join(home, ".local", "share")
 	}
-	dataDir := filepath.Join(base, "vmx")
+	return pathsIn(filepath.Join(base, "vmx"), os.TempDir()), nil
+}
+
+func pathsIn(dataDir, runsDir string) Paths {
 	imagesDir := filepath.Join(dataDir, "images")
 	return Paths{
 		DataDir:      dataDir,
 		ImagesDir:    imagesDir,
 		LogsDir:      filepath.Join(dataDir, "logs"),
+		RunsDir:      runsDir,
+		CacheDir:     filepath.Join(dataDir, "cache"),
 		FirmwarePath: filepath.Join(imagesDir, "hypervisor-fw"),
 		BaseImage:    filepath.Join(imagesDir, "ubuntu-24.04-base.raw"),
 		RunnerImage:  filepath.Join(imagesDir, "vmx-runner-ubuntu-24.04.raw"),
-	}, nil
+	}
 }

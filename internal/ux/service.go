@@ -1,11 +1,14 @@
 package ux
 
 import (
+	"cmp"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
+
+	"github.com/alysnnix/vmx/internal/config"
 )
 
 // CmdRunner executes systemctl commands (overridable in tests).
@@ -36,7 +39,7 @@ func UnitName(repo string) (string, error) {
 // RenderUnit builds the systemd --user unit file content for vmx watch.
 func RenderUnit(binary, repo string, extraArgs []string) string {
 	args := append(append([]string{binary, "watch"}, extraArgs...), repo)
-	return fmt.Sprintf("[Unit]\nDescription=vmx local microVM runner for %s\nAfter=network-online.target\n\n[Service]\nType=simple\nExecStart=%s\nRestart=on-failure\nRestartSec=5s\n\n[Install]\nWantedBy=default.target\n", repo, strings.Join(args, " "))
+	return fmt.Sprintf("[Unit]\nDescription=vmx local microVM runner for %s\nAfter=network-online.target\n\n[Service]\nType=simple\nExecStart=%s\nRestart=on-failure\nRestartSec=5s\n%s\n[Install]\nWantedBy=default.target\n", repo, strings.Join(args, " "), config.UnitEnvironment())
 }
 
 // InstallService writes the systemd --user unit and enables it.
@@ -48,12 +51,8 @@ func InstallService(opts ServiceOptions) (string, error) {
 	if err := os.MkdirAll(opts.UnitDir, 0o755); err != nil {
 		return "", err
 	}
-	bin := opts.Binary
-	if bin == "" {
-		bin = "vmx"
-	}
 	path := filepath.Join(opts.UnitDir, unit)
-	if err := os.WriteFile(path, []byte(RenderUnit(bin, opts.Repo, opts.ExtraArgs)), 0o644); err != nil {
+	if err := os.WriteFile(path, []byte(RenderUnit(cmp.Or(opts.Binary, "vmx"), opts.Repo, opts.ExtraArgs)), 0o644); err != nil {
 		return "", err
 	}
 	run := opts.Run

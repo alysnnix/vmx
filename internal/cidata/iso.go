@@ -16,7 +16,7 @@ func BuildISO(ctx context.Context, xorrisoBin, isoPath string, spec Spec) error 
 		return err
 	}
 
-	tmpDir, err := os.MkdirTemp("", "vmx-cidata-*")
+	tmpDir, err := os.MkdirTemp(filepath.Dir(isoPath), "vmx-cidata-*")
 	if err != nil {
 		return err
 	}

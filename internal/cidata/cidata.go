@@ -23,6 +23,7 @@ type Spec struct {
 	ExpectedActor string
 	AllowPRTarget bool
 	HookScript    string
+	CacheMode     string // "", CacheRead or CacheWrite
 }
 
 // RenderMetaData builds the NoCloud meta-data YAML safely without newline/YAML injection.
@@ -71,10 +72,12 @@ func RenderUserData(spec Spec) (string, error) {
 	// default heuristic refuses any single reservation larger than guest RAM.
 	b.WriteString("    sysctl -qw vm.overcommit_memory=1 || true\n")
 	b.WriteString("    echo \"=== VMX_GUEST_READY uptime=$(cut -d' ' -f1 /proc/uptime)s ===\"\n")
+	cacheOpen, cacheClose := cacheScripts(spec.CacheMode)
+	b.WriteString(cacheOpen)
 	if spec.Command != "" {
 		enc := base64.StdEncoding.EncodeToString([]byte(spec.Command))
 		fmt.Fprintf(&b, "    echo %q | base64 -d > /tmp/vmx-cmd.sh\n    chmod +x /tmp/vmx-cmd.sh\n", enc)
-		b.WriteString("    RC=0\n    bash /tmp/vmx-cmd.sh || RC=$?\n")
+		b.WriteString("    RC=0\n    bash /tmp/vmx-cmd.sh || RC=$?\n" + cacheClose)
 		b.WriteString("    echo \"=== VMX_GUEST_EXIT code=${RC} uptime=$(cut -d' ' -f1 /proc/uptime)s ===\"\n")
 		return b.String(), nil
 	}
@@ -94,7 +97,7 @@ func RenderUserData(spec Spec) (string, error) {
 	b.WriteString("    export ACTIONS_RUNNER_HOOK_JOB_STARTED=/opt/vmx/job-started.sh\n")
 	b.WriteString("    export RUNNER_ALLOW_RUNASROOT=1\n")
 	fmt.Fprintf(&b, "    JIT_CFG=\"$(printf '%%s' '%s' | base64 -d)\"\n    RC=0\n", jitB64)
-	b.WriteString("    /opt/actions-runner/run.sh --jitconfig \"${JIT_CFG}\" || RC=$?\n")
+	b.WriteString("    /opt/actions-runner/run.sh --jitconfig \"${JIT_CFG}\" || RC=$?\n" + cacheClose)
 	b.WriteString("    echo \"=== VMX_GUEST_EXIT code=${RC} uptime=$(cut -d' ' -f1 /proc/uptime)s ===\"\n")
 	return b.String(), nil
 }

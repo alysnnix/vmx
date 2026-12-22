@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"os"
 	"strings"
 	"time"
 
@@ -36,7 +35,7 @@ func Run(ctx context.Context, paths config.Paths, tools doctor.ToolPaths, cfg Co
 	if cfg.MaxJobs <= 0 {
 		cfg.MaxJobs = 1
 	}
-	ux.PruneOrphanRuns(os.TempDir())
+	ux.PruneOrphanRuns(paths.RunsDir)
 
 	login := strings.ToLower(strings.TrimSpace(cfg.Login))
 	wsURL := toWSURL(cfg.ServerURL)

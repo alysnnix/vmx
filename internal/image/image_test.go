@@ -69,3 +69,17 @@ func TestPullSkipsExistingAssets(t *testing.T) {
 		t.Fatal("expected error when ImagesDir is a file")
 	}
 }
+
+func TestRunnerProvisionScriptInstallsGitHubCLI(t *testing.T) {
+	for _, line := range strings.Split(runnerProvisionScript("1.2.3"), "\n") {
+		if !strings.HasPrefix(line, "apt-get install ") {
+			continue
+		}
+		for _, pkg := range strings.Fields(line) {
+			if pkg == "gh" {
+				return
+			}
+		}
+	}
+	t.Fatal("workflows expect gh to be preinstalled, as on GitHub-hosted runners")
+}

@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/alysnnix/vmx/internal/cache"
 	"github.com/alysnnix/vmx/internal/config"
 	"github.com/alysnnix/vmx/internal/doctor"
 )
@@ -38,6 +39,31 @@ func TestReadBoundedTailCapsMemory(t *testing.T) {
 	}
 }
 
+func TestNewRunDir(t *testing.T) {
+	runs := filepath.Join(t.TempDir(), "runs")
+	var out bytes.Buffer
+	dir, err := newRunDir(runs, &out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if filepath.Dir(dir) != runs {
+		t.Fatalf("run dir %s is outside %s", dir, runs)
+	}
+	// A second run must not reclaim the first, which is still alive.
+	if _, err := newRunDir(runs, &out); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "vmx.pid")); err != nil {
+		t.Fatalf("live run dir reclaimed: %v", err)
+	}
+	if shm, err := os.MkdirTemp("/dev/shm", "vmx-test-*"); err == nil {
+		defer os.RemoveAll(shm)
+		if _, err := newRunDir(shm, &out); err != nil || !strings.Contains(out.String(), "kept in RAM") {
+			t.Fatalf("no RAM warning: %q err=%v", out.String(), err)
+		}
+	}
+}
+
 func TestBuildInnerScriptAndRunValidation(t *testing.T) {
 	script := buildInnerScript(doctor.ToolPaths{
 		CloudHypervisor: "/bin/ch", Nft: "/bin/nft",
@@ -50,5 +76,16 @@ func TestBuildInnerScriptAndRunValidation(t *testing.T) {
 	var out bytes.Buffer
 	if _, err := Run(context.Background(), config.Paths{}, doctor.ToolPaths{}, Options{}, &out); err == nil {
 		t.Fatal("expected error for missing firmware/base image")
+	}
+}
+
+func TestCacheDiskAccess(t *testing.T) {
+	for want, d := range map[string]cache.Disk{
+		"": {}, "readonly=on": {Path: "/c/a@b.raw"}, "readonly=off": {Path: "/c/draft", Writable: true},
+	} {
+		script := buildInnerScript(doctor.ToolPaths{}, "/fw", "/disk", "/iso", "/serial", Options{Cache: d})
+		if strings.Contains(script, "serial=vmxcache") != (want != "") || (want != "" && !strings.Contains(script, d.Path+",image_type=raw,"+want)) {
+			t.Errorf("cache %+v attached wrongly:\n%s", d, script)
+		}
 	}
 }

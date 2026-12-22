@@ -11,10 +11,10 @@ import (
 
 // GCOptions controls what garbage collection removes.
 type GCOptions struct {
-	TmpDir, LogsDir, ImagesDir string
-	MaxAge                     time.Duration
-	All, DryRun                bool
-	Now                        time.Time
+	TmpDir, LogsDir, ImagesDir, CacheDir string
+	MaxAge                               time.Duration
+	All, DryRun                          bool
+	Now                                  time.Time
 }
 
 // GCResult summarizes items removed (or eligible under DryRun).
@@ -23,7 +23,7 @@ type GCResult struct {
 	Bytes   int64
 }
 
-// RunGC prunes stale vmx-run-* temp dirs, expired logs, and optionally repo images.
+// RunGC prunes stale vmx-run-* temp dirs, expired logs, and with All also repo images and caches.
 func RunGC(opts GCOptions) (GCResult, error) {
 	now := opts.Now
 	if now.IsZero() {
@@ -43,10 +43,14 @@ func RunGC(opts GCOptions) (GCResult, error) {
 	if err := pruneEntries(opts.LogsDir, "", logAge, now, opts.DryRun, &res); err != nil {
 		return res, err
 	}
-	if opts.All && opts.ImagesDir != "" {
-		return res, pruneEntries(opts.ImagesDir, "repo-", 0, now, opts.DryRun, &res)
+	if !opts.All {
+		return res, nil
 	}
-	return res, nil
+	if err := pruneEntries(opts.ImagesDir, "repo-", 0, now, opts.DryRun, &res); err != nil {
+		return res, err
+	}
+	err := pruneEntries(opts.CacheDir, "", 0, now, opts.DryRun, &res)
+	return res, err
 }
 func PruneOrphanRuns(tmpDir string) GCResult {
 	var res GCResult
@@ -106,15 +110,4 @@ func pruneEntries(dir, prefix string, maxAge time.Duration, now time.Time, dryRu
 		}
 	}
 	return nil
-}
-
-func pathSize(root string) int64 {
-	var total int64
-	_ = filepath.Walk(root, func(_ string, info os.FileInfo, err error) error {
-		if err == nil && !info.IsDir() {
-			total += info.Size()
-		}
-		return nil
-	})
-	return total
 }

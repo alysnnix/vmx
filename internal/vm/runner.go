@@ -5,11 +5,10 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"os/exec"
 	"path/filepath"
-	"strconv"
 	"time"
 
+	"github.com/alysnnix/vmx/internal/cache"
 	"github.com/alysnnix/vmx/internal/cidata"
 	"github.com/alysnnix/vmx/internal/config"
 	"github.com/alysnnix/vmx/internal/doctor"
@@ -31,6 +30,7 @@ type Options struct {
 	HookScript       string
 	StreamSerial     bool
 	DiskPathOverride string
+	Cache            cache.Disk
 }
 
 // Result reports the outcome of a microVM execution.
@@ -39,6 +39,7 @@ type Result struct {
 	Duration   time.Duration
 	BootMarker string
 	SerialLog  string
+	CacheClean bool // the guest unmounted a writable cache
 }
 
 // Run boots a microVM inside a rootless pasta + nftables network namespace,
@@ -48,15 +49,17 @@ func Run(ctx context.Context, paths config.Paths, tools doctor.ToolPaths, opts O
 	if _, err := os.Stat(paths.FirmwarePath); err != nil {
 		return Result{}, fmt.Errorf("firmware missing at %s (run 'vmx image pull' first)", paths.FirmwarePath)
 	}
-	ux.PruneOrphanRuns(os.TempDir())
-	runDir, err := os.MkdirTemp("", "vmx-run-*")
+	nice, err := config.Nice()
 	if err != nil {
-		return Result{}, fmt.Errorf("create temp run dir: %w", err)
+		return Result{}, err
+	}
+	runDir, err := newRunDir(paths.RunsDir, out)
+	if err != nil {
+		return Result{}, err
 	}
 	defer os.RemoveAll(runDir)
-	_ = os.WriteFile(filepath.Join(runDir, "vmx.pid"), []byte(strconv.Itoa(os.Getpid())), 0o600)
 
-	diskPath, err := prepareDisk(ctx, paths, opts, runDir)
+	diskPath, err := prepareDisk(ctx, paths, tools.QemuImg, opts, runDir, nice)
 	if err != nil {
 		return Result{}, err
 	}
@@ -72,7 +75,7 @@ func Run(ctx context.Context, paths config.Paths, tools doctor.ToolPaths, opts O
 	defer cancel()
 
 	start := time.Now()
-	cmd := exec.CommandContext(runCtx, tools.Pasta, "--config-net", "--no-map-gw", "--", innerScript)
+	cmd := niced(runCtx, nice, tools.Pasta, "--config-net", "--no-map-gw", "--", innerScript)
 	if opts.StreamSerial {
 		cmd.Stdout = out
 		cmd.Stderr = out
@@ -100,6 +103,7 @@ func buildRunAssets(ctx context.Context, tools doctor.ToolPaths, fw, disk, iso, 
 	spec := cidata.Spec{
 		InstanceID: fmt.Sprintf("vmx-%d", time.Now().UnixNano()), Hostname: "vmx-guest",
 		Command: opts.Command, JITConfig: opts.JITConfig, ExpectedActor: opts.ExpectedActor, AllowPRTarget: opts.AllowPRTarget, HookScript: hookScript,
+		CacheMode: cacheMode(opts.Cache),
 	}
 	if err := cidata.BuildISO(ctx, tools.Xorriso, iso, spec); err != nil {
 		return fmt.Errorf("build cidata iso: %w", err)

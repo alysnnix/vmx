@@ -23,7 +23,8 @@ Even inside a shared private repository with teammates, `vmx` enforces that only
 Each job runs inside a fresh [Cloud Hypervisor](https://www.cloudhypervisor.org/) microVM over KVM:
 
 - **Dedicated Linux kernel per job:** hardware virtualization isolation (same security boundary used by AWS Lambda/Firecracker).
-- **Disposable sparse disk:** cloned per job into a temporary directory and deleted immediately on exit. Zero host folders (`virtiofs`) or Docker sockets are shared.
+- **Disposable disk:** each job gets an empty qcow2 overlay in a temporary directory (inside `VMX_STATE_DIR` when set), deleted immediately on exit. It holds everything the job writes; the image below it is only read, so no job can change it. Zero host folders (`virtiofs`) or Docker sockets are shared.
+- **Optional dependency cache (`vmx watch --cache-job`):** the only state that outlives a job. The hypervisor attaches it read-only, so root in the guest cannot change it. Only a push to the default branch gets a writable copy, and that copy replaces the cache only after GitHub confirms that this exact job succeeded on this exact runner and that its commit is on the default branch (a tag named like the branch does not count). A pull request that lands on that runner cannot publish what it wrote.
 - **100% rootless `pasta` + `nftables` namespace:** `vmx` launches an unprivileged user/network namespace via `pasta --config-net --no-map-gw`, creates an isolated `vm0` TAP (`10.200.0.0/30`), and loads an `nftables` policy inside the namespace without touching host interfaces or requiring `sudo`:
   - `input` chain drops all packets arriving from `vm0` (blocks host/namespace ports).
   - `forward` chain drops RFC1918 (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`), link-local (`169.254.0.0/16`), CGNAT/Tailscale (`100.64.0.0/10`), loopback (`127.0.0.0/8`), and IPv6 ULA/link-local/Tailscale (`fc00::/7`, `fe80::/10`, `fd7a:115c:a1e0::/48`, `::1/128`).
