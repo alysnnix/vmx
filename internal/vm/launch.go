@@ -5,7 +5,6 @@ import (
 	"context"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strconv"
@@ -36,7 +35,7 @@ func normalizeOptions(opts Options) Options {
 	return opts
 }
 
-func prepareDisk(ctx context.Context, paths config.Paths, opts Options, runDir string) (string, error) {
+func prepareDisk(ctx context.Context, paths config.Paths, opts Options, runDir string, nice int) (string, error) {
 	if opts.DiskPathOverride != "" {
 		return opts.DiskPathOverride, nil
 	}
@@ -51,7 +50,7 @@ func prepareDisk(ctx context.Context, paths config.Paths, opts Options, runDir s
 		return "", fmt.Errorf("base image missing at %s (run 'vmx image pull' first)", srcImage)
 	}
 	diskPath := filepath.Join(runDir, "ephemeral.raw")
-	cpCmd := exec.CommandContext(ctx, "cp", "--sparse=always", srcImage, diskPath)
+	cpCmd := niced(ctx, nice, "cp", "--sparse=always", srcImage, diskPath)
 	if outBytes, err := cpCmd.CombinedOutput(); err != nil {
 		return "", fmt.Errorf("clone base image: %w: %s", err, strings.TrimSpace(string(outBytes)))
 	}

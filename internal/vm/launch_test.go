@@ -38,6 +38,31 @@ func TestReadBoundedTailCapsMemory(t *testing.T) {
 	}
 }
 
+func TestNewRunDir(t *testing.T) {
+	runs := filepath.Join(t.TempDir(), "runs")
+	var out bytes.Buffer
+	dir, err := newRunDir(runs, &out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if filepath.Dir(dir) != runs {
+		t.Fatalf("run dir %s is outside %s", dir, runs)
+	}
+	// A second run must not reclaim the first, which is still alive.
+	if _, err := newRunDir(runs, &out); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "vmx.pid")); err != nil {
+		t.Fatalf("live run dir reclaimed: %v", err)
+	}
+	if shm, err := os.MkdirTemp("/dev/shm", "vmx-test-*"); err == nil {
+		defer os.RemoveAll(shm)
+		if _, err := newRunDir(shm, &out); err != nil || !strings.Contains(out.String(), "kept in RAM") {
+			t.Fatalf("no RAM warning: %q err=%v", out.String(), err)
+		}
+	}
+}
+
 func TestBuildInnerScriptAndRunValidation(t *testing.T) {
 	script := buildInnerScript(doctor.ToolPaths{
 		CloudHypervisor: "/bin/ch", Nft: "/bin/nft",

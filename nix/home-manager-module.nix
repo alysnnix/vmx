@@ -7,6 +7,10 @@ self:
 }:
 let
   cfg = config.programs.vmx;
+  environment =
+    lib.optionalAttrs (cfg.stateDir != null) { VMX_STATE_DIR = cfg.stateDir; }
+    // lib.optionalAttrs (cfg.nice != null) { VMX_NICE = toString cfg.nice; };
+  unitEnvironment = lib.mapAttrsToList (name: value: "\"${name}=${value}\"") environment;
   defaultPkg = self.packages.${pkgs.stdenv.hostPlatform.system}.vmx;
 in
 {
@@ -18,6 +22,25 @@ in
       default = defaultPkg;
       defaultText = lib.literalExpression "inputs.vmx.packages.\${pkgs.stdenv.hostPlatform.system}.vmx";
       description = "The vmx package to install.";
+    };
+
+    stateDir = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      example = "/mnt/ci/vmx";
+      description = ''
+        Folder that holds everything vmx writes: images, logs and the disks of
+        running jobs. It must already exist: vmx refuses to start without it,
+        so an unmounted disk never sends the writes somewhere else. When null,
+        images and logs go to the XDG data folder and running jobs to the
+        temp folder.
+      '';
+    };
+
+    nice = lib.mkOption {
+      type = lib.types.nullOr (lib.types.ints.between 0 19);
+      default = null;
+      description = "CPU niceness of every microVM (vmx uses 10 when null).";
     };
 
     watch = {
@@ -98,13 +121,14 @@ in
     ];
 
     home.packages = [ cfg.package ];
+    home.sessionVariables = environment;
 
     systemd.user.services.vmx-watch = lib.mkIf (pkgs.stdenv.isLinux && cfg.watch.enable) {
       Unit = {
         Description = "vmx local CI watcher (${cfg.watch.repo})";
         After = [ "network-online.target" ];
       };
-      Service = {
+      Service = lib.optionalAttrs (environment != { }) { Environment = unitEnvironment; } // {
         ExecStart = lib.escapeShellArgs (
           [
             "${cfg.package}/bin/vmx"
@@ -130,7 +154,7 @@ in
         Description = "vmx control plane daemon (${cfg.daemon.server})";
         After = [ "network-online.target" ];
       };
-      Service = {
+      Service = lib.optionalAttrs (environment != { }) { Environment = unitEnvironment; } // {
         ExecStart =
           let
             baseArgs = lib.escapeShellArgs (

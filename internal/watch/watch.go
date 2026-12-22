@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"os"
 	"strings"
 	"sync"
 	"time"
@@ -49,7 +48,7 @@ func Run(ctx context.Context, paths config.Paths, tools doctor.ToolPaths, cfg Co
 	}
 	w.setPresence(ctx, true)
 	defer w.clearPresence()
-	if gc := ux.PruneOrphanRuns(os.TempDir()); len(gc.Removed) > 0 {
+	if gc := ux.PruneOrphanRuns(paths.RunsDir); len(gc.Removed) > 0 {
 		fmt.Fprintf(log, "[vmx-watch] reclaimed %d orphaned temp run(s) (%.1f MiB)\n", len(gc.Removed), float64(gc.Bytes)/(1024*1024))
 	}
 	policy.WarnBroadToken(w.token, log)

@@ -54,7 +54,7 @@ func cmdGC(args []string) int {
 		fmt.Fprintf(os.Stderr, "vmx gc: %v\n", err)
 		return 1
 	}
-	return uxcli.RunGC(paths, os.TempDir(), args, os.Stdout, os.Stderr)
+	return uxcli.RunGC(paths, paths.RunsDir, args, os.Stdout, os.Stderr)
 }
 
 func cmdLogs(args []string) int {

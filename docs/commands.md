@@ -1,5 +1,18 @@
 # CLI Command Reference
 
+## Where files go
+
+- `VMX_STATE_DIR`: one folder for everything `vmx` writes (`images/`, `logs/`, and `runs/`, the disks of running jobs). It must be an absolute path to a folder that already exists. `vmx` never creates it and never falls back to another place, so when its disk is not mounted every command fails instead of filling the disk underneath.
+- Without it, images and logs go to `$XDG_DATA_HOME/vmx` (`~/.local/share/vmx`) and running jobs go to `$TMPDIR` (`/tmp`). If that folder is kept in RAM (tmpfs), each job's disk uses memory, and `vmx` prints a warning.
+
+To move an existing setup, stop `vmx`, create the folder, and copy the contents of `~/.local/share/vmx` into it with `cp -a --sparse=always`.
+
+## Priority
+
+- `VMX_NICE`: CPU niceness of every microVM, from `0` (same as other programs) to `19` (lowest). The default is `10`, so a job yields to what you are doing. On disk schedulers with priorities (BFQ), Linux derives the disk priority from it too, unless the program that started vmx already set one.
+
+`vmx service install` copies both variables into the unit. With the Home Manager module, use `programs.vmx.stateDir` and `programs.vmx.nice`.
+
 ## `vmx doctor`
 
 Checks `/dev/kvm` read/write access and verifies that `cloud-hypervisor`, `pasta`, `nft`, `xorriso`, and `qemu-img` are available. Override any binary path via environment variables:

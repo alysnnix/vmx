@@ -5,9 +5,7 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"os/exec"
 	"path/filepath"
-	"strconv"
 	"time"
 
 	"github.com/alysnnix/vmx/internal/cidata"
@@ -47,15 +45,17 @@ func Run(ctx context.Context, paths config.Paths, tools doctor.ToolPaths, opts O
 	if _, err := os.Stat(paths.FirmwarePath); err != nil {
 		return Result{}, fmt.Errorf("firmware missing at %s (run 'vmx image pull' first)", paths.FirmwarePath)
 	}
-	ux.PruneOrphanRuns(os.TempDir())
-	runDir, err := os.MkdirTemp("", "vmx-run-*")
+	nice, err := config.Nice()
 	if err != nil {
-		return Result{}, fmt.Errorf("create temp run dir: %w", err)
+		return Result{}, err
+	}
+	runDir, err := newRunDir(paths.RunsDir, out)
+	if err != nil {
+		return Result{}, err
 	}
 	defer os.RemoveAll(runDir)
-	_ = os.WriteFile(filepath.Join(runDir, "vmx.pid"), []byte(strconv.Itoa(os.Getpid())), 0o600)
 
-	diskPath, err := prepareDisk(ctx, paths, opts, runDir)
+	diskPath, err := prepareDisk(ctx, paths, opts, runDir, nice)
 	if err != nil {
 		return Result{}, err
 	}
@@ -71,7 +71,7 @@ func Run(ctx context.Context, paths config.Paths, tools doctor.ToolPaths, opts O
 	defer cancel()
 
 	start := time.Now()
-	cmd := exec.CommandContext(runCtx, tools.Pasta, "--config-net", "--no-map-gw", "--", innerScript)
+	cmd := niced(runCtx, nice, tools.Pasta, "--config-net", "--no-map-gw", "--", innerScript)
 	if opts.StreamSerial {
 		cmd.Stdout = out
 		cmd.Stderr = out
