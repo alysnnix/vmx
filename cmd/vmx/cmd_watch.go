@@ -24,6 +24,7 @@ func cmdWatch(ctx context.Context, args []string) int {
 	diskGB := fs.Int("disk", config.DefaultDiskGB, "ephemeral disk size in GiB")
 	requireSigned := fs.Bool("require-signed", false, "only run jobs for cryptographically verified signed commits by your login")
 	allowForks := fs.Bool("allow-forks", false, "allow running pull requests originating from fork repositories (disabled by default)")
+	allowPRTarget := fs.Bool("allow-pr-target", false, "run pull_request_target jobs, which see repository secrets (disabled by default)")
 	denyBranches := fs.String("deny-branches", "", "comma-separated branches to refuse running locally (e.g. main,release)")
 	cacheJob := fs.String("cache-job", "", "keep a dependency cache, filled by this job on the default branch and read-only for every other job")
 	cacheGB := fs.Int("cache-size", config.DefaultCacheGB, "maximum size of the dependency cache in GiB")
@@ -50,7 +51,7 @@ func cmdWatch(ctx context.Context, args []string) int {
 	err = watch.Run(ctx, paths, tools, watch.Config{
 		RepoInput: fs.Arg(0), Login: *login, Token: *token, Interval: *interval,
 		MaxJobs: *maxJobs, VCPUs: *vcpus, MemMB: *memMB, DiskGB: *diskGB,
-		RequireSigned: *requireSigned, AllowForks: *allowForks, DenyBranches: denied,
+		RequireSigned: *requireSigned, AllowForks: *allowForks, AllowPRTarget: *allowPRTarget, DenyBranches: denied,
 		CacheJob: *cacheJob, CacheGB: *cacheGB,
 	}, os.Stdout)
 	if err != nil {

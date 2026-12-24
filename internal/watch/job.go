@@ -22,7 +22,7 @@ func (w *watcher) dispatch(ctx context.Context, j ghJob) bool {
 		fmt.Fprintf(w.log, "[vmx-watch] generate-jitconfig failed for job=%d: %v\n", j.ID, err)
 		return false
 	}
-	res, runErr := vm.Run(ctx, w.paths, w.tools, vm.Options{VCPUs: w.cfg.VCPUs, MemMB: w.cfg.MemMB, DiskGB: w.cfg.DiskGB, Repo: w.fullRepo, JITConfig: jit, ExpectedActor: w.login, Cache: disk}, w.log)
+	res, runErr := vm.Run(ctx, w.paths, w.tools, vm.Options{VCPUs: w.cfg.VCPUs, MemMB: w.cfg.MemMB, DiskGB: w.cfg.DiskGB, Repo: w.fullRepo, JITConfig: jit, ExpectedActor: w.login, AllowPRTarget: w.cfg.AllowPRTarget, Cache: disk}, w.log)
 	if runErr != nil {
 		fmt.Fprintf(w.log, "[vmx-watch] job=%d failed: %v (duration=%s)\n", j.ID, runErr, res.Duration.Round(time.Millisecond))
 		return false

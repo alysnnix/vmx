@@ -51,6 +51,15 @@ func IsBranchDenied(branch string, denied []string) bool {
 	return false
 }
 
+// isFork reports whether the run comes from another repository. A pull request
+// with no head repository (a deleted fork) counts as one.
+func isFork(r RunMeta, fullRepo string) bool {
+	if r.HeadRepo == "" {
+		return strings.HasPrefix(strings.ToLower(r.Event), "pull_request")
+	}
+	return !strings.EqualFold(r.HeadRepo, fullRepo)
+}
+
 // Allowed evaluates actor, event, fork, branch, and commit-signature rules.
 func Allowed(ctx context.Context, apiBase, token, fullRepo string, r RunMeta, login string, rules Rules, log io.Writer) bool {
 	if !MatchActor(r.Actor, r.TriggeringActor, login) {
@@ -64,7 +73,7 @@ func Allowed(ctx context.Context, apiBase, token, fullRepo string, r RunMeta, lo
 		fmt.Fprintf(log, "[vmx-watch] BLOCKED run=%d: workflow_run disabled\n", r.ID)
 		return false
 	}
-	if !rules.AllowForks && r.HeadRepo != "" && !strings.EqualFold(r.HeadRepo, fullRepo) {
+	if !rules.AllowForks && isFork(r, fullRepo) {
 		fmt.Fprintf(log, "[vmx-watch] BLOCKED run=%d: fork repository %q denied\n", r.ID, r.HeadRepo)
 		return false
 	}

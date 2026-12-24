@@ -21,6 +21,7 @@ type Spec struct {
 	Command       string
 	JITConfig     string
 	ExpectedActor string
+	AllowPRTarget bool
 	HookScript    string
 	CacheMode     string // "", CacheRead or CacheWrite
 }
@@ -90,6 +91,9 @@ func RenderUserData(spec Spec) (string, error) {
 	jitB64 := base64.StdEncoding.EncodeToString([]byte(spec.JITConfig))
 	fmt.Fprintf(&b, "    VMX_EXPECTED_ACTOR=\"$(printf '%%s' '%s' | base64 -d)\"\n", actorB64)
 	b.WriteString("    export VMX_EXPECTED_ACTOR\n")
+	if spec.AllowPRTarget {
+		b.WriteString("    export VMX_ALLOW_PR_TARGET=1\n")
+	}
 	b.WriteString("    export ACTIONS_RUNNER_HOOK_JOB_STARTED=/opt/vmx/job-started.sh\n")
 	b.WriteString("    export RUNNER_ALLOW_RUNASROOT=1\n")
 	fmt.Fprintf(&b, "    JIT_CFG=\"$(printf '%%s' '%s' | base64 -d)\"\n    RC=0\n", jitB64)

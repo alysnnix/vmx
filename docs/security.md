@@ -16,6 +16,8 @@ Even inside a shared private repository with teammates, `vmx` enforces that only
 2. **Local Daemon check:** `vmx up` rejects any dispatched `run_job` whose `expected_actor` does not match the local user's configured GitHub login.
 3. **In-VM Hook (`ACTIONS_RUNNER_HOOK_JOB_STARTED`):** `/opt/vmx/job-started.sh` runs inside the microVM before `git checkout` or any workflow step. If `GITHUB_ACTOR` or `GITHUB_TRIGGERING_ACTOR` does not match `VMX_EXPECTED_ACTOR`, the runner aborts immediately with exit code `1`.
 
+`pull_request_target` jobs can read repository secrets, so the watcher and the hook refuse them. Start `vmx watch` with `--allow-pr-target` to accept them, only for workflows that never run code from the pull request. The actor and fork rules still apply.
+
 ## MicroVM & Rootless Network Isolation
 
 Each job runs inside a fresh [Cloud Hypervisor](https://www.cloudhypervisor.org/) microVM over KVM:
